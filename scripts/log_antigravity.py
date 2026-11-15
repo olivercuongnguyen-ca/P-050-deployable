@@ -150,27 +150,34 @@ def _unquote_arg(val):
 
 
 def _conv_cwds(transcript: Path) -> set[str]:
-    """All Cwd values that appear in tool calls inside this transcript."""
+    """All Cwd and Path values that appear in tool calls or workspace metadata."""
     cwds: set[str] = set()
     try:
-        with open(transcript, encoding="utf-8") as f:
+        with open(transcript, encoding="utf-8", errors="replace") as f:
             for line in f:
-                line = line.strip()
-                if not line:
+                line_str = line.strip()
+                if not line_str:
                     continue
                 try:
-                    entry = json.loads(line)
+                    entry = json.loads(line_str)
                 except json.JSONDecodeError:
                     continue
                 for tc in (entry.get("tool_calls") or []):
                     args = tc.get("args") or {}
-                    cwd = args.get("Cwd") or args.get("cwd")
-                    cwd = _unquote_arg(cwd)
-                    if isinstance(cwd, str):
-                        n = _normalize(cwd)
+                    for k in ("Cwd", "cwd", "Path", "path"):
+                        val = _unquote_arg(args.get(k))
+                        if isinstance(val, str):
+                            n = _normalize(val)
+                            if n:
+                                cwds.add(n)
+                                cwds.add(_normalize(str(Path(val).parent)))
+                content = entry.get("content")
+                if isinstance(content, str) and "Active Workspaces:" in content:
+                    for ws_match in re.findall(r"Active Workspaces:\s*\n-\s*([^\r\n]+)", content):
+                        n = _normalize(ws_match)
                         if n:
                             cwds.add(n)
-    except OSError:
+    except (OSError, PermissionError):
         pass
     return cwds
 
@@ -273,15 +280,25 @@ def iter_user_inputs(brain_dirs: list[Path], cutoff: datetime | None,
                      only_conv: str | None, repo_root_n: str):
     """Yield user-input dicts from every matching conversation transcript."""
     for brain in brain_dirs:
-        for conv_dir in sorted(brain.iterdir()):
-            if not conv_dir.is_dir():
+        try:
+            conv_dirs = sorted(brain.iterdir())
+        except (OSError, PermissionError):
+            continue
+        for conv_dir in conv_dirs:
+            try:
+                if not conv_dir.is_dir():
+                    continue
+            except (OSError, PermissionError):
                 continue
             if only_conv and conv_dir.name != only_conv:
                 continue
             transcript = (
                 conv_dir / ".system_generated" / "logs" / "transcript.jsonl"
             )
-            if not transcript.exists() or transcript.stat().st_size == 0:
+            try:
+                if not transcript.exists() or transcript.stat().st_size == 0:
+                    continue
+            except (OSError, PermissionError):
                 continue
 
             cwds = _conv_cwds(transcript)
