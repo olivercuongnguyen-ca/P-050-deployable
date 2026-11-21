@@ -11,6 +11,9 @@ build/
 venv/
 .venv/
 env/
+# Stray venvs created by mistake
+Intel/
+/#/
 
 # Environment variables
 .env
