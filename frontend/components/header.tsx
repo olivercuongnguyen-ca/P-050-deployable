@@ -4,11 +4,11 @@ import { ChartLine, House, ShieldCheck, Syringe } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { ChildPills } from "@/components/child-pills"
 import { DemoChip } from "@/components/demo-chip"
 import { NotificationBell } from "@/components/notification-bell"
+import { ProfileMenu } from "@/components/profile-menu"
 
-// Hỏi đáp không còn là mục điều hướng: mở bằng bong bóng nổi (components/chat/chat-bubble.tsx).
+// Hỏi đáp không phải mục điều hướng: mở bằng bong bóng nổi (components/chat/chat-bubble.tsx).
 export const NAV = [
   { href: "/", label: "Trang chủ", icon: House },
   { href: "/vaccines", label: "Tiêm chủng", icon: Syringe },
@@ -19,38 +19,38 @@ export function Header() {
   const pathname = usePathname()
 
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 md:px-6">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+    <header className="border-b bg-card md:sticky md:top-0 md:z-30">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-2 px-4 py-2 md:px-6">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
           <div className="flex justify-start">
             <DemoChip />
           </div>
           <Link
             href="/"
             aria-label="PediSafe, về trang chủ"
-            className="flex items-center gap-2 rounded-lg px-2 font-heading text-xl font-bold text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="flex items-center gap-1.5 rounded-lg px-1 font-heading text-lg font-bold text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:text-xl"
           >
-            <ShieldCheck className="size-7" aria-hidden="true" />
+            <ShieldCheck className="size-6 sm:size-7" aria-hidden="true" />
             PediSafe
           </Link>
-          <div className="flex justify-end">
+          <div className="flex items-center justify-end gap-1.5">
             <NotificationBell />
+            <ProfileMenu />
           </div>
         </div>
-        <nav aria-label="Điều hướng chính" className="hidden justify-center gap-1 md:flex">
+        <nav aria-label="Điều hướng chính" className="grid grid-cols-3 gap-1 md:flex md:justify-center">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
-              className="flex h-11 items-center gap-2 rounded-lg px-5 font-medium text-muted-foreground hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-primary"
+              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-sm leading-none font-medium whitespace-nowrap text-muted-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary md:min-h-11 md:flex-row md:gap-2 md:px-5"
             >
               <Icon className="size-5" aria-hidden="true" />
               {label}
             </Link>
           ))}
         </nav>
-        <ChildPills />
       </div>
     </header>
   )

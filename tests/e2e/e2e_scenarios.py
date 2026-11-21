@@ -41,8 +41,10 @@ def open_page(page: Page, path: str, ready_text: str) -> None:
 
 
 def pick_child(page: Page, name: str) -> None:
-    page.get_by_role("button", name=name, exact=True).click()
-    expect(page.get_by_role("button", name=name, exact=True)).to_have_attribute("aria-pressed", "true")
+    """Đổi bé qua ảnh đại diện góc phải: chạm -> chọn trong danh sách."""
+    page.get_by_role("button", name=re.compile("Hồ sơ bé")).click()
+    page.get_by_role("radio", name=re.compile(name)).click()
+    expect(page.get_by_role("button", name=re.compile(f"Hồ sơ bé: {name}"))).to_be_visible()
 
 
 def go_nav(page: Page, label: str) -> None:
@@ -69,6 +71,15 @@ def scenario_1(page: Page) -> None:
     check("S1 chuông có thông báo ban đầu", re.search(r"\d+ thông báo", before) and "sắp đến hạn" in before, before)
     check("S1 header KHÔNG còn nút Gọi 115", page.locator("header a[href='tel:115']").count() == 0)
     check("S1 header không còn mục Hỏi đáp trong điều hướng", page.locator('nav[aria-label="Điều hướng chính"] a', has_text="Hỏi đáp").count() == 0)
+    avatar = page.get_by_role("button", name=re.compile("Hồ sơ bé: Bé An"))
+    abox = avatar.bounding_box()
+    check("S1 ảnh đại diện bé nằm góc phải trên", abox["x"] > page.viewport_size["width"] * 0.7 and abox["y"] < 80, f"x={abox['x']:.0f} y={abox['y']:.0f}")
+    page.get_by_role("button", name=re.compile("Hồ sơ bé")).click()
+    check("S1 menu hồ sơ liệt kê 3 bé để chọn", page.get_by_role("radio").count() == 3)
+    page.keyboard.press("Escape")
+    check("S1 không còn thanh điều hướng dưới (chỉ 1 thanh, nằm ở trên)",
+          page.locator('nav[aria-label="Điều hướng chính"]').count() == 1
+          and page.locator("nav").evaluate_all("els => els.every(e => getComputedStyle(e).position !== 'fixed')"))
     logo = page.get_by_role("link", name=re.compile("PediSafe, về trang chủ"))
     box, vw = logo.bounding_box(), page.viewport_size["width"]
     check("S1 PediSafe nằm giữa phần đầu trang", abs((box["x"] + box["width"] / 2) - vw / 2) < 12, f"x={box['x']:.0f} w={box['width']:.0f}")
@@ -81,6 +92,8 @@ def scenario_1(page: Page) -> None:
     # Bấm PediSafe giữa đầu trang -> về trang chủ: câu "Việc cần làm"
     logo.click()
     expect(page).to_have_url(re.compile(rf"^{re.escape(BASE)}/?$"))
+    expect(page.get_by_role("heading", name="Xin chào ba mẹ của Bé An")).to_be_visible(timeout=8000)
+    check("S1 trang chủ có thẻ chào theo bé đang xem", True)
     expect(page.get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
     check("S1 trang chủ có câu 'Việc cần làm' dễ hiểu", True)
     page.get_by_role("link", name="Xem sổ tiêm chủng đầy đủ").click()

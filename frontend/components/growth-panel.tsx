@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react"
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 import { useApp } from "@/components/app-provider"
+import { ChildLine } from "@/components/child-line"
 import { VerdictBanner } from "@/components/verdict-banner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -62,6 +63,7 @@ export function GrowthPanel() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
         <h1 className="font-heading text-2xl font-bold">Tăng trưởng</h1>
+        <p className="text-muted-foreground"><ChildLine /></p>
         <p className="text-muted-foreground">Cân nặng của bé so với chuẩn tăng trưởng của WHO.</p>
       </div>
       {error && (

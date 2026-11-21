@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import { useApp } from "@/components/app-provider"
 import { AgeTimeline } from "@/components/age-timeline"
+import { ChildLine } from "@/components/child-line"
 import { GridLegend, VaccineGrid } from "@/components/vaccine-grid"
 import { VaccineSheet } from "@/components/vaccine-sheet"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -19,6 +20,7 @@ export default function VaccinesPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
         <h1 className="font-heading text-2xl font-bold">Sổ tiêm chủng</h1>
+        <p className="text-muted-foreground"><ChildLine /></p>
         <p className="text-muted-foreground">Chạm vào một ô để xem chi tiết và ghi lại mũi bé đã tiêm.</p>
       </div>
       {error && (
