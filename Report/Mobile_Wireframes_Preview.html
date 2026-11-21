@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PediSafe AI (VMEC-14) — Mobile Wireframes (UI/UX Pro Max)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0F766E;
+      --primary-cyan: #0891B2;
+      --primary-soft: #ECFEFF;
+      --primary-mint: #F0FDFA;
+      --primary-border: #99F6E4;
+      --canvas: #F4F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --critical: #DC2626;
+      --critical-bg: #FEF2F2;
+      --critical-border: #FECACA;
+      --high: #D97706;
+      --high-bg: #FFFBEB;
+      --high-border: #FDE68A;
+      --safe: #059669;
+      --safe-bg: #ECFDF5;
+      --safe-border: #A7F3D0;
+      --info: #2563EB;
+      --info-bg: #EFF6FF;
+      --info-border: #BFDBFE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #E9EFF5;
+      color: var(--text-primary);
+      padding: 32px 28px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-header {
+      max-width: 1700px;
+      margin: 0 auto 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .page-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+    .page-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .b-safe { background: var(--safe-bg); color: var(--safe); border-color: var(--safe-border); }
+    .b-high { background: var(--high-bg); color: var(--high); border-color: var(--high-border); }
+    .b-critical { background: var(--critical-bg); color: var(--critical); border-color: var(--critical-border); }
+    .b-critical-solid { background: var(--critical); color: #FFF; border-color: var(--critical); }
+    .b-high-solid { background: var(--high); color: #FFF; border-color: var(--high); }
+    .b-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+    .b-teal { background: var(--primary-mint); color: var(--primary); border-color: var(--primary-border); }
+
+    .showcase {
+      max-width: 1700px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 390px);
+      gap: 32px;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .phone-col { display: flex; flex-direction: column; gap: 10px; }
+    .screen-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+    .screen-tag { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--canvas);
+      border-radius: 40px;
+      border: 2px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.10), 0 4px 12px rgba(15, 23, 42, 0.05);
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .status-bar.teal { background: linear-gradient(135deg, #0F766E 0%, #0891B2 100%); color: #FFF; }
+    .status-bar.light { background: var(--surface); color: var(--text-primary); }
+    .status-bar.mint { background: #E6F9FB; color: var(--text-primary); }
+
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+    /* M1 Teal curved header */
+    .m1-header {
+      background: linear-gradient(155deg, #0F766E 0%, #0891B2 100%);
+      padding: 4px 16px 36px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      color: #FFF;
+    }
+    .m1-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 10px; opacity: 0.88; }
+    .util-row { display: flex; align-items: center; gap: 8px; }
+    .lang-chip {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .bell-btn {
+      position: relative;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bell-dot {
+      position: absolute; top: -2px; right: -2px;
+      background: var(--critical); color: #FFF;
+      font-size: 9px; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #0F766E;
+    }
+
+    /* Multi-child pill strip */
+    .kid-strip { display: flex; gap: 8px; align-items: center; overflow-x: auto; }
+    .kid-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px 5px 6px;
+      border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .kid-pill.active-on-dark { background: #FFF; color: var(--primary); }
+    .kid-pill.ghost-on-dark {
+      background: rgba(255,255,255,0.16);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.32);
+      padding-left: 11px;
+    }
+    .kid-pill.active-on-light {
+      background: var(--primary-mint);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .kid-pill.ghost-on-light {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding-left: 11px;
+    }
+    .kid-av {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 9.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .m1-body { padding: 0 16px 14px; margin-top: -24px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .qa-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .qa-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .qa-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .fhir-qr-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--primary-mint);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .shortcut {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center; cursor: pointer;
+    }
+    .shortcut-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .shortcut-lbl { font-size: 10.5px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .dot-num {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--high); color: #FFF;
+      font-size: 9px; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #FFF;
+    }
+
+    .alert-card {
+      background: var(--high-bg);
+      border: 1.5px solid var(--high-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .alert-top { display: flex; justify-content: space-between; align-items: center; }
+    .alert-link { font-size: 11px; font-weight: 700; color: var(--high); }
+    .alert-text { font-size: 11.5px; color: var(--text-primary); line-height: 1.5; }
+
+    .sec-row { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 0; }
+    .sec-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .sec-more { font-size: 11.5px; font-weight: 600; color: var(--primary); }
+
+    /* M2 Vaccine Matrix */
+    .m2-top-bar {
+      background: var(--surface);
+      padding: 6px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .m2-profile {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .m2-name-row { display: flex; justify-content: space-between; align-items: center; }
+    .matrix-head {
+      display: grid;
+      grid-template-columns: 118px repeat(3, 1fr);
+      gap: 6px;
+      padding: 9px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      text-align: center;
+    }
+    .matrix-head span:first-child { text-align: left; }
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 118px repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .disease-name { font-size: 11.5px; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+    .dose-cell {
+      height: 46px;
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 4px;
+      border: 1px solid transparent;
+    }
+    .dc-done { background: var(--safe-bg); border-color: var(--safe-border); }
+    .dc-done b { color: var(--safe); font-size: 10px; }
+    .dc-late { background: var(--high-bg); border: 1.5px solid var(--high); }
+    .dc-late b { color: var(--high); font-size: 9.5px; }
+    .dc-next { background: var(--info-bg); border-color: var(--info-border); }
+    .dc-next b { color: var(--info); font-size: 10px; }
+    .dc-add { background: var(--surface-subtle); border: 1px dashed var(--border-strong); }
+    .dc-empty { color: var(--text-muted); font-size: 12px; }
+    .dose-cell small { font-size: 8.8px; color: var(--text-secondary); margin-top: 1px; }
+
+    /* M3 Soft Clinical Growth Hub */
+    .m3-hero {
+      background: linear-gradient(180deg, #E6F9FB 0%, #F4F7FA 100%);
+      padding: 6px 16px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .m3-nav { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .circle-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-emblem-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .float-chip {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 82px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
+    }
+    .float-chip span { display: block; font-size: 9.5px; color: var(--text-muted); font-weight: 600; }
+    .float-chip strong { display: block; font-size: 11px; margin-top: 2px; }
+    .emblem-halo {
+      width: 92px; height: 92px; border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, #CCFBF1 100%);
+      border: 3px solid var(--primary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.16);
+    }
+    .emblem-halo span { font-size: 10px; font-weight: 700; color: var(--primary); }
+    .age-pill {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 12.5px; font-weight: 700; color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.06);
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .cta-primary {
+      background: var(--primary); color: #FFF;
+      border: none; border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+
+    /* M4 Safety Chat */
+    .m4-head {
+      background: var(--surface);
+      padding: 8px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sos-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--critical); color: #FFF;
+      padding: 8px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .pin-strip {
+      background: var(--high-bg);
+      border-bottom: 1px solid var(--high-border);
+      padding: 8px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; color: var(--high);
+    }
+    .chat-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .bub-parent {
+      align-self: flex-end; max-width: 82%;
+      background: var(--primary-mint);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px 14px 4px 14px;
+      padding: 9px 12px;
+    }
+    .bub-ai {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px 14px 14px 4px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .bub-warn {
+      background: var(--high-bg);
+      border: 1px solid var(--high-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px; line-height: 1.48;
+    }
+    .bub-doc {
+      background: var(--safe-bg);
+      border: 1.5px solid var(--safe);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+      flex-shrink: 0;
+    }
+    .comp-row { display: flex; gap: 8px; align-items: center; }
+    .comp-input {
+      flex: 1;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 11.5px; color: var(--text-muted);
+    }
+    .send-fab {
+      width: 44px; height: 44px; border-radius: 999px;
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Nav with Raised Center FAB */
+    .bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      text-align: center;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 500; color: var(--text-muted);
+      padding: 2px 0;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .fab-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: -18px; }
+    .fab-circle {
+      width: 48px; height: 48px; border-radius: 999px;
+      background: linear-gradient(135deg, #0F766E 0%, #0891B2 100%);
+      border: 3px solid var(--primary-border);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+    }
+    .home-indicator { width: 124px; height: 4px; border-radius: 999px; background: #CBD5E1; }
+
+    .mono { font-family: "JetBrains Mono", monospace; }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div>
+      <div class="page-kicker">PediSafe AI (VMEC-14) · Mobile Wireframes (390×844 iOS)</div>
+      <div class="page-title">Giao diện Di động Phụ huynh — Ứng dụng UI/UX Pro Max &amp; Luồng Chăm sóc Sức khỏe Nhi khoa</div>
+      <div class="page-sub">Tham khảo công thái học ứng dụng sức khỏe (Multi-Child Pill Switcher, Ma trận Tiêm chủng, Hub Tăng trưởng, FAB Tư vấn trung tâm) — thiết kế bản sắc riêng cho PediSafe AI.</div>
+    </div>
+    <div class="meta-pills">
+      <span class="badge b-safe">Touch ≥ 44pt · Safe Area</span>
+      <span class="badge b-info">SVG Icons Only · 8dp Grid</span>
+      <span class="badge b-teal">WCAG ≥ 4.5:1 · HL7 FHIR R4</span>
+    </div>
+  </header>
+
+  <main class="showcase">
+
+    <!-- ==================== M1: TRANG CHỦ & MULTI-CHILD HUB ==================== -->
+    <section class="phone-col">
+      <div class="screen-label"><span>M1 · Trang chủ &amp; Multi-Child Hub</span><span class="screen-tag">US-P01 · FR-01</span></div>
+      <div class="phone">
+        <div class="status-bar teal"><span>21:14</span><span>5G · 92%</span></div>
+        <div class="phone-scroll">
+          <div class="m1-header">
+            <div class="m1-top">
+              <div class="brand-row">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3L20 6.5V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V6.5L12 3Z" stroke="#FFFFFF" stroke-width="2"/><path d="M12 8.5V15.5M8.5 12H15.5" stroke="#99F6E4" stroke-width="2" stroke-linecap="round"/></svg>
+                <div>
+                  <div class="brand-name">PediSafe AI</div>
+                  <div class="brand-sub">Trợ lý Nhi khoa · VMEC-14</div>
+                </div>
+              </div>
+              <div class="util-row">
+                <span class="lang-chip">VI</span>
+                <div class="bell-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 1 0 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/><path d="M13.73 21A2 2 0 0 1 10.27 21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span class="bell-dot">2</span>
+                </div>
+              </div>
+            </div>
+            <div class="kid-strip">
+              <div class="kid-pill active-on-dark"><span class="kid-av">MK</span>Minh Khôi · 14m</div>
+              <div class="kid-pill ghost-on-dark">Bảo An · 2m</div>
+              <div class="kid-pill ghost-on-dark">+ Thêm</div>
+            </div>
+          </div>
+
+          <div class="m1-body">
+            <!-- Quick Action Floating Card -->
+            <div class="card">
+              <div class="qa-head">
+                <div>
+                  <div class="qa-title">Hồ sơ Bé Minh Khôi</div>
+                  <div class="qa-sub">Nam · 14 tháng · 8.6 kg · Dị ứng: Không</div>
+                </div>
+                <div class="fhir-qr-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#0F766E" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#0F766E" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#0F766E" stroke-width="2"/><path d="M14 14H17V17H14ZM18 18H21V21H18Z" fill="#0F766E"/></svg>
+                  FHIR QR
+                </div>
+              </div>
+              <div class="grid-4">
+                <div class="shortcut">
+                  <div class="shortcut-icon" style="background: var(--primary-mint);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5A8.38 8.38 0 0 1 12.5 20A8.5 8.5 0 0 1 8.7 19.1L3 21L4.9 15.3A8.5 8.5 0 1 1 21 11.5Z" stroke="#0F766E" stroke-width="1.9" stroke-linecap="round"/></svg>
+                  </div>
+                  <span class="shortcut-lbl">Hỏi AI &amp; BS</span>
+                </div>
+                <div class="shortcut">
+                  <div class="shortcut-icon" style="background: var(--high-bg);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M18 2L22 6M19 9L8.7 19.3C7.7 20.3 6.2 20.3 5.3 19.3L4.7 18.7C3.7 17.8 3.7 16.3 4.7 15.3L15 5M9 11L13 15M5 19L2 22" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="dot-num">1</span>
+                  </div>
+                  <span class="shortcut-lbl">Sổ tiêm bù</span>
+                </div>
+                <div class="shortcut">
+                  <div class="shortcut-icon" style="background: var(--info-bg);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 3V21H21" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/><path d="M7 15L11 11L14.5 14L20 8" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                  <span class="shortcut-lbl">Tăng trưởng</span>
+                </div>
+                <div class="shortcut">
+                  <div class="shortcut-icon" style="background: var(--critical-bg);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M14 14.76V3.5A2 2 0 0 0 10 3.5V14.76A4 4 0 1 0 14 14.76Z" stroke="#DC2626" stroke-width="1.8"/><circle cx="12" cy="17.5" r="1.5" fill="#DC2626"/></svg>
+                  </div>
+                  <span class="shortcut-lbl">Ghi triệu chứng</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Proactive Clinical Alert Banner -->
+            <div class="alert-card">
+              <div class="alert-top">
+                <span class="badge b-high-solid">CẦN CHÚ Ý · 2 MỤC</span>
+                <span class="alert-link">Xem chi tiết ›</span>
+              </div>
+              <div class="alert-text">
+                • Trễ 3 tuần mũi 2 Viêm não Nhật Bản (đã tính lịch bù)<br />
+                • Biểu đồ WHO cảnh báo chững cân 2 tháng (Z = -1.65)
+              </div>
+            </div>
+
+            <div class="sec-row">
+              <span class="sec-title">Dành cho Bé Minh Khôi</span>
+              <span class="sec-more">Tất cả ›</span>
+            </div>
+
+            <!-- Active Episode Card -->
+            <div class="card" style="border-color: var(--safe-border); border-width: 1.5px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12.5px; font-weight:700;">Đợt ốm: Sốt ngày thứ 2 (39.0°C)</span>
+                <span class="badge b-safe">BS ĐÃ DUYỆT</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.48;">
+                ThS.BS Nguyễn Văn A vừa duyệt hướng dẫn xử trí sốt &amp; cảnh báo không dùng Ibuprofen lúc 21:14.
+              </div>
+            </div>
+
+            <!-- Milestone Card -->
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:12.5px; font-weight:700;">Mốc phát triển 12–15 tháng</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Đạt 2/3 mốc vận động &amp; ngôn ngữ</div>
+              </div>
+              <span class="badge b-info">CDC / Denver II</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottom-nav">
+          <div class="nav-row">
+            <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3L21 10.5V20A1 1 0 0 1 20 21H5A1 1 0 0 1 4 20V10.5Z" stroke="#0F766E" stroke-width="2"/></svg>Trang chủ</div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" stroke="#64748B" stroke-width="1.8"/></svg>Sổ tiêm</div>
+            <div class="fab-slot"><div class="fab-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5A8.38 8.38 0 0 1 12.5 20A8.5 8.5 0 0 1 8.7 19.1L3 21L4.9 15.3A8.5 8.5 0 1 1 21 11.5Z" stroke="#FFFFFF" stroke-width="2"/></svg></div><span style="font-size:10px; font-weight:700; color:var(--primary);">Hỏi AI</span></div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 3V21H21M7 15L11 11L14.5 14L20 8" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>Tăng trưởng</div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#64748B" stroke-width="1.8"/><path d="M4 21C4 17.5 7.5 15 12 15C16.5 15 20 17.5 20 21" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>Hồ sơ</div>
+          </div>
+          <div class="home-indicator"></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== M2: SỔ TIÊM CHỦNG & BÙ MŨI TRỄ ==================== -->
+    <section class="phone-col">
+      <div class="screen-label"><span>M2 · Sổ Tiêm Chủng &amp; Bù Mũi Trễ</span><span class="screen-tag">US-P03 · FR-03</span></div>
+      <div class="phone">
+        <div class="status-bar light"><span>21:14</span><span>5G · 92%</span></div>
+        <div class="m2-top-bar">
+          <div class="kid-strip">
+            <div class="kid-pill ghost-on-light">+ Thêm</div>
+            <div class="kid-pill ghost-on-light">Bảo An · 2m</div>
+            <div class="kid-pill active-on-light"><span class="kid-av">MK</span>Minh Khôi · 14m</div>
+          </div>
+        </div>
+        <div class="phone-scroll">
+          <div class="m2-profile">
+            <div class="m2-name-row">
+              <span style="font-size:16px; font-weight:700;">Bé Minh Khôi</span>
+              <span style="font-size:12px; font-weight:600; color:var(--primary);">Chỉnh sửa ›</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">Nam · 14 tháng 6 ngày · Thông tư 10/2024/TT-BYT</div>
+            <div class="alert-card" style="padding:10px 12px;">
+              <div style="font-size:10.5px; font-weight:700; color:var(--high);">GỢI Ý TIÊM BÙ (CATCH-UP SCHEDULER)</div>
+              <div style="font-size:11px; color:var(--text-primary); line-height:1.45;">Mũi 2 Viêm não Nhật Bản trễ 3 tuần → <b>Tiêm ngay tuần này</b> (cách mũi 1 tối thiểu 1–2 tuần, <b>KHÔNG</b> cần tiêm lại từ đầu).</div>
+            </div>
+          </div>
+
+          <div class="matrix-head">
+            <span>Phòng bệnh</span><span>Mũi 1</span><span>Mũi 2</span><span>Mũi 3</span>
+          </div>
+
+          <div class="matrix-row">
+            <span class="disease-name">Viêm não Nhật Bản</span>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>12 tháng</small></div>
+            <div class="dose-cell dc-late"><b>TRỄ 3 TUẦN</b><small>Tiêm bù ngay</small></div>
+            <div class="dose-cell dc-add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#64748B" stroke-width="1.6"/><path d="M12 8V16M8 12H16" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="matrix-row">
+            <span class="disease-name">Sởi đơn / MR</span>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>9 tháng</small></div>
+            <div class="dose-cell dc-next"><b>Sắp tới</b><small>18 tháng</small></div>
+            <div class="dose-cell dc-empty">—</div>
+          </div>
+          <div class="matrix-row">
+            <span class="disease-name">6-trong-1 (DTaP-Hib)</span>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>2 tháng</small></div>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>3 tháng</small></div>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>4 tháng</small></div>
+          </div>
+          <div class="matrix-row">
+            <span class="disease-name">Phế cầu (PCV)</span>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>2 tháng</small></div>
+            <div class="dose-cell dc-done"><b>Đã tiêm</b><small>4 tháng</small></div>
+            <div class="dose-cell dc-next"><b>Nhắc lịch</b><small>12–15m</small></div>
+          </div>
+          <div class="matrix-row">
+            <span class="disease-name">Cúm mùa (Hàng năm)</span>
+            <div class="dose-cell dc-add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#64748B" stroke-width="1.6"/><path d="M12 8V16M8 12H16" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="dose-cell dc-add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#64748B" stroke-width="1.6"/><path d="M12 8V16M8 12H16" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="dose-cell dc-empty">—</div>
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:center; padding:12px 16px; flex-wrap:wrap;">
+            <span class="badge b-safe">Đã tiêm</span>
+            <span class="badge b-high">Trễ · Cần bù</span>
+            <span class="badge b-info">Nhắc trước 7 &amp; 1 ngày</span>
+          </div>
+        </div>
+
+        <nav class="bottom-nav">
+          <div class="nav-row">
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3L21 10.5V20A1 1 0 0 1 20 21H5A1 1 0 0 1 4 20V10.5Z" stroke="#64748B" stroke-width="1.8"/></svg>Trang chủ</div>
+            <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" stroke="#0F766E" stroke-width="2"/></svg>Sổ tiêm</div>
+            <div class="fab-slot"><div class="fab-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5A8.38 8.38 0 0 1 12.5 20A8.5 8.5 0 0 1 8.7 19.1L3 21L4.9 15.3A8.5 8.5 0 1 1 21 11.5Z" stroke="#FFFFFF" stroke-width="2"/></svg></div><span style="font-size:10px; font-weight:700; color:var(--primary);">Hỏi AI</span></div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 3V21H21M7 15L11 11L14.5 14L20 8" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>Tăng trưởng</div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#64748B" stroke-width="1.8"/><path d="M4 21C4 17.5 7.5 15 12 15C16.5 15 20 17.5 20 21" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>Hồ sơ</div>
+          </div>
+          <div class="home-indicator"></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== M3: TĂNG TRƯỞNG WHO & MỐC PHÁT TRIỂN ==================== -->
+    <section class="phone-col">
+      <div class="screen-label"><span>M3 · Tăng trưởng WHO &amp; Mốc tuổi</span><span class="screen-tag">US-P02 · FR-02</span></div>
+      <div class="phone">
+        <div class="status-bar mint"><span>21:14</span><span>5G · 92%</span></div>
+        <div class="phone-scroll">
+          <div class="m3-hero">
+            <div class="m3-nav">
+              <div class="circle-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="badge" style="background:var(--primary); color:#FFF; padding:5px 12px; font-size:11.5px;">Bé Minh Khôi · 14m</span>
+              <span class="badge" style="background:#FFF; color:var(--primary); border-color:var(--border); padding:5px 10px;">+ Thêm</span>
+            </div>
+
+            <div class="hero-emblem-row">
+              <div class="float-chip" style="border: 1px solid var(--high-border);">
+                <span>Tiêm chủng</span>
+                <strong style="color:var(--high);">1 mũi trễ</strong>
+              </div>
+              <div class="emblem-halo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M12 3L20 6.5V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V6.5L12 3Z" stroke="#0F766E" stroke-width="2"/><path d="M12 8.5V15.5M8.5 12H15.5" stroke="#0891B2" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>WHO LMS</span>
+              </div>
+              <div class="float-chip" style="border: 1px solid var(--safe-border);">
+                <span>Mốc tuổi</span>
+                <strong style="color:var(--safe);">2 / 3 đạt</strong>
+              </div>
+            </div>
+
+            <div class="age-pill">14 tháng 6 ngày (12–15m) ›</div>
+          </div>
+
+          <div style="padding: 10px 16px 14px; display:flex; flex-direction:column; gap:12px;">
+            <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="kpi-grid">
+                <div class="kpi-tile">
+                  <div class="kpi-head">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="3" stroke="#0F766E" stroke-width="1.8"/><path d="M8 10A4 4 0 0 1 16 10M12 10L14 7.5" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    Cân nặng
+                  </div>
+                  <div class="kpi-val">8.6 kg</div>
+                  <span class="badge b-high" style="width:fit-content;">Z: -1.65 · 5th</span>
+                </div>
+                <div class="kpi-tile">
+                  <div class="kpi-head">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3V21M8 6H12M9 10H12M8 14H12M9 18H12" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    Chiều cao
+                  </div>
+                  <div class="kpi-val">76.5 cm</div>
+                  <span class="badge b-safe" style="width:fit-content;">Z: -0.42 · 34th</span>
+                </div>
+              </div>
+
+              <!-- Mini WHO Growth Sparkline SVG -->
+              <svg width="100%" viewBox="0 0 328 96" fill="none" style="border-radius:10px;">
+                <rect width="328" height="96" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+                <path d="M16 56 C100 44, 200 32, 312 22 L312 64 C200 70, 100 76, 16 82 Z" fill="#CCFBF1" fill-opacity="0.45"/>
+                <path d="M16 68 C100 58, 200 48, 312 40" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <path d="M16 84 C100 78, 200 73, 312 69" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <path d="M28 76 L98 68 L168 63 L238 62 L302 62" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round"/>
+                <rect x="230" y="53" width="80" height="18" rx="5" fill="#FEF3C7" fill-opacity="0.85" stroke="#D97706" stroke-dasharray="2 2"/>
+                <circle cx="28" cy="76" r="3.5" fill="#0284C7"/>
+                <circle cx="168" cy="63" r="3.5" fill="#0284C7"/>
+                <circle cx="238" cy="62" r="3.5" fill="#D97706"/>
+                <circle cx="302" cy="62" r="5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.8"/>
+              </svg>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span style="font-size:11px; color:var(--text-secondary); line-height:1.45;">Cập nhật định kỳ để hệ thống WHO LMS cảnh báo sớm chững cân.</span>
+                <button class="cta-primary">+ Thêm chỉ số</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:13px; font-weight:700; color:var(--primary);">Góc nhìn Nhi khoa (12–15m)</span>
+                <span class="badge b-info">CDC / WHO</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
+                Bé Minh Khôi đã tự đứng vững và chỉ tay giao tiếp tốt. Tuy nhiên cân nặng giữ 8.6kg suốt 2 tháng — mẹ nên tăng đậm độ năng lượng bữa phụ và kiểm tra dinh dưỡng sau đợt sốt.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottom-nav">
+          <div class="nav-row">
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3L21 10.5V20A1 1 0 0 1 20 21H5A1 1 0 0 1 4 20V10.5Z" stroke="#64748B" stroke-width="1.8"/></svg>Trang chủ</div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" stroke="#64748B" stroke-width="1.8"/></svg>Sổ tiêm</div>
+            <div class="fab-slot"><div class="fab-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5A8.38 8.38 0 0 1 12.5 20A8.5 8.5 0 0 1 8.7 19.1L3 21L4.9 15.3A8.5 8.5 0 1 1 21 11.5Z" stroke="#FFFFFF" stroke-width="2"/></svg></div><span style="font-size:10px; font-weight:700; color:var(--primary);">Hỏi AI</span></div>
+            <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 3V21H21M7 15L11 11L14.5 14L20 8" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/></svg>Tăng trưởng</div>
+            <div class="nav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#64748B" stroke-width="1.8"/><path d="M4 21C4 17.5 7.5 15 12 15C16.5 15 20 17.5 20 21" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>Hồ sơ</div>
+          </div>
+          <div class="home-indicator"></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== M4: TRỢ LÝ AI & BÁC SĨ DUYỆT HITL ==================== -->
+    <section class="phone-col">
+      <div class="screen-label"><span>M4 · Trợ lý AI &amp; Bác sĩ HITL</span><span class="screen-tag">US-P04–P06 · FR-04–06</span></div>
+      <div class="phone">
+        <div class="status-bar light"><span>21:14</span><span>5G · 92%</span></div>
+        <div class="m4-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/></svg>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">PediSafe AI · Minh Khôi</div>
+              <div style="font-size:10.5px; font-weight:600; color:var(--primary);">14 tháng · 8.6 kg · Guardrail Bật</div>
+            </div>
+          </div>
+          <div class="sos-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 16.92V20A2 2 0 0 1 19.82 22A19.8 19.8 0 0 1 2 4.18A2 2 0 0 1 4 2H7.09A2 2 0 0 1 9.09 3.72L9.7 7.1A2 2 0 0 1 9.13 8.88L7.4 10.6A16 16 0 0 0 13.4 16.6L15.12 14.87A2 2 0 0 1 16.9 14.3L20.28 14.91A2 2 0 0 1 22 16.92Z" stroke="#FFFFFF" stroke-width="2"/></svg>
+            115
+          </div>
+        </div>
+
+        <div class="pin-strip">
+          <span>Sốt ngày 2 · 39.0°C (<span class="mono">R50.9</span>)</span>
+          <span class="badge b-safe">HITL · Đã duyệt</span>
+        </div>
+
+        <div class="phone-scroll">
+          <div class="chat-list">
+            <div class="bub-parent">
+              <div style="font-size:10px; font-weight:700; color:var(--primary); margin-bottom:2px;">Phụ huynh · 21:10</div>
+              <div style="font-size:11.5px; line-height:1.45;">Bé sốt 39°C, hơi mệt, mình cho bé uống 5ml Ibuprofen hoặc mật ong pha ấm được không?</div>
+            </div>
+
+            <div class="bub-ai">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:700; color:var(--primary);">PediSafe AI · 21:10</span>
+                <span class="badge b-high">Chặn liều + DDInter</span>
+              </div>
+              <div class="bub-warn">
+                <b style="color:var(--high); display:block; margin-bottom:2px;">Cảnh báo an toàn thuốc:</b>
+                • Không tự ý dùng Ibuprofen khi chưa loại trừ sốt xuất huyết.<br />
+                • Hệ thống không kê liều (ml/mg) — đã chuyển yêu cầu sang Bác sĩ Nhi duyệt.
+              </div>
+              <div style="font-size:11px; color:var(--text-secondary); line-height:1.48;">
+                <b style="color:var(--text-primary);">Chăm sóc ngay:</b> Mặc thoáng mát, lau ấm nách/bẹn, uống từng ngụm nhỏ Oresol pha đúng tỷ lệ.
+              </div>
+              <div><span class="badge b-info">Nguồn: Bộ Y tế / WHO IMCI — Xử trí sốt</span></div>
+              <div style="font-size:9.5px; color:var(--text-muted);">Miễn trừ: Chỉ hướng dẫn chăm sóc chung, không thay thế đơn thuốc.</div>
+            </div>
+
+            <div class="bub-doc">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:700; color:var(--safe);">ThS.BS Nguyễn Văn A · 21:14</span>
+                <span class="badge b-safe" style="background:#FFF;">✓ ĐÃ DUYỆT HITL</span>
+              </div>
+              <div style="font-size:11.5px; line-height:1.48; color:var(--text-primary);">
+                "Chào mẹ, bé sốt ngày 2 chưa loại trừ sốt xuất huyết nên TUYỆT ĐỐI KHÔNG dùng Ibuprofen. Mẹ lau ấm, bù nước Oresol và theo dõi dấu hiệu cảnh báo nhé."
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div style="display:flex; gap:6px; overflow-x:auto;">
+            <span class="badge b-info">+ Ghi nhiệt độ</span>
+            <span class="badge b-info">+ Nôn / Tiêu chảy</span>
+            <span class="badge b-critical">+ Dấu hiệu cờ đỏ</span>
+          </div>
+          <div class="comp-row">
+            <div class="comp-input">Nhập triệu chứng của bé...</div>
+            <div class="send-fab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div style="display:flex; justify-content:center; padding-top:2px;"><div class="home-indicator"></div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
