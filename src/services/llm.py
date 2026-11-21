@@ -15,6 +15,7 @@ router 2 tầng). `get_llm(task_type)` là điểm duy nhất quyết định mo
 
 from typing import Literal
 
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
 from src.config import get_settings
@@ -27,8 +28,32 @@ _TASK_TO_SETTING = {
     "judge": "model_judge",
 }
 
+# Model gợi ý cho từng provider khi .env chưa ghi đè riêng từng model
+_PROVIDER_DEFAULTS = {
+    "groq": {
+        "classify": "openai/gpt-oss-20b",
+        "generate": "openai/gpt-oss-120b",
+        "judge": "qwen/qwen3.8-27b",
+    },
+    "gemini": {
+        "classify": "gemini-flash-latest",
+        "generate": "gemini-3.8-flash",
+        "judge": "gemini-flash-lite-latest",
+    },
+    "google": {
+        "classify": "gemini-flash-latest",
+        "generate": "gemini-3.8-flash",
+        "judge": "gemini-flash-lite-latest",
+    },
+    "anthropic": {
+        "classify": "claude-haiku-4-5",
+        "generate": "claude-sonnet-4-6",
+        "judge": "claude-haiku-4-5",
+    },
+}
 
-def get_llm(task_type: TaskType = "generate") -> ChatOpenAI:
+
+def get_llm(task_type: TaskType = "generate") -> BaseChatModel:
     """Trả về LLM phù hợp với loại task (cascade router).
 
     Args:
@@ -47,10 +72,46 @@ def get_llm(task_type: TaskType = "generate") -> ChatOpenAI:
             "Sửa MODEL_JUDGE trong .env."
         )
 
+    provider = settings.llm_provider.lower().strip()
     model_name = getattr(settings, _TASK_TO_SETTING[task_type])
+
     # Judge cần temperature thấp để chấm điểm ổn định, không sáng tạo.
     temperature = 0.0 if task_type in ("classify", "judge") else settings.llm_temperature
 
+    if provider == "groq":
+        class GroqChatOpenAI(ChatOpenAI):
+            def with_structured_output(self, schema, **kwargs):
+                kwargs.setdefault("method", "function_calling")
+                return super().with_structured_output(schema, **kwargs)
+
+        api_key = settings.groq_api_key or settings.openai_api_key
+        return GroqChatOpenAI(
+            model=model_name,
+            api_key=api_key,
+            base_url="https://api.groq.com/openai/v1",
+            temperature=temperature,
+        )
+
+    if provider in ("gemini", "google"):
+        api_key = settings.google_api_key or settings.openai_api_key
+        return ChatOpenAI(
+            model=model_name,
+            api_key=api_key,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+            temperature=temperature,
+        )
+
+    if provider == "anthropic":
+        from langchain_anthropic import ChatAnthropic
+
+        api_key = settings.anthropic_api_key or settings.openai_api_key
+        return ChatAnthropic(
+            model=model_name,
+            api_key=api_key,
+            temperature=temperature,
+        )
+
+    # Mặc định: OpenAI
     return ChatOpenAI(
         model=model_name,
         api_key=settings.openai_api_key,
