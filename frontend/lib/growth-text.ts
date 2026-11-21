@@ -28,10 +28,6 @@ export function growthVerdict(data: GrowthChartData): Verdict {
   }
 }
 
-export function percentileSentence(percentile: number): string {
-  return `Bé nặng hơn khoảng ${Math.round(percentile)} trong 100 bé cùng tuổi và giới.`
-}
-
 /** "tăng 0,3 kg", "giảm 0,2 kg" hoặc "không đổi" (thay vì "tăng 0,0 kg"). */
 export function changeText(diffKg: number): string {
   const kg = Math.abs(diffKg).toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })

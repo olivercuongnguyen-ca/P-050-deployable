@@ -1,6 +1,5 @@
 import { ChildHero } from "@/components/child-hero"
 import { GrowthSummaryCard } from "@/components/growth-summary-card"
-import { HomeShortcuts } from "@/components/home-shortcuts"
 import { NextActionCard } from "@/components/next-action-card"
 
 export default function Home() {
@@ -9,7 +8,6 @@ export default function Home() {
       <ChildHero />
       <NextActionCard />
       <GrowthSummaryCard />
-      <HomeShortcuts />
     </div>
   )
 }

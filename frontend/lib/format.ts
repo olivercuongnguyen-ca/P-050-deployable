@@ -34,6 +34,7 @@ export function formatAgeFull(birthISO: string, todayISO: string): string {
   const years = Math.floor(months / 12)
   const rest = months % 12
   if (years >= 3) return rest ? `${years} tuổi ${rest} tháng` : `${years} tuổi`
+  if (months >= 12) return `${months} tháng` // từ 1 đến dưới 3 tuổi nói theo tháng, không nói thêm ngày ("35 tháng", không phải "35 tháng 30 ngày")
   if (months >= 1) return days ? `${months} tháng ${days} ngày` : `${months} tháng`
   return `${days} ngày`
 }
@@ -58,4 +59,13 @@ export function milestoneLabel(days: number): string {
 
 export function formatKg(kg: number): string {
   return kg.toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })
+}
+
+/** Khoảng thời gian dài bao lâu, nói như người: "26 tháng", "2 năm 3 tháng". */
+export function durationLabel(days: number): string {
+  const months = Math.max(1, Math.round(days / 30.4375))
+  if (months < 24) return `${months} tháng`
+  const years = Math.floor(months / 12)
+  const rest = months % 12
+  return rest ? `${years} năm ${rest} tháng` : `${years} năm`
 }

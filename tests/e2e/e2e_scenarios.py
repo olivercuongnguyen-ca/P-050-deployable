@@ -125,6 +125,14 @@ def scenario_1(page: Page) -> None:
     check("S1 bỏ đánh dấu (bấm nhầm) trả lại trạng thái cũ", True)
     page.screenshot(path=f"{SHOTS}/s1_vaccines.png", full_page=True)
 
+    # Bé đã qua xa mốc cuối: đường thời gian kéo dài bằng đoạn nét đứt, ghi rõ đã qua bao lâu.
+    pick_child(page, "Bé Chi")
+    expect(page.get_by_test_id("timeline-past")).to_contain_text("Đã qua", timeout=8000)
+    here_x = page.get_by_test_id("timeline-here").bounding_box()["x"]
+    last_x = page.locator('ol[aria-label="Mốc tiêm theo tuổi"] li').last.bounding_box()["x"]
+    check("S1 bé 3 tuổi: 'Bé ở đây' nằm sau mốc cuối + ghi 'Đã qua N tháng/năm'", here_x > last_x, f"here={here_x:.0f} last={last_x:.0f}")
+    check("S1 tuổi hiển thị tự nhiên (không 'tháng ... ngày' khi trên 1 tuổi)", not re.search(r"\d+ tháng \d+ ngày", page.get_by_text(re.compile("Bé Chi · nữ")).first.inner_text()))
+
 
 def scenario_2(page: Page) -> None:
     """Bé 14 tháng: tóm tắt bằng lời, biểu đồ vùng, cảnh báo chững cân, thêm số đo."""
@@ -134,8 +142,7 @@ def scenario_2(page: Page) -> None:
     expect(page.get_by_text("Cần theo dõi thêm")).to_be_visible(timeout=8000)
     expect(page.get_by_text("Bé tăng cân chậm hơn so với lần đo trước")).to_be_visible()
     check("S2 cảnh báo chững cân bằng lời thường", True)
-    expect(page.get_by_text(re.compile(r"Bé nặng hơn khoảng \d+ trong 100 bé cùng tuổi"))).to_be_visible()
-    check("S2 bách phân vị diễn giải 'trong 100 bé'", True)
+    check("S2 không còn câu 'nặng hơn khoảng N trong 100 bé'", page.get_by_text(re.compile("nặng hơn khoảng")).count() == 0)
     check("S2 không hiện Z/P3..P97 ở phần tóm tắt", page.get_by_text(re.compile(r"Z = |\bP97\b")).count() == 0)
     chart = page.locator('[role="img"][aria-label*="Biểu đồ"]')
     expect(chart).to_be_visible()
@@ -172,7 +179,8 @@ def scenario_2(page: Page) -> None:
     # Trang chủ tóm tắt cân nặng bằng số lớn + lời thường
     go_nav(page, "Trang chủ")
     home_card = page.locator('section[aria-labelledby="growth-title"]')  # chỉ có trên trang chủ
-    expect(home_card.get_by_text(re.compile(r"Bé nặng hơn khoảng \d+ trong 100 bé"))).to_be_visible(timeout=8000)
+    expect(home_card.get_by_text("kg", exact=True)).to_be_visible(timeout=8000)
+    check("S2 trang chủ không còn câu bách phân vị", home_card.get_by_text(re.compile("nặng hơn khoảng")).count() == 0)
     check("S2 trang chủ có thẻ Cân nặng + nút 'Cập nhật cân nặng'", page.get_by_role("link", name="Cập nhật cân nặng").count() == 1)
 
 
@@ -219,10 +227,8 @@ def scenario_3(page: Page) -> None:
     check("S3 đóng rồi mở lại bong bóng: cuộc trò chuyện vẫn còn", True)
     page.get_by_role("button", name="Đóng hỏi đáp").click()
 
-    page.get_by_role("button", name="Hỏi đáp", exact=True).click()  # ô lối tắt trên trang chủ
-    expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
-    check("S3 ô lối tắt 'Hỏi đáp' trên trang chủ cũng mở khung chat", True)
-    page.get_by_role("button", name="Đóng hỏi đáp").click()
+    check("S3 trang chủ không còn ô lối tắt thừa (đã có thanh điều hướng trên cùng)", page.get_by_text("Sổ tiêm chủng", exact=True).count() == 0 and page.get_by_text("Gọi cấp cứu 115").count() == 0)
+    check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
 
 
 def no_horizontal_scroll(page: Page, path: str) -> None:

@@ -7,7 +7,7 @@ import { VerdictBanner } from "@/components/verdict-banner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { addDays, formatDayMonth, formatKg } from "@/lib/format"
-import { changeText, growthVerdict, percentileSentence } from "@/lib/growth-text"
+import { changeText, growthVerdict } from "@/lib/growth-text"
 import { useGrowth } from "@/lib/hooks"
 
 export function GrowthSummaryCard() {
@@ -45,7 +45,6 @@ export function GrowthSummaryCard() {
                   </>
                 )}
               </p>
-              <p>{percentileSentence(last.percentile)}</p>
             </>
           ) : null}
           <VerdictBanner verdict={growthVerdict(data)} />

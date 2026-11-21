@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { addMeasurement } from "@/lib/api"
 import { addDays, formatDate, formatDayMonth, formatKg, shortName } from "@/lib/format"
-import { changeText, growthVerdict, percentileSentence } from "@/lib/growth-text"
+import { changeText, growthVerdict } from "@/lib/growth-text"
 import { useGrowth } from "@/lib/hooks"
 import type { MeasurementSaved } from "@/lib/types"
 
@@ -55,7 +55,7 @@ export function GrowthPanel() {
   const name = child ? shortName(child.name) : ""
   const altText = data
     ? latest
-      ? `Biểu đồ cân nặng của ${name} so với vùng thường gặp của bé cùng tuổi. ${percentileSentence(latest.percentile)}`
+      ? `Biểu đồ cân nặng của ${name} so với vùng thường gặp của bé cùng tuổi. Cân nặng mới nhất ${formatKg(latest.weight_kg)} kg.`
       : `Biểu đồ chuẩn WHO. ${name} chưa có số đo.`
     : "Đang tải biểu đồ"
 
@@ -91,7 +91,6 @@ export function GrowthPanel() {
                     </>
                   )}
                 </p>
-                <p className="mt-2">{percentileSentence(latest.percentile)}</p>
               </div>
             )}
             <VerdictBanner verdict={growthVerdict(data)} />
