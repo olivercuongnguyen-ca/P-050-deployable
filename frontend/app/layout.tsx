@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next"
 import { Be_Vietnam_Pro, Noto_Sans } from "next/font/google"
 
 import { AppProvider } from "@/components/app-provider"
+import { ChatBubble } from "@/components/chat/chat-bubble"
+import { ChatProvider } from "@/components/chat/chat-provider"
 import { BottomNav } from "@/components/bottom-nav"
 import { Header } from "@/components/header"
 
@@ -37,14 +39,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Bỏ qua tới nội dung
         </a>
         <AppProvider>
-          <Header />
-          <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-28 md:px-6 md:pb-10">
-            {children}
-          </main>
-          <footer className="mx-auto w-full max-w-5xl px-4 pb-24 text-sm text-muted-foreground md:px-6 md:pb-8">
-            PediSafe là công cụ tham khảo, không thay thế bác sĩ. Khi bé có dấu hiệu nguy hiểm, hãy gọi 115.
-          </footer>
-          <BottomNav />
+          <ChatProvider>
+            <Header />
+            <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-28 md:px-6 md:pb-10">
+              {children}
+            </main>
+            <footer className="mx-auto w-full max-w-5xl px-4 pb-24 text-sm text-muted-foreground md:px-6 md:pb-8">
+              PediSafe là công cụ tham khảo, không thay thế bác sĩ. Khi bé có dấu hiệu nguy hiểm, hãy gọi 115.
+            </footer>
+            <BottomNav />
+            <ChatBubble />
+          </ChatProvider>
         </AppProvider>
       </body>
     </html>

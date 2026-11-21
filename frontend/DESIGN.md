@@ -42,12 +42,12 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - Header dính trên cùng; trên mobile có thanh điều hướng dưới (2 mục: Theo dõi, Hỏi đáp, có icon + chữ). Nội dung chừa `pb` cho thanh này.
 
 ## Cấu trúc màn hình (lấy cảm hứng từ ứng dụng tiêm chủng Long Châu)
-Điều hướng 4 mục (thanh dưới trên điện thoại, thanh trên trên máy tính): **Trang chủ · Tiêm chủng · Tăng trưởng · Hỏi đáp**. Mỗi trang một việc.
-- **Header (mọi trang)**: logo | nút đỏ **Cấp cứu 115** | chip **Chế độ demo** (đổi "hôm nay") | chuông nhắc lịch. Bên dưới là **các bé dạng viên thuốc** (tên + chữ cái đầu) và một dòng "Bé An · nữ · 1 tháng 25 ngày".
+Điều hướng 3 mục (thanh dưới trên điện thoại, thanh dưới logo trên máy tính): **Trang chủ · Tiêm chủng · Tăng trưởng**. Mỗi trang một việc. **Hỏi đáp** không phải mục điều hướng mà là **bong bóng chat nổi** ở góc phải dưới.
+- **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch (phải). Bên dưới là **các bé dạng viên thuốc** (tên + chữ cái đầu) và một dòng "Bé An · nữ · 1 tháng 25 ngày". Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
 - **Trang chủ**: (1) **Việc cần làm** — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Cân nặng** — số lớn, một câu "nặng hơn khoảng N trong 100 bé cùng tuổi", kết luận bằng lời thường; (3) bốn ô lối tắt lớn.
 - **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
 - **Tăng trưởng**: tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
-- **Chat**: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer.
+- **Chat** (bong bóng nổi; chạm để mở; trên điện thoại là cửa sổ kéo lên từ dưới, trên máy tính là hộp 420×640 góc phải; cuộc trò chuyện được giữ khi đóng/mở): `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer.
 
 ## Ngôn ngữ cho người không rành công nghệ
 - Nói về **bệnh**, không nói tên vắc xin ("Bại liệt", "5 bệnh: bạch hầu, ho gà…").

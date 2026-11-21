@@ -67,15 +67,20 @@ def scenario_1(page: Page) -> None:
     pick_child(page, "Bé An")
     before = bell_label(page)
     check("S1 chuông có thông báo ban đầu", re.search(r"\d+ thông báo", before) and "sắp đến hạn" in before, before)
-    check("S1 header có nút Gọi cấp cứu 115", page.get_by_role("link", name="Gọi cấp cứu 115").get_attribute("href") == "tel:115")
+    check("S1 header KHÔNG còn nút Gọi 115", page.locator("header a[href='tel:115']").count() == 0)
+    check("S1 header không còn mục Hỏi đáp trong điều hướng", page.locator('nav[aria-label="Điều hướng chính"] a', has_text="Hỏi đáp").count() == 0)
+    logo = page.get_by_role("link", name=re.compile("PediSafe, về trang chủ"))
+    box, vw = logo.bounding_box(), page.viewport_size["width"]
+    check("S1 PediSafe nằm giữa phần đầu trang", abs((box["x"] + box["width"] / 2) - vw / 2) < 12, f"x={box['x']:.0f} w={box['width']:.0f}")
     check("S1 có dòng thời gian với nhãn 'Bé ở đây'", page.get_by_text("Bé ở đây").is_visible())
     rows = page.locator("tbody tr").count()
     check("S1 lưới theo bệnh (5 hàng) không theo tên vắc xin", rows == 5 and page.get_by_role("rowheader", name=re.compile("^Lao")).count() == 1, str(rows))
     expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày")
     check("S1 ô 5 bệnh mũi 1 'Còn 5 ngày'", True)
 
-    # Trang chủ: câu "Việc cần làm"
-    go_nav(page, "Trang chủ")
+    # Bấm PediSafe giữa đầu trang -> về trang chủ: câu "Việc cần làm"
+    logo.click()
+    expect(page).to_have_url(re.compile(rf"^{re.escape(BASE)}/?$"))
     expect(page.get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
     check("S1 trang chủ có câu 'Việc cần làm' dễ hiểu", True)
     page.get_by_role("link", name="Xem sổ tiêm chủng đầy đủ").click()
@@ -161,7 +166,11 @@ def scenario_2(page: Page) -> None:
 def scenario_3(page: Page) -> None:
     """Chat: cờ đỏ -> banner đỏ; hỏi liều -> thẻ chặn không có số ml."""
     print("\n== Kịch bản 3: chat cờ đỏ + chặn liều ==")
-    open_page(page, "/chat", "Hỏi đáp an toàn")
+    open_page(page, "/", "Việc cần làm")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.get_by_role("button", name="Mở hỏi đáp").click()
+    expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
+    check("S3 bấm bong bóng nổi -> mở khung hỏi đáp", True)
 
     def ask(text: str) -> None:
         page.fill("#chat-input", text)
@@ -190,6 +199,18 @@ def scenario_3(page: Page) -> None:
     expect(page.get_by_text("không thay thế tư vấn của bác sĩ")).to_be_visible(timeout=10000)
     check("S3 câu thường -> trả lời + disclaimer", True)
 
+    page.get_by_role("button", name="Đóng hỏi đáp").click()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.get_by_role("button", name="Mở hỏi đáp").click()
+    expect(page.locator('[role="log"]')).to_contain_text("bé 2 tháng sốt 38,5 độ")
+    check("S3 đóng rồi mở lại bong bóng: cuộc trò chuyện vẫn còn", True)
+    page.get_by_role("button", name="Đóng hỏi đáp").click()
+
+    page.get_by_role("button", name="Hỏi đáp", exact=True).click()  # ô lối tắt trên trang chủ
+    expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
+    check("S3 ô lối tắt 'Hỏi đáp' trên trang chủ cũng mở khung chat", True)
+    page.get_by_role("button", name="Đóng hỏi đáp").click()
+
 
 def no_horizontal_scroll(page: Page, path: str) -> None:
     page.goto(f"{BASE}{path}")
@@ -211,7 +232,7 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 check(f"{fn.__name__} chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
                 page.screenshot(path=f"{SHOTS}/{fn.__name__}_failure.png", full_page=True)
-        for path in ("/", "/vaccines", "/growth", "/chat"):
+        for path in ("/", "/vaccines", "/growth"):
             no_horizontal_scroll(page, path)
         check("Không có lỗi console", not errors, "; ".join(errors)[:300])
         browser.close()
