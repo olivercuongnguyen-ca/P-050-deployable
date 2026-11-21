@@ -5,9 +5,19 @@
 ## Quick Rehydrate (≤ 60s)
 
 Đọc nhanh khi mất context:
-- **Đây là**: AI20K Agent Template — starter code cho học viên VinUni build AI Agent.
-- **Stack**: Python 3.12, FastAPI, LangGraph 1.x, LangChain 1.x, Pydantic v2.
-- **Mock-first**: agent chạy được KHÔNG cần OPENAI_API_KEY (xem `src/services/llm.py`).
+- **Đây là**: **PediSafe AI** — MVP app sức khỏe trẻ em cho phụ huynh Việt Nam (nhánh `feat/mvp-core`).
+  Kế hoạch đầy đủ: `~/Desktop/PediSafe_MVP_Build_Plan.md`. Dựng trên AI20K Agent Template.
+- **3 tính năng demo**: (F1) theo dõi tăng trưởng WHO + lịch tiêm + thông báo; (F2) cờ đỏ → cảnh báo 115;
+  (F3) chặn liều thuốc → thẻ chăm sóc có nguồn.
+- **Nguyên tắc**: cờ đỏ, chặn liều, tăng trưởng, lịch tiêm là **code tất định có test** (`src/pedisafe/`, không gọi LLM).
+  LLM chỉ ở bước trích xuất + trả lời câu thường; LLM lỗi vẫn chạy. Cờ đỏ chạy **trước** chặn liều.
+- **Kiến trúc**: Next.js (`frontend/`) → FastAPI + SQLite (seed 3 bé demo) → F1 (growth/vaccines/notifications)
+  và chatbot LangGraph `extract → red_flag → dosage → answer → output_guard`.
+- **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
+  từ `data/raw/who/`), `vaccine_schedule_vn.json` (TT 10/2024/TT-BYT), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT).
+  Hai file sau còn là khung `verified: false` — người phụ trách phải đối chiếu; KHÔNG tự bịa số liệu y khoa.
+- **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; Anthropic (Haiku classify / Sonnet generate).
+- **Mock-first**: chạy được KHÔNG cần API key (xem `src/services/llm.py`).
 - **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs
 - **Chạy test**: `pytest tests/ -v`
 - **Chạy eval**: `python eval/run_eval.py`

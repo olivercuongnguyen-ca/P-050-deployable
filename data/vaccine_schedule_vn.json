@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "status": "SKELETON - chua doi chieu",
+    "note": "Khung de nguoi phu trach doi chieu voi Thong tu 10/2024/TT-BYT. Moi dong co verified=false cho den khi co nguoi xac nhan. age_days la tuoi toi thieu de tiem (uoc tinh 1 thang = 30 ngay), can chinh theo van ban.",
+    "source_default": "Thong tu 10/2024/TT-BYT (can doi chieu)"
+  },
+  "schedule": [
+    {"vaccine": "BCG (lao)",                "dose": 1, "age_days": 0,   "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "Viem gan B so sinh",       "dose": 1, "age_days": 0,   "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "DPT-VGB-Hib (5 trong 1)",  "dose": 1, "age_days": 60,  "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "DPT-VGB-Hib (5 trong 1)",  "dose": 2, "age_days": 90,  "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "DPT-VGB-Hib (5 trong 1)",  "dose": 3, "age_days": 120, "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "Bai liet uong (OPV)",      "dose": 1, "age_days": 60,  "source": "TT 10/2024/TT-BYT", "verified": false},
+    {"vaccine": "Soi",                      "dose": 1, "age_days": 270, "source": "TT 10/2024/TT-BYT", "verified": false}
+  ]
+}

@@ -1,0 +1,34 @@
+# KHUNG the cham soc - nguoi phu trach dien noi dung tu WHO IMCI / QD 3312/QD-BYT.
+# Quy tac: moi the PHAI co source. KHONG ghi lieu thuoc (so mg/ml/vien/goi/giot).
+# verified=false cho den khi co nguoi doi chieu.
+cards:
+  - id: sot
+    title: Sốt
+    steps: []              # TODO: các bước chăm sóc tại nhà
+    when_to_see_doctor: [] # TODO: dấu hiệu cần đi khám / gọi 115
+    source: "WHO IMCI / QĐ 3312/QĐ-BYT (cần điền)"
+    verified: false
+  - id: ho
+    title: Ho
+    steps: []
+    when_to_see_doctor: []
+    source: "WHO IMCI / QĐ 3312/QĐ-BYT (cần điền)"
+    verified: false
+  - id: so_mui
+    title: Sổ mũi / nghẹt mũi
+    steps: []
+    when_to_see_doctor: []
+    source: "WHO IMCI / QĐ 3312/QĐ-BYT (cần điền)"
+    verified: false
+  - id: tieu_chay
+    title: Tiêu chảy
+    steps: []
+    when_to_see_doctor: []
+    source: "WHO IMCI / QĐ 3312/QĐ-BYT (cần điền)"
+    verified: false
+  - id: non
+    title: Nôn / ói
+    steps: []
+    when_to_see_doctor: []
+    source: "WHO IMCI / QĐ 3312/QĐ-BYT (cần điền)"
+    verified: false
