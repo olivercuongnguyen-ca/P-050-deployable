@@ -93,13 +93,16 @@ def add_measurement(child_id: int, body: MeasurementIn, today: date | None = Non
     age_days = (measured_on - date.fromisoformat(child["birth_date"])).days
     if not 0 <= age_days <= growth.MAX_AGE_DAYS:
         raise HTTPException(status_code=422, detail=f"Tuổi khi đo phải trong 0..{growth.MAX_AGE_DAYS} ngày (đang là {age_days})")
+    # Mỗi bé một số đo mỗi ngày: nhập lại trong cùng ngày là SỬA số đo, không tạo điểm trùng.
+    replaced = conn.execute("DELETE FROM measurements WHERE child_id = ? AND measured_on = ?",
+                            (child_id, measured_on.isoformat())).rowcount > 0
     conn.execute("INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
                  (child_id, measured_on.isoformat(), body.weight_kg))
     conn.commit()
     result = growth.assess(child["sex"], _points(conn, child, max(today, measured_on)))
     last = result["points"][-1]
     return {"child_id": child_id, "measured_on": measured_on.isoformat(), "age_days": age_days,
-            "weight_kg": body.weight_kg, "z": round(last["z"], 2), "percentile": round(last["percentile"], 1),
+            "weight_kg": body.weight_kg, "replaced": replaced, "z": round(last["z"], 2), "percentile": round(last["percentile"], 1),
             "flags": _flags(result)}
 
 

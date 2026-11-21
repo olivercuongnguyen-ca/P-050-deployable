@@ -39,6 +39,7 @@ export type GrowthChartData = {
 }
 
 export type MeasurementSaved = {
+  replaced: boolean
   weight_kg: number
   age_days: number
   z: number

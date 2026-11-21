@@ -46,7 +46,7 @@ export function Header() {
         <div className="grid grid-cols-[minmax(0,1fr)_10.5rem] items-end gap-3 md:max-w-xl">
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="child-select">Bé đang xem</Label>
-            <Select value={child ? String(child.id) : undefined} onValueChange={(v) => setChildId(Number(v))}>
+            <Select value={child ? String(child.id) : ""} onValueChange={(v) => setChildId(Number(v))}>
               <SelectTrigger id="child-select" className="w-full" aria-label="Chọn bé">
                 <SelectValue placeholder="Đang tải…" />
               </SelectTrigger>

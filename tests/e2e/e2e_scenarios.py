@@ -93,6 +93,17 @@ def scenario_2(page: Page) -> None:
     expect(page.get_by_text("Nhập cân nặng từ 0,4 đến 40 kg")).to_be_visible()
     check("S2 validate cân nặng sai", True)
 
+    # Nhập lại số đo ngay trong ngày: thay số đo cũ, bảng tự mở, dòng mới được đánh dấu, điểm mới được phóng to.
+    rows_before = page.locator("table tbody tr").count()
+    page.fill("#weight", "9,2")
+    page.get_by_role("button", name="Lưu số đo").click()
+    expect(page.get_by_text(re.compile(r"Đã cập nhật số đo trong ngày 9\.2 kg"))).to_be_visible(timeout=8000)
+    expect(page.locator("table tbody tr", has_text="Mới")).to_be_visible()
+    check("S2 bảng số liệu tự mở, dòng mới có nhãn 'Mới'", True)
+    check("S2 nhập lại trong ngày không tạo điểm trùng", page.locator("table tbody tr").count() == rows_before,
+          f"{rows_before} -> {page.locator('table tbody tr').count()}")
+    check("S2 điểm mới trên biểu đồ được phóng to", page.locator('[role="img"] circle[r="8"]').count() == 1)
+
     later = (date.today() + timedelta(days=30)).isoformat()
     page.fill("#demo-date", later)
     page.wait_for_load_state("networkidle")
@@ -100,7 +111,8 @@ def scenario_2(page: Page) -> None:
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã lưu 9\.6 kg"))).to_be_visible(timeout=8000)
     check("S2 thêm số đo mới thành công", True)
-    page.get_by_text("Xem bảng số liệu").click()
+    if page.locator("details").get_attribute("open") is None:  # bảng tự mở sau khi lưu; chỉ bấm khi đang đóng
+        page.get_by_text("Xem bảng số liệu").click()
     expect(page.locator("table td", has_text="9.6")).to_be_visible()
     check("S2 số đo mới có trong bảng số liệu", True)
 

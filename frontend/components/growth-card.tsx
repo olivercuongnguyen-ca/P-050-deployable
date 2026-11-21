@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { addMeasurement, getGrowthChart } from "@/lib/api"
 import { formatDate } from "@/lib/format"
-import type { GrowthChartData } from "@/lib/types"
+import type { GrowthChartData, MeasurementSaved } from "@/lib/types"
 
 const DAYS_PER_MONTH = 30.4375
 const MONTH = (days: number) => days / DAYS_PER_MONTH
@@ -30,6 +30,8 @@ export function GrowthCard() {
   const { child, today, ready, version, refresh } = useApp()
   const [data, setData] = useState<GrowthChartData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [highlight, setHighlight] = useState<{ age: number; weight: number } | null>(null) // số đo vừa lưu
+  const [tableOpen, setTableOpen] = useState(false)
   const childId = child?.id
   const seq = useRef(0) // chỉ nhận kết quả của lần gọi mới nhất (tránh phản hồi cũ ghi đè)
 
@@ -163,7 +165,24 @@ export function GrowthCard() {
                     type="monotone"
                     stroke="var(--primary)"
                     strokeWidth={3}
-                    dot={{ r: 5, fill: "var(--primary)", stroke: "var(--card)", strokeWidth: 2 }}
+                    dot={(p: { cx?: number; cy?: number; index?: number; payload?: { x: number; weight_kg: number } }) => {
+                      const isNew =
+                        highlight !== null &&
+                        p.payload?.weight_kg === highlight.weight &&
+                        Math.abs((p.payload?.x ?? -1) - MONTH(highlight.age)) < 1e-6
+                      return (
+                        <circle
+                          key={p.index}
+                          className="recharts-dot"
+                          cx={p.cx}
+                          cy={p.cy}
+                          r={isNew ? 8 : 5}
+                          fill="var(--primary)"
+                          stroke={isNew ? "var(--warning)" : "var(--card)"}
+                          strokeWidth={isNew ? 3 : 2}
+                        />
+                      )
+                    }}
                     activeDot={{ r: 7 }}
                     isAnimationActive={false}
                   />
@@ -189,7 +208,16 @@ export function GrowthCard() {
               ))}
             </ul>
 
-            <details className="rounded-lg border p-3">
+            <MeasurementForm
+              onSaved={(r) => {
+                setHighlight({ age: r.age_days, weight: r.weight_kg })
+                setTableOpen(true)
+                load()
+                refresh()
+              }}
+            />
+
+            <details className="rounded-lg border p-3" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
               <summary className="cursor-pointer font-medium">Xem bảng số liệu</summary>
               <table className="mt-3 w-full text-left text-sm tabular-nums">
                 <thead>
@@ -201,9 +229,15 @@ export function GrowthCard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.points.map((p) => (
-                    <tr key={p.age_days} className="border-t">
-                      <td className="py-1.5 pr-2">{MONTH(p.age_days).toFixed(1)}</td>
+                  {data.points.map((p, i) => (
+                    <tr
+                      key={`${p.age_days}-${i}`}
+                      className={`border-t ${highlight?.age === p.age_days ? "bg-warning-soft font-semibold" : ""}`}
+                    >
+                      <td className="py-1.5 pr-2">
+                        {MONTH(p.age_days).toFixed(1)}
+                        {highlight?.age === p.age_days && <span className="ml-2 text-xs text-warning">Mới</span>}
+                      </td>
                       <td className="py-1.5 pr-2">{p.weight_kg}</td>
                       <td className="py-1.5 pr-2">{p.z.toFixed(2)}</td>
                       <td className="py-1.5">{p.percentile.toFixed(0)}</td>
@@ -213,7 +247,6 @@ export function GrowthCard() {
               </table>
             </details>
 
-            <MeasurementForm onSaved={() => { load(); refresh() }} />
           </>
         )}
       </CardContent>
@@ -221,7 +254,7 @@ export function GrowthCard() {
   )
 }
 
-function MeasurementForm({ onSaved }: { onSaved: () => void }) {
+function MeasurementForm({ onSaved }: { onSaved: (r: MeasurementSaved) => void }) {
   const { child, today } = useApp()
   const [weight, setWeight] = useState("")
   const [date, setDate] = useState("")
@@ -229,6 +262,7 @@ function MeasurementForm({ onSaved }: { onSaved: () => void }) {
   const [formError, setFormError] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const msgRef = useRef<HTMLDivElement>(null)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -244,9 +278,12 @@ function MeasurementForm({ onSaved }: { onSaved: () => void }) {
     setSaving(true)
     try {
       const r = await addMeasurement(child.id, kg, date || today, today)
-      setSaved(`Đã lưu ${r.weight_kg} kg — bách phân vị ${r.percentile.toFixed(0)} so với trẻ cùng tuổi.`)
+      setSaved(
+        `${r.replaced ? "Đã cập nhật số đo trong ngày" : "Đã lưu"} ${r.weight_kg} kg — bách phân vị ${r.percentile.toFixed(0)} so với trẻ cùng tuổi. Biểu đồ và bảng số liệu bên trên/dưới đã cập nhật.`,
+      )
       setWeight("")
-      onSaved()
+      onSaved(r)
+      requestAnimationFrame(() => msgRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }))
     } catch (err) {
       setFormError((err as Error).message)
     } finally {
@@ -281,13 +318,13 @@ function MeasurementForm({ onSaved }: { onSaved: () => void }) {
           <Input id="measured-on" type="date" value={date || today} onChange={(e) => setDate(e.target.value)} />
         </div>
       </div>
+      <div ref={msgRef} aria-live="polite" className="scroll-mb-24 empty:hidden">
+        {saved && <p className="rounded-lg bg-success-soft p-3 font-medium text-success">{saved}</p>}
+        {formError && <p className="rounded-lg bg-destructive/10 p-3 text-destructive">{formError}</p>}
+      </div>
       <Button type="submit" disabled={saving} className="sm:w-fit">
         {saving ? "Đang lưu…" : "Lưu số đo"}
       </Button>
-      <div aria-live="polite">
-        {saved && <p className="font-medium text-success">{saved}</p>}
-        {formError && <p className="text-destructive">{formError}</p>}
-      </div>
     </form>
   )
 }

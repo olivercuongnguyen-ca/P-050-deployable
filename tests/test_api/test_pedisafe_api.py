@@ -138,3 +138,15 @@ async def test_chat_invalid_today_is_422_not_500(api):
 async def test_chat_demo_date_before_birth_is_422(api):
     r = await api.post("/chat", json={"message": "bé ho", "child_id": 1, "today": "2020-01-01"})
     assert r.status_code == 422
+
+
+async def test_same_day_measurement_replaces_instead_of_duplicating(api):
+    before = (await api.get("/children/2/measurements", params=T)).json()
+    r = await api.post("/children/2/measurements", params=T, json={"weight_kg": 9.6})
+    assert r.status_code == 201 and r.json()["replaced"] is True  # bé 2 đã có số đo đúng ngày hôm nay
+    after = (await api.get("/children/2/measurements", params=T)).json()
+    assert len(after) == len(before)
+    assert after[-1]["weight_kg"] == 9.6
+    r2 = await api.post("/children/2/measurements", params={"today": "2026-12-21"}, json={"weight_kg": 10.4})
+    assert r2.json()["replaced"] is False
+    assert len((await api.get("/children/2/measurements", params={"today": "2026-12-21"})).json()) == len(before) + 1
