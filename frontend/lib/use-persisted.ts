@@ -1,0 +1,44 @@
+import { useCallback, useSyncExternalStore } from "react"
+
+// Bộ nhớ tạm dự phòng khi localStorage bị chặn (chế độ riêng tư...). Mọi truy cập đều bọc try/catch.
+const memory = new Map<string, string>()
+const listeners = new Set<() => void>()
+
+function read(key: string): string | null {
+  const m = memory.get(key)
+  if (m !== undefined) return m
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function subscribe(cb: () => void) {
+  listeners.add(cb)
+  window.addEventListener("storage", cb)
+  return () => {
+    listeners.delete(cb)
+    window.removeEventListener("storage", cb)
+  }
+}
+
+/** Giá trị chuỗi lưu bền theo trình duyệt. Server render trả "" (tránh lệch hydration). */
+export function usePersisted(key: string, fallback: () => string): [string, (v: string) => void] {
+  const value = useSyncExternalStore(
+    subscribe,
+    () => read(key) ?? fallback(),
+    () => "",
+  )
+  const set = useCallback(
+    (v: string) => {
+      memory.set(key, v)
+      try {
+        window.localStorage.setItem(key, v)
+      } catch {}
+      listeners.forEach((l) => l())
+    },
+    [key],
+  )
+  return [value, set]
+}

@@ -1,0 +1,62 @@
+import type {
+  Child, ChatResult, GrowthChartData, MeasurementSaved, Notifications, VaccineStatus,
+} from "./types"
+
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message)
+  }
+}
+
+function detailText(detail: unknown): string {
+  if (typeof detail === "string") return detail
+  if (Array.isArray(detail)) return detail.map((d) => d?.msg ?? "").filter(Boolean).join("; ")
+  return "Có lỗi xảy ra"
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...init?.headers },
+      cache: "no-store",
+    })
+  } catch {
+    throw new ApiError(`Không kết nối được máy chủ (${API_BASE}). Hãy chạy backend rồi thử lại.`, 0)
+  }
+  if (!res.ok) {
+    let detail: unknown = null
+    try {
+      detail = (await res.json()).detail
+    } catch {}
+    throw new ApiError(detailText(detail), res.status)
+  }
+  return res.json() as Promise<T>
+}
+
+const q = (today: string) => `?today=${encodeURIComponent(today)}`
+
+export const getChildren = (today: string) => request<Child[]>(`/children${q(today)}`)
+export const getNotifications = (today: string) => request<Notifications>(`/notifications${q(today)}`)
+export const getVaccines = (id: number, today: string) =>
+  request<VaccineStatus[]>(`/children/${id}/vaccines${q(today)}`)
+export const markVaccinated = (id: number, vaccine: string, dose: number, today: string) =>
+  request(`/children/${id}/vaccinations${q(today)}`, {
+    method: "POST",
+    body: JSON.stringify({ vaccine, dose, given_on: today }),
+  })
+export const getGrowthChart = (id: number, today: string) =>
+  request<GrowthChartData>(`/children/${id}/growth-chart${q(today)}`)
+export const addMeasurement = (id: number, weightKg: number, measuredOn: string, today: string) =>
+  request<MeasurementSaved>(`/children/${id}/measurements${q(today)}`, {
+    method: "POST",
+    body: JSON.stringify({ weight_kg: weightKg, measured_on: measuredOn }),
+  })
+export const sendChat = (message: string, childId: number | null, today: string) =>
+  request<ChatResult>(`/chat`, {
+    method: "POST",
+    body: JSON.stringify({ message, child_id: childId, today }),
+  })
