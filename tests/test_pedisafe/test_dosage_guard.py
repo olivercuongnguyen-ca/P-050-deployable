@@ -72,3 +72,9 @@ def test_scrub_is_idempotent_and_safe_on_empty():
 ])
 def test_more_dose_phrasings_detected(text):
     assert dg.is_dosage_question(text)
+
+
+@pytest.mark.parametrize("text", ["Nhỏ vài giọt nước muối vào mũi.", "Cho uống mấy viên là đủ.", "Pha vài gói oresol."])
+def test_scrub_removes_word_quantities(text):
+    out = dg.scrub_output(text)
+    assert dg.PLACEHOLDER in out and not dg.contains_dose(out)

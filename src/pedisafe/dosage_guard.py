@@ -22,7 +22,7 @@ _STRONG_DRUG = re.compile(r"paracetamol|acetaminophen|hapacol|efferalgan|panadol
                           r"amoxicillin|augmentin")
 
 _UNIT = r"(?:mg|mcg|µg|ml|cc|g|viên|gói|giọt|ống|thìa|muỗng)"
-_NUM = r"(?:\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾]|một|hai|ba|bốn|năm|sáu|nửa|rưỡi)"
+_NUM = r"(?:\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾]|một|hai|ba|bốn|năm|sáu|nửa|rưỡi|vài|mấy)"
 _DOSE_RE = re.compile(
     rf"(?<![\w/]){_NUM}(?:\s*(?:-|–|đến|tới)\s*{_NUM})?\s*{_UNIT}(?:\s*/\s*(?:kg|lần|ngày|giờ))?(?![\w])",
     re.IGNORECASE,
