@@ -68,7 +68,7 @@ def scenario_1(page: Page) -> None:
     open_page(page, "/vaccines", "Các mốc tiêm theo tuổi")
     pick_child(page, "Bé An")
     before = bell_label(page)
-    check("S1 chuông có thông báo ban đầu", re.search(r"\d+ thông báo", before) and "sắp đến hạn" in before, before)
+    check("S1 chuông có thông báo ban đầu, ghi rõ là của Bé An", re.search(r"\d+ thông báo tiêm chủng cho Bé An", before) and "sắp đến hạn" in before, before)
     check("S1 header KHÔNG còn nút Gọi 115", page.locator("header a[href='tel:115']").count() == 0)
     check("S1 header không còn mục Hỏi đáp trong điều hướng", page.locator('nav[aria-label="Điều hướng chính"] a', has_text="Hỏi đáp").count() == 0)
     avatar = page.get_by_role("button", name=re.compile("Hồ sơ bé: Bé An"))
@@ -115,7 +115,7 @@ def scenario_1(page: Page) -> None:
     expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
     expect(cell(page, "Bại liệt", 1)).to_contain_text("Đã tiêm", timeout=8000)
     expect(page.locator('button[aria-label*="thông báo"]')).to_have_attribute(
-        "aria-label", re.compile(rf"^{n_before - 1} thông báo|^Không có thông báo"), timeout=8000)
+        "aria-label", re.compile(rf"^{n_before - 1} thông báo|chưa có thông báo"), timeout=8000)
     check("S1 chạm ô -> ghi nhận đã tiêm -> ô xanh + chuông giảm 1", True)
 
     cell(page, "Bại liệt", 1).click()  # bấm nhầm? bỏ đánh dấu được
@@ -130,6 +130,7 @@ def scenario_1(page: Page) -> None:
     expect(page.get_by_test_id("timeline-past")).to_contain_text("Đã qua", timeout=8000)
     here_x = page.get_by_test_id("timeline-here").bounding_box()["x"]
     last_x = page.locator('ol[aria-label="Mốc tiêm theo tuổi"] li').last.bounding_box()["x"]
+    check("S1 chuông chỉ nhắc cho bé đang xem (Bé Chi: 1 quá hạn)", re.match(r"1 thông báo tiêm chủng cho Bé Chi: 1 quá hạn, 0 sắp đến hạn", bell_label(page)) is not None, bell_label(page))
     check("S1 bé 3 tuổi: 'Bé ở đây' nằm sau mốc cuối + ghi 'Đã qua N tháng/năm'", here_x > last_x, f"here={here_x:.0f} last={last_x:.0f}")
     check("S1 tuổi hiển thị tự nhiên (không 'tháng ... ngày' khi trên 1 tuổi)", not re.search(r"\d+ tháng \d+ ngày", page.get_by_text(re.compile("Bé Chi · nữ")).first.inner_text()))
 
@@ -139,7 +140,10 @@ def scenario_2(page: Page) -> None:
     print("\n== Kịch bản 2: bé 14 tháng, tăng trưởng, chững cân, thêm số đo ==")
     open_page(page, "/growth", "Cân nặng của bé so với chuẩn")
     pick_child(page, "Bé Bảo")
+    check("S2 Bé Bảo không có nhắc tiêm nào: chuông ghi 'chưa có thông báo'", "Bé Bảo chưa có thông báo" in bell_label(page), bell_label(page))
     expect(page.get_by_text("Cần theo dõi thêm")).to_be_visible(timeout=8000)
+    expect(page.get_by_text(re.compile(r"Đo ngày \d\d/\d\d \(hôm nay\) · .* so với lần đo ngày \d\d/\d\d \(\d+ (ngày|tháng) trước\)"))).to_be_visible()
+    check("S2 dòng cân nặng nói rõ 'lần đo trước' là ngày nào, bao lâu trước", True)
     expect(page.get_by_text("Bé tăng cân chậm hơn so với lần đo trước")).to_be_visible()
     check("S2 cảnh báo chững cân bằng lời thường", True)
     check("S2 không còn câu 'nặng hơn khoảng N trong 100 bé'", page.get_by_text(re.compile("nặng hơn khoảng")).count() == 0)
@@ -192,6 +196,9 @@ def scenario_3(page: Page) -> None:
     page.get_by_role("button", name="Mở hỏi đáp").click()
     expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
     check("S3 bấm bong bóng nổi -> mở khung hỏi đáp", True)
+    intro = page.get_by_role("dialog")
+    check("S3 lời mở đầu nói người dùng nên hỏi gì (không liệt kê điều bot không làm)",
+          "Bạn có thể hỏi" in intro.inner_text() and "không đưa liều" not in intro.inner_text())
 
     def ask(text: str) -> None:
         page.fill("#chat-input", text)

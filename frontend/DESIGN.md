@@ -43,7 +43,7 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 
 ## Cấu trúc màn hình (lấy cảm hứng từ ứng dụng tiêm chủng Long Châu)
 Điều hướng 3 mục **chỉ ở đầu trang** (hàng ngay dưới logo, mọi cỡ màn hình; không có thanh điều hướng dưới): **Trang chủ · Tiêm chủng · Tăng trưởng**. Mỗi trang một việc. **Hỏi đáp** không phải mục điều hướng mà là **bong bóng chat nổi** ở góc phải dưới.
-- **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch + **ảnh đại diện bé** (phải). Chạm ảnh đại diện mở danh sách hồ sơ để chọn bé (có dấu ✓ ở bé đang xem). Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
+- **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch **của bé đang xem** + **ảnh đại diện bé** (phải). Chạm ảnh đại diện mở danh sách hồ sơ để chọn bé (có dấu ✓ ở bé đang xem). Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
 - **Nền & khung giữa**: nền trang có ba vệt xanh ngọc rất nhạt; trên máy tính nội dung nằm trong một khung bo tròn mờ trắng để phần giữa không trống. Trang chủ mở đầu bằng **thẻ chào** màu `primary` ("Xin chào ba mẹ của Bé An", giới tính · tuổi).
 - **Trang chủ**: (1) **Việc cần làm** — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Cân nặng** — số lớn, mức thay đổi so với lần trước, kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
 - **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
@@ -55,6 +55,8 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - Mô tả mức độ bằng lời, giấu Z/bách phân vị/P3–P97 vào bảng chi tiết. Không dùng câu "nặng hơn N trong 100 bé" vì nghe không tự nhiên.
 - Tuổi viết như người nói: dưới 1 tuổi "1 tháng 25 ngày", 1–3 tuổi "14 tháng", từ 3 tuổi "3 tuổi 2 tháng".
 - Mỗi trạng thái luôn có icon + chữ + màu; chú giải hiện ngay dưới lưới. Cấp màu theo mức độ: chỉ **quá hạn** mới đỏ.
+- Mốc thời gian luôn nói rõ so với lúc nào: "so với lần đo ngày 21/08 (3 tháng trước)", không chỉ "lần trước".
+- Lời mở đầu của chat nói người dùng **nên hỏi gì** ("Bạn có thể hỏi cách chăm sóc bé khi…"), không liệt kê điều bot không làm.
 - Mọi thao tác ghi dữ liệu đều có đường lùi (Bỏ đánh dấu; nhập lại số đo cùng ngày thì thay thế).
 
 ## Biểu đồ

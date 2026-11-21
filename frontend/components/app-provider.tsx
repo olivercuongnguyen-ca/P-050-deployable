@@ -27,18 +27,17 @@ export function AppProvider({ children: page }: { children: React.ReactNode }) {
   const [today, setToday] = usePersisted("pedisafe.today", () => toLocalISO(new Date()))
   const [storedChild, setChildId] = usePersisted("pedisafe.childId", () => "")
   const [kids, setKids] = useState<Child[]>([])
-  const [notifications, setNotifications] = useState<Notifications | null>(null)
+  const [notifState, setNotifState] = useState<{ key: string; value: Notifications } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!today) return
     let cancelled = false
-    Promise.all([getChildren(today), getNotifications(today)])
-      .then(([c, n]) => {
+    getChildren(today)
+      .then((c) => {
         if (cancelled) return
         setKids(c)
-        setNotifications(n)
         setError(null)
       })
       .catch((e: Error) => !cancelled && setError(e.message))
@@ -51,6 +50,22 @@ export function AppProvider({ children: page }: { children: React.ReactNode }) {
   const changeToday = useCallback((d: string) => d && setToday(d), [setToday])
   const refresh = useCallback(() => setVersion((v) => v + 1), [])
   const child = kids.find((k) => k.id === Number(storedChild)) ?? kids[0] ?? null
+  const childId = child?.id
+
+  // Chỉ nhắc lịch tiêm cho bé đang xem. Kết quả gắn với (bé, ngày) để không hiện nhầm thông báo của bé khác.
+  useEffect(() => {
+    if (!today || !childId) return
+    let cancelled = false
+    getNotifications(today, childId)
+      .then((n) => {
+        if (!cancelled) setNotifState({ key: `${childId}|${today}`, value: n })
+      })
+      .catch((e: Error) => !cancelled && setError(e.message))
+    return () => {
+      cancelled = true
+    }
+  }, [today, childId, version])
+  const notifications = notifState && notifState.key === `${childId}|${today}` ? notifState.value : null
 
   const value = useMemo<Ctx>(
     () => ({

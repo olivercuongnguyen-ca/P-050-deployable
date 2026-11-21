@@ -9,12 +9,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { formatDate, shortName } from "@/lib/format"
 
 export function NotificationBell() {
-  const { notifications } = useApp()
+  const { notifications, child } = useApp()
+  const name = child ? shortName(child.name) : "bé"
   const count = notifications?.count ?? 0
   const label =
     count === 0
-      ? "Không có thông báo tiêm chủng"
-      : `${count} thông báo tiêm chủng: ${notifications?.overdue ?? 0} quá hạn, ${notifications?.due_soon ?? 0} sắp đến hạn`
+      ? `${name} chưa có thông báo tiêm chủng`
+      : `${count} thông báo tiêm chủng cho ${name}: ${notifications?.overdue ?? 0} quá hạn, ${notifications?.due_soon ?? 0} sắp đến hạn`
 
   return (
     <Popover>
@@ -32,17 +33,17 @@ export function NotificationBell() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] gap-3">
-        <p className="font-heading font-semibold">Nhắc lịch tiêm</p>
+        <p className="font-heading font-semibold">Nhắc lịch tiêm của {name}</p>
         {count === 0 ? (
-          <p className="text-muted-foreground">Chưa có mũi nào sắp đến hạn hoặc quá hạn.</p>
+          <p className="text-muted-foreground">{name} chưa có mũi nào sắp đến hạn hoặc quá hạn.</p>
         ) : (
           <ul className="flex max-h-80 flex-col gap-3 overflow-y-auto">
             {notifications?.items.map((n) => (
               <li key={`${n.child_id}-${n.vaccine}-${n.dose}`} className="flex flex-col gap-1.5 border-b pb-3 last:border-0 last:pb-0">
-                <span className="font-medium">{shortName(n.child_name)}</span>
-                <span className="text-muted-foreground">
-                  {n.vaccine} · mũi {n.dose} · {formatDate(n.due_date)}
+                <span className="font-medium">
+                  {n.disease_short} · mũi {n.dose}
                 </span>
+                <span className="text-muted-foreground">Dự kiến {formatDate(n.due_date)}</span>
                 <span>
                   <StatusBadge status={n.status} daysUntil={n.days_until} />
                 </span>

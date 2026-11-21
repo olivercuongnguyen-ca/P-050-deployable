@@ -170,10 +170,12 @@ def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Conn
 
 
 @router.get("/notifications")
-def notifications(today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+def notifications(today: date | None = None, child_id: int | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    """Nhắc lịch tiêm. Có `child_id` thì chỉ của bé đó (app dùng cách này: chỉ nhắc cho bé đang xem)."""
     today = today or date.today()
     items = []
-    for child in conn.execute("SELECT * FROM children ORDER BY id").fetchall():
+    children = [_child(conn, child_id)] if child_id is not None else conn.execute("SELECT * FROM children ORDER BY id").fetchall()
+    for child in children:
         for s in vaccines.notifications(_vaccine_status(conn, child, today)):
             items.append({"child_id": child["id"], "child_name": child["name"], **s})
     return {"today": today.isoformat(), "count": len(items),

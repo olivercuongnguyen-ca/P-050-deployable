@@ -40,7 +40,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const q = (today: string) => `?today=${encodeURIComponent(today)}`
 
 export const getChildren = (today: string) => request<Child[]>(`/children${q(today)}`)
-export const getNotifications = (today: string) => request<Notifications>(`/notifications${q(today)}`)
+export const getNotifications = (today: string, childId?: number) =>
+  request<Notifications>(`/notifications${q(today)}${childId ? `&child_id=${childId}` : ""}`)
 export const getVaccines = (id: number, today: string) =>
   request<VaccineStatus[]>(`/children/${id}/vaccines${q(today)}`)
 export const markVaccinated = (id: number, vaccine: string, dose: number, givenOn: string, today: string) =>

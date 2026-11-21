@@ -171,3 +171,20 @@ async def test_unmark_vaccinated_restores_status_and_404_when_not_marked(api):
     assert row["status"] != "done" and row["given_on"] is None
     again = await api.delete("/children/1/vaccinations", params={"vaccine": done["vaccine"], "dose": done["dose"]})
     assert again.status_code == 404
+
+
+async def test_notifications_can_be_limited_to_one_child(api):
+    everyone = (await api.get("/notifications", params=T)).json()
+    assert {i["child_id"] for i in everyone["items"]} >= {1, 3}
+    only1 = (await api.get("/notifications", params={**T, "child_id": 1})).json()
+    assert only1["count"] == len(only1["items"]) > 0
+    assert {i["child_id"] for i in only1["items"]} == {1}
+    assert only1["overdue"] == 0 and only1["due_soon"] == only1["count"]
+    only3 = (await api.get("/notifications", params={**T, "child_id": 3})).json()
+    assert {i["child_id"] for i in only3["items"]} == {3} and only3["overdue"] >= 1
+    only2 = (await api.get("/notifications", params={**T, "child_id": 2})).json()
+    assert only2["count"] == 0 and only2["items"] == []
+
+
+async def test_notifications_unknown_child_is_404(api):
+    assert (await api.get("/notifications", params={**T, "child_id": 99})).status_code == 404

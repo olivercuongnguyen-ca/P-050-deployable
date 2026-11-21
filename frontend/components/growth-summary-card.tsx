@@ -6,16 +6,15 @@ import { useApp } from "@/components/app-provider"
 import { VerdictBanner } from "@/components/verdict-banner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { addDays, formatDayMonth, formatKg } from "@/lib/format"
-import { changeText, growthVerdict } from "@/lib/growth-text"
+import { formatKg } from "@/lib/format"
+import { growthVerdict, measurementLine } from "@/lib/growth-text"
 import { useGrowth } from "@/lib/hooks"
 
 export function GrowthSummaryCard() {
-  const { child } = useApp()
+  const { child, today } = useApp()
   const { data, error } = useGrowth()
   const last = data?.points.at(-1)
   const prev = data && data.points.length > 1 ? data.points.at(-2) : undefined
-  const diff = last && prev ? last.weight_kg - prev.weight_kg : null
 
   return (
     <section aria-labelledby="growth-title" className="flex flex-col gap-3">
@@ -36,15 +35,7 @@ export function GrowthSummaryCard() {
                 <span className="font-heading text-4xl font-bold">{formatKg(last.weight_kg)}</span>
                 <span className="text-lg text-muted-foreground">kg</span>
               </p>
-              <p className="text-muted-foreground">
-                Đo ngày {formatDayMonth(addDays(child.birth_date, last.age_days))}
-                {diff !== null && (
-                  <>
-                    {" "}
-                    · {changeText(diff)}
-                  </>
-                )}
-              </p>
+              <p className="text-muted-foreground">{measurementLine(child.birth_date, today, last, prev)}</p>
             </>
           ) : null}
           <VerdictBanner verdict={growthVerdict(data)} />

@@ -35,7 +35,7 @@ export function ChatPanel() {
     <>
       <div className="flex-1 overflow-y-auto px-4 py-3">
         <p className="mb-4 text-muted-foreground">
-          Hỏi về sốt, ho, sổ mũi, tiêu chảy, nôn. Mình không đưa liều thuốc; khi có dấu hiệu nguy hiểm mình sẽ báo gọi 115.
+          Bạn có thể hỏi cách chăm sóc bé tại nhà khi bé bị sốt, ho, sổ mũi, tiêu chảy hoặc nôn, và khi nào cần đưa bé đi khám.
         </p>
         <div role="log" aria-live="polite" aria-label="Cuộc trò chuyện" className="flex flex-col gap-4">
           {msgs.map((m) =>

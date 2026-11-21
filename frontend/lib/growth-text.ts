@@ -1,3 +1,4 @@
+import { addDays, durationLabel, formatDayMonth } from "@/lib/format"
 import type { GrowthChartData } from "@/lib/types"
 
 export type Verdict = { tone: "success" | "warning" | "danger" | "neutral"; headline: string; lines: string[] }
@@ -28,9 +29,34 @@ export function growthVerdict(data: GrowthChartData): Verdict {
   }
 }
 
-/** "tăng 0,3 kg", "giảm 0,2 kg" hoặc "không đổi" (thay vì "tăng 0,0 kg"). */
-export function changeText(diffKg: number): string {
-  const kg = Math.abs(diffKg).toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })
-  if (Math.abs(diffKg) < 0.05) return "cân nặng không đổi so với lần trước"
-  return `${diffKg > 0 ? "tăng" : "giảm"} ${kg} kg so với lần trước`
+const MS_PER_DAY = 86_400_000
+const daysBetween = (fromISO: string, toISO: string) => {
+  const [fy, fm, fd] = fromISO.split("-").map(Number)
+  const [ty, tm, td] = toISO.split("-").map(Number)
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / MS_PER_DAY)
+}
+
+/** "hôm nay", "hôm qua", "12 ngày trước", "3 tháng trước", "2 năm 3 tháng trước". */
+export function agoLabel(days: number): string {
+  if (days <= 0) return "hôm nay"
+  if (days === 1) return "hôm qua"
+  if (days < 30) return `${days} ngày trước`
+  return `${durationLabel(days)} trước`
+}
+
+/** "Đo ngày 21/11 (hôm nay) · tăng 2,6 kg so với lần đo ngày 21/08 (3 tháng trước)". */
+export function measurementLine(
+  birthISO: string,
+  todayISO: string,
+  last: { age_days: number; weight_kg: number },
+  prev?: { age_days: number; weight_kg: number },
+): string {
+  const lastDate = addDays(birthISO, last.age_days)
+  const head = `Đo ngày ${formatDayMonth(lastDate)} (${agoLabel(daysBetween(lastDate, todayISO))})`
+  if (!prev) return head
+  const prevDate = addDays(birthISO, prev.age_days)
+  const diff = last.weight_kg - prev.weight_kg
+  const kg = Math.abs(diff).toLocaleString("vi-VN", { maximumFractionDigits: 1, minimumFractionDigits: 1 })
+  const change = Math.abs(diff) < 0.05 ? "cân nặng không đổi" : `${diff > 0 ? "tăng" : "giảm"} ${kg} kg`
+  return `${head} · ${change} so với lần đo ngày ${formatDayMonth(prevDate)} (${agoLabel(daysBetween(prevDate, todayISO))})`
 }

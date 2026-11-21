@@ -11,8 +11,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { addMeasurement } from "@/lib/api"
-import { addDays, formatDate, formatDayMonth, formatKg, shortName } from "@/lib/format"
-import { changeText, growthVerdict } from "@/lib/growth-text"
+import { addDays, formatDate, formatKg, shortName } from "@/lib/format"
+import { growthVerdict, measurementLine } from "@/lib/growth-text"
 import { useGrowth } from "@/lib/hooks"
 import type { MeasurementSaved } from "@/lib/types"
 
@@ -20,7 +20,7 @@ const DAYS_PER_MONTH = 30.4375
 const MONTH = (days: number) => days / DAYS_PER_MONTH
 
 export function GrowthPanel() {
-  const { child, refresh } = useApp()
+  const { child, today, refresh } = useApp()
   const { data, error, reload } = useGrowth()
   const [highlight, setHighlight] = useState<{ age: number; weight: number } | null>(null) // số đo vừa lưu
   const [tableOpen, setTableOpen] = useState(false)
@@ -51,7 +51,6 @@ export function GrowthPanel() {
 
   const latest = data?.points.at(-1)
   const prev = data && data.points.length > 1 ? data.points.at(-2) : undefined
-  const diff = latest && prev ? latest.weight_kg - prev.weight_kg : null
   const name = child ? shortName(child.name) : ""
   const altText = data
     ? latest
@@ -82,15 +81,7 @@ export function GrowthPanel() {
                   <span className="font-heading text-4xl font-bold">{formatKg(latest.weight_kg)}</span>
                   <span className="text-lg text-muted-foreground">kg</span>
                 </p>
-                <p className="text-muted-foreground">
-                  Đo ngày {formatDayMonth(addDays(child.birth_date, latest.age_days))}
-                  {diff !== null && (
-                    <>
-                      {" "}
-                      · {changeText(diff)}
-                    </>
-                  )}
-                </p>
+                <p className="text-muted-foreground">{measurementLine(child.birth_date, today, latest, prev)}</p>
               </div>
             )}
             <VerdictBanner verdict={growthVerdict(data)} />
