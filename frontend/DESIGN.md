@@ -41,15 +41,24 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - Bo góc thẻ 16px, nút/ô nhập 12px. Vùng chạm tối thiểu **44×44px**, khoảng cách giữa các nút ≥ 8px.
 - Header dính trên cùng; trên mobile có thanh điều hướng dưới (2 mục: Theo dõi, Hỏi đáp, có icon + chữ). Nội dung chừa `pb` cho thanh này.
 
-## Thành phần chính
-- **Header**: logo + tên | chọn bé (Select) | chuông (Popover, badge = số mũi sắp đến hạn + quá hạn) | ô "Ngày demo" (có nhãn nhìn thấy được).
-- **Thẻ Tiêm chủng**: mỗi mũi một dòng: tên + mũi số, ngày dự kiến, badge trạng thái, nút "Đánh dấu đã tiêm".
-- **Thẻ Tăng trưởng**: biểu đồ Recharts (5 đường WHO P3/P15/P50/P85/P97 + điểm của bé), có bảng số liệu thay thế, dòng bách phân vị, cảnh báo cờ, form thêm số đo.
+## Cấu trúc màn hình (lấy cảm hứng từ ứng dụng tiêm chủng Long Châu)
+Điều hướng 4 mục (thanh dưới trên điện thoại, thanh trên trên máy tính): **Trang chủ · Tiêm chủng · Tăng trưởng · Hỏi đáp**. Mỗi trang một việc.
+- **Header (mọi trang)**: logo | nút đỏ **Cấp cứu 115** | chip **Chế độ demo** (đổi "hôm nay") | chuông nhắc lịch. Bên dưới là **các bé dạng viên thuốc** (tên + chữ cái đầu) và một dòng "Bé An · nữ · 1 tháng 25 ngày".
+- **Trang chủ**: (1) **Việc cần làm** — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Cân nặng** — số lớn, một câu "nặng hơn khoảng N trong 100 bé cùng tuổi", kết luận bằng lời thường; (3) bốn ô lối tắt lớn.
+- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
+- **Tăng trưởng**: tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
 - **Chat**: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer.
 
+## Ngôn ngữ cho người không rành công nghệ
+- Nói về **bệnh**, không nói tên vắc xin ("Bại liệt", "5 bệnh: bạch hầu, ho gà…").
+- Mô tả mức độ bằng lời và con số quen thuộc ("trong 100 bé"), giấu Z/P3–P97 vào bảng chi tiết.
+- Tuổi viết như người nói: "1 tháng 25 ngày", "3 tuổi 2 tháng".
+- Mỗi trạng thái luôn có icon + chữ + màu; chú giải hiện ngay dưới lưới. Cấp màu theo mức độ: chỉ **quá hạn** mới đỏ.
+- Mọi thao tác ghi dữ liệu đều có đường lùi (Bỏ đánh dấu; nhập lại số đo cùng ngày thì thay thế).
+
 ## Biểu đồ
-- Đường chuẩn WHO: nét mảnh, **phân biệt bằng kiểu nét** (P3/P97 đứt, P15/P85 chấm, P50 liền) chứ không chỉ màu; chú thích luôn hiện.
-- Điểm của bé: `primary`, nét đậm, chấm tròn ≥ 8px. Lưới nhạt. Trục có đơn vị (tháng, kg). Có bảng số liệu thay thế cho trình đọc màn hình.
+- Chuẩn WHO vẽ bằng **hai vùng màu** (P15–P85 đậm hơn, P3–P97 nhạt hơn) và **đường giữa nét đứt**; chú giải viết bằng lời ("70 trong 100 bé nằm trong vùng này"), không dùng ký hiệu P3/P15/….
+- Điểm của bé: `primary`, nét đậm, chấm tròn; số đo vừa lưu được phóng to có viền cam. Lưới nhạt. Trục có đơn vị (tháng, kg). Có bảng số liệu thay thế cho trình đọc màn hình.
 
 ## Chuyển động & trợ năng
 - Chỉ dùng `transform`/`opacity`, 150–200ms; tôn trọng `prefers-reduced-motion`. Focus ring luôn hiện (`ring` 3px).

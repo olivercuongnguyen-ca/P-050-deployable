@@ -58,9 +58,9 @@ def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None
 
     demos = [
         # (tên, giới, tuổi ngày, [(tuổi ngày, z mục tiêu)], kiểu tiêm)
-        ("Bé An (sơ sinh)", "girls", 55, [(0, 0.0), (30, 0.2), (55, 0.2)], "newborn"),
-        ("Bé Bảo (14 tháng)", "boys", 426, [(0, 0.1), (90, 0.0), (180, -0.1), (270, -0.3), (330, -0.5), (426, -1.4)], "all_due"),
-        ("Bé Chi (3 tuổi)", "girls", 1095, [(0, 0.0), (365, 0.2), (730, 0.1), (1095, 0.2)], "skip_last"),
+        ("Bé An", "girls", 55, [(0, 0.0), (30, 0.2), (55, 0.2)], "newborn"),
+        ("Bé Bảo", "boys", 426, [(0, 0.1), (90, 0.0), (180, -0.1), (270, -0.3), (330, -0.5), (426, -1.4)], "all_due"),
+        ("Bé Chi", "girls", 1095, [(0, 0.0), (365, 0.2), (730, 0.1), (1095, 0.2)], "skip_last"),
     ]
     for name, sex, age_days, points, vaccine_mode in demos:
         birth = today - timedelta(days=age_days)

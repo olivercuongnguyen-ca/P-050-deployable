@@ -42,3 +42,10 @@ export function usePersisted(key: string, fallback: () => string): [string, (v: 
   )
   return [value, set]
 }
+
+const noopSubscribe = () => () => {}
+
+/** Ngày thật của máy (YYYY-MM-DD). Server render trả "" để không đọc giờ hiện tại lúc prerender. */
+export function useRealToday(toISO: (d: Date) => string): string {
+  return useSyncExternalStore(noopSubscribe, () => toISO(new Date()), () => "")
+}

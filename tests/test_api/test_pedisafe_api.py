@@ -150,3 +150,24 @@ async def test_same_day_measurement_replaces_instead_of_duplicating(api):
     r2 = await api.post("/children/2/measurements", params={"today": "2026-12-21"}, json={"weight_kg": 10.4})
     assert r2.json()["replaced"] is False
     assert len((await api.get("/children/2/measurements", params={"today": "2026-12-21"})).json()) == len(before) + 1
+
+
+async def test_vaccine_rows_carry_disease_labels_and_given_on(api):
+    v = (await api.get("/children/1/vaccines", params=T)).json()
+    row = next(x for x in v if x["vaccine"].startswith("DPT-VGB-Hib") and x["dose"] == 1)
+    assert row["disease_short"] == "5 bệnh" and "bạch hầu" in row["protects_against"].lower()
+    assert row["given_on"] is None and "age_days" in row
+    done = next(x for x in v if x["status"] == "done")
+    assert done["given_on"]  # ngày đã tiêm có trong dữ liệu
+
+
+async def test_unmark_vaccinated_restores_status_and_404_when_not_marked(api):
+    v = (await api.get("/children/1/vaccines", params=T)).json()
+    done = next(x for x in v if x["status"] == "done")
+    r = await api.delete("/children/1/vaccinations", params={"vaccine": done["vaccine"], "dose": done["dose"]})
+    assert r.status_code == 200
+    after = (await api.get("/children/1/vaccines", params=T)).json()
+    row = next(x for x in after if x["vaccine"] == done["vaccine"] and x["dose"] == done["dose"])
+    assert row["status"] != "done" and row["given_on"] is None
+    again = await api.delete("/children/1/vaccinations", params={"vaccine": done["vaccine"], "dose": done["dose"]})
+    assert again.status_code == 404

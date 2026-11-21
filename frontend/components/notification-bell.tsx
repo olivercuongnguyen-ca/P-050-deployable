@@ -6,7 +6,7 @@ import { useApp } from "@/components/app-provider"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { formatDate } from "@/lib/format"
+import { formatDate, shortName } from "@/lib/format"
 
 export function NotificationBell() {
   const { notifications } = useApp()
@@ -39,7 +39,7 @@ export function NotificationBell() {
           <ul className="flex max-h-80 flex-col gap-3 overflow-y-auto">
             {notifications?.items.map((n) => (
               <li key={`${n.child_id}-${n.vaccine}-${n.dose}`} className="flex flex-col gap-1.5 border-b pb-3 last:border-0 last:pb-0">
-                <span className="font-medium">{n.child_name}</span>
+                <span className="font-medium">{shortName(n.child_name)}</span>
                 <span className="text-muted-foreground">
                   {n.vaccine} · mũi {n.dose} · {formatDate(n.due_date)}
                 </span>

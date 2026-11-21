@@ -34,7 +34,10 @@ def schedule_status(
         else:
             status = "upcoming"
         result.append({"vaccine": item["vaccine"], "dose": item["dose"], "due_date": due,
-                       "days_until": days_until, "status": status})
+                       "days_until": days_until, "status": status,
+                       "disease_short": item.get("disease_short", item["vaccine"]),
+                       "protects_against": item.get("protects_against", ""),
+                       "age_days": item["age_days"]})
     return sorted(result, key=lambda r: (r["due_date"], r["vaccine"], r["dose"]))
 
 

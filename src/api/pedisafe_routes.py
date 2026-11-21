@@ -67,9 +67,13 @@ def _given(conn: sqlite3.Connection, child_id: int) -> set[tuple[str, int]]:
 
 def _vaccine_status(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[dict]:
     birth = date.fromisoformat(child["birth_date"])
+    given_on = {
+        (r["vaccine"], r["dose"]): r["given_on"]
+        for r in conn.execute("SELECT vaccine, dose, given_on FROM vaccinations WHERE child_id = ?", (child["id"],))
+    }
     return [
-        {**s, "due_date": s["due_date"].isoformat()}
-        for s in vaccines.schedule_status(birth, _given(conn, child["id"]), today)
+        {**s, "due_date": s["due_date"].isoformat(), "given_on": given_on.get((s["vaccine"], s["dose"]))}
+        for s in vaccines.schedule_status(birth, set(given_on), today)
     ]
 
 
@@ -152,6 +156,17 @@ def mark_vaccinated(child_id: int, body: VaccinationIn, today: date | None = Non
                  (child_id, body.vaccine, body.dose, given_on.isoformat()))
     conn.commit()
     return {"child_id": child_id, "vaccine": body.vaccine, "dose": body.dose, "given_on": given_on.isoformat()}
+
+
+@router.delete("/children/{child_id}/vaccinations")
+def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Connection = Depends(get_db)):
+    """Bỏ đánh dấu đã tiêm (khi bấm nhầm)."""
+    _child(conn, child_id)
+    cur = conn.execute("DELETE FROM vaccinations WHERE child_id = ? AND vaccine = ? AND dose = ?", (child_id, vaccine, dose))
+    conn.commit()
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Mũi này chưa được đánh dấu đã tiêm")
+    return {"child_id": child_id, "vaccine": vaccine, "dose": dose, "removed": True}
 
 
 @router.get("/notifications")

@@ -29,62 +29,101 @@ def bell_label(page: Page) -> str:
     return page.locator('button[aria-label*="thông báo"]').get_attribute("aria-label") or ""
 
 
-def wait_ready(page: Page) -> None:
-    page.goto(BASE)
+def bell_count(page: Page) -> int:
+    m = re.match(r"(\d+) thông báo", bell_label(page))
+    return int(m.group(1)) if m else 0
+
+
+def open_page(page: Page, path: str, ready_text: str) -> None:
+    page.goto(f"{BASE}{path}")
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_role("heading", name="Tiêm chủng")).to_be_visible()
-    expect(page.get_by_text("Đánh dấu đã tiêm").first).to_be_visible(timeout=15000)
+    expect(page.get_by_text(ready_text).first).to_be_visible(timeout=15000)
 
 
 def pick_child(page: Page, name: str) -> None:
-    page.locator("#child-select").click()
-    page.get_by_role("option", name=name).click()
+    page.get_by_role("button", name=name, exact=True).click()
+    expect(page.get_by_role("button", name=name, exact=True)).to_have_attribute("aria-pressed", "true")
+
+
+def go_nav(page: Page, label: str) -> None:
+    """Bấm mục điều hướng đang hiển thị (thanh dưới trên điện thoại, thanh trên trên máy tính)."""
+    page.locator('nav[aria-label="Điều hướng chính"]:visible').get_by_role("link", name=label).click()
+
+
+def set_demo_date(page: Page, iso: str) -> None:
+    page.get_by_role("button", name=re.compile("Chế độ demo")).click()
+    page.fill("#demo-date", iso)
+    page.keyboard.press("Escape")
+
+
+def cell(page: Page, disease: str, dose: int):
+    return page.get_by_role("button", name=re.compile(rf"^{disease}, mũi {dose}:"))
 
 
 def scenario_1(page: Page) -> None:
-    """Đổi ngày demo -> chuông báo mũi của bé sơ sinh."""
-    print("\n== Kịch bản 1: bé sơ sinh, ngày demo, chuông, đánh dấu đã tiêm ==")
-    wait_ready(page)
+    """Bé sơ sinh: lưới theo bệnh, đổi ngày demo -> chuông, ghi nhận/bỏ ghi nhận mũi tiêm."""
+    print("\n== Kịch bản 1: bé sơ sinh, sổ tiêm chủng, ngày demo, chuông ==")
+    open_page(page, "/vaccines", "Các mốc tiêm theo tuổi")
     pick_child(page, "Bé An")
     before = bell_label(page)
     check("S1 chuông có thông báo ban đầu", re.search(r"\d+ thông báo", before) and "sắp đến hạn" in before, before)
-    check("S1 mũi sắp đến hạn hiện 'Còn 5 ngày'", page.get_by_text("Còn 5 ngày").count() >= 1)
+    check("S1 header có nút Gọi cấp cứu 115", page.get_by_role("link", name="Gọi cấp cứu 115").get_attribute("href") == "tel:115")
+    check("S1 có dòng thời gian với nhãn 'Bé ở đây'", page.get_by_text("Bé ở đây").is_visible())
+    rows = page.locator("tbody tr").count()
+    check("S1 lưới theo bệnh (5 hàng) không theo tên vắc xin", rows == 5 and page.get_by_role("rowheader", name=re.compile("^Lao")).count() == 1, str(rows))
+    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày")
+    check("S1 ô 5 bệnh mũi 1 'Còn 5 ngày'", True)
 
-    later = (date.today() + timedelta(days=3)).isoformat()
-    page.fill("#demo-date", later)
-    expect(page.get_by_text("Còn 2 ngày").first).to_be_visible(timeout=8000)
+    # Trang chủ: câu "Việc cần làm"
+    go_nav(page, "Trang chủ")
+    expect(page.get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
+    check("S1 trang chủ có câu 'Việc cần làm' dễ hiểu", True)
+    page.get_by_role("link", name="Xem sổ tiêm chủng đầy đủ").click()
+    expect(page.get_by_text("Các mốc tiêm theo tuổi")).to_be_visible()
+
+    set_demo_date(page, (date.today() + timedelta(days=3)).isoformat())
+    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 2 ngày", timeout=8000)
     check("S1 đổi ngày demo -> 'Còn 2 ngày'", True)
+    set_demo_date(page, (date.today() + timedelta(days=20)).isoformat())
+    expect(cell(page, "5 bệnh", 1)).to_contain_text("Quá hạn", timeout=8000)
+    check("S1 ngày demo sau hạn -> 'Quá hạn'", True)
+    set_demo_date(page, date.today().isoformat())
+    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
 
-    page.fill("#demo-date", (date.today() + timedelta(days=20)).isoformat())
-    expect(page.get_by_text(re.compile(r"Quá hạn \d+ ngày")).first).to_be_visible(timeout=8000)
-    check("S1 ngày demo sau hạn -> 'Quá hạn N ngày'", True)
+    n_before = bell_count(page)
+    cell(page, "Bại liệt", 1).click()
+    expect(page.get_by_role("dialog")).to_contain_text("Phòng bệnh")
+    page.get_by_role("button", name="Bé đã tiêm mũi này rồi").click()
+    expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
+    expect(cell(page, "Bại liệt", 1)).to_contain_text("Đã tiêm", timeout=8000)
+    expect(page.locator('button[aria-label*="thông báo"]')).to_have_attribute(
+        "aria-label", re.compile(rf"^{n_before - 1} thông báo|^Không có thông báo"), timeout=8000)
+    check("S1 chạm ô -> ghi nhận đã tiêm -> ô xanh + chuông giảm 1", True)
 
-    page.fill("#demo-date", date.today().isoformat())
-    expect(page.get_by_text("Còn 5 ngày").first).to_be_visible(timeout=8000)
-    n_before = int(re.search(r"(\d+) thông báo", bell_label(page)).group(1))
-    page.get_by_role("button", name=re.compile("Đánh dấu đã tiêm: Bại liệt")).click()
-    expect(page.get_by_role("button", name=re.compile("Đánh dấu đã tiêm: Bại liệt"))).to_have_count(0, timeout=8000)
-    try:  # chuông cập nhật sau khi gọi lại /notifications, nên chờ thay vì đọc ngay
-        expect(page.locator('button[aria-label*="thông báo"]')).to_have_attribute(
-            "aria-label", re.compile(rf"^{n_before - 1} thông báo|^Không có thông báo"), timeout=8000)
-        check("S1 đánh dấu đã tiêm -> chuông giảm 1", True)
-    except AssertionError:
-        check("S1 đánh dấu đã tiêm -> chuông giảm 1", False, f"trước={n_before}, sau={bell_label(page)}")
+    cell(page, "Bại liệt", 1).click()  # bấm nhầm? bỏ đánh dấu được
+    page.get_by_role("button", name=re.compile("Bỏ đánh dấu")).click()
+    expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
+    expect(cell(page, "Bại liệt", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
+    check("S1 bỏ đánh dấu (bấm nhầm) trả lại trạng thái cũ", True)
     page.screenshot(path=f"{SHOTS}/s1_vaccines.png", full_page=True)
 
 
 def scenario_2(page: Page) -> None:
-    """Bé 14 tháng -> biểu đồ + cảnh báo chững cân; thêm số đo."""
-    print("\n== Kịch bản 2: bé 14 tháng, biểu đồ, chững cân, thêm số đo ==")
-    wait_ready(page)
+    """Bé 14 tháng: tóm tắt bằng lời, biểu đồ vùng, cảnh báo chững cân, thêm số đo."""
+    print("\n== Kịch bản 2: bé 14 tháng, tăng trưởng, chững cân, thêm số đo ==")
+    open_page(page, "/growth", "Cân nặng của bé so với chuẩn")
     pick_child(page, "Bé Bảo")
-    expect(page.get_by_text("Chững cân")).to_be_visible(timeout=8000)
-    check("S2 cảnh báo chững cân", True)
-    expect(page.get_by_text(re.compile(r"Bách phân vị \d+ so với trẻ cùng tuổi"))).to_be_visible()
-    check("S2 dòng bách phân vị", True)
+    expect(page.get_by_text("Cần theo dõi thêm")).to_be_visible(timeout=8000)
+    expect(page.get_by_text("Bé tăng cân chậm hơn so với lần đo trước")).to_be_visible()
+    check("S2 cảnh báo chững cân bằng lời thường", True)
+    expect(page.get_by_text(re.compile(r"Bé nặng hơn khoảng \d+ trong 100 bé cùng tuổi"))).to_be_visible()
+    check("S2 bách phân vị diễn giải 'trong 100 bé'", True)
+    check("S2 không hiện Z/P3..P97 ở phần tóm tắt", page.get_by_text(re.compile(r"Z = |\bP97\b")).count() == 0)
     chart = page.locator('[role="img"][aria-label*="Biểu đồ"]')
     expect(chart).to_be_visible()
-    check("S2 biểu đồ có 6 đường (5 WHO + bé)", chart.locator(".recharts-line").count() == 6, str(chart.locator(".recharts-line").count()))
+    check("S2 biểu đồ có 2 vùng màu + đường giữa + đường của bé",
+          chart.locator(".recharts-area").count() == 2 and chart.locator(".recharts-line").count() == 2,
+          f"areas={chart.locator('.recharts-area').count()} lines={chart.locator('.recharts-line').count()}")
     check("S2 có điểm số đo của bé", chart.locator(".recharts-dot").count() >= 4)
     page.screenshot(path=f"{SHOTS}/s2_growth.png", full_page=True)
 
@@ -93,36 +132,36 @@ def scenario_2(page: Page) -> None:
     expect(page.get_by_text("Nhập cân nặng từ 0,4 đến 40 kg")).to_be_visible()
     check("S2 validate cân nặng sai", True)
 
-    # Nhập lại số đo ngay trong ngày: thay số đo cũ, bảng tự mở, dòng mới được đánh dấu, điểm mới được phóng to.
-    rows_before = page.locator("table tbody tr").count()
+    # Nhập lại ngay trong ngày: thay số đo cũ, bảng tự mở, dòng mới được đánh dấu, điểm mới được phóng to.
     page.fill("#weight", "9,2")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã cập nhật số đo trong ngày 9\.2 kg"))).to_be_visible(timeout=8000)
     expect(page.locator("table tbody tr", has_text="Mới")).to_be_visible()
     check("S2 bảng số liệu tự mở, dòng mới có nhãn 'Mới'", True)
-    check("S2 nhập lại trong ngày không tạo điểm trùng", page.locator("table tbody tr").count() == rows_before,
-          f"{rows_before} -> {page.locator('table tbody tr').count()}")
-    check("S2 điểm mới trên biểu đồ được phóng to", page.locator('[role="img"] circle[r="8"]').count() == 1)
+    check("S2 điểm mới trên biểu đồ được phóng to", chart.locator('circle[r="8"]').count() == 1)
 
-    later = (date.today() + timedelta(days=30)).isoformat()
-    page.fill("#demo-date", later)
-    page.wait_for_load_state("networkidle")
+    set_demo_date(page, (date.today() + timedelta(days=30)).isoformat())
+    expect(page.locator("#weight")).to_be_visible(timeout=10000)  # trang tải lại dữ liệu khi đổi ngày demo
+    rows_before = page.locator("table tbody tr").count()
     page.fill("#weight", "9,6")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã lưu 9\.6 kg"))).to_be_visible(timeout=8000)
-    check("S2 thêm số đo mới thành công", True)
-    if page.locator("details").get_attribute("open") is None:  # bảng tự mở sau khi lưu; chỉ bấm khi đang đóng
-        page.get_by_text("Xem bảng số liệu").click()
     expect(page.locator("table td", has_text="9.6")).to_be_visible()
-    check("S2 số đo mới có trong bảng số liệu", True)
+    check("S2 thêm số đo ở ngày khác -> thêm dòng mới", page.locator("table tbody tr").count() == rows_before + 1,
+          f"{rows_before} -> {page.locator('table tbody tr').count()}")
+    set_demo_date(page, date.today().isoformat())
+
+    # Trang chủ tóm tắt cân nặng bằng số lớn + lời thường
+    go_nav(page, "Trang chủ")
+    home_card = page.locator('section[aria-labelledby="growth-title"]')  # chỉ có trên trang chủ
+    expect(home_card.get_by_text(re.compile(r"Bé nặng hơn khoảng \d+ trong 100 bé"))).to_be_visible(timeout=8000)
+    check("S2 trang chủ có thẻ Cân nặng + nút 'Cập nhật cân nặng'", page.get_by_role("link", name="Cập nhật cân nặng").count() == 1)
 
 
 def scenario_3(page: Page) -> None:
     """Chat: cờ đỏ -> banner đỏ; hỏi liều -> thẻ chặn không có số ml."""
     print("\n== Kịch bản 3: chat cờ đỏ + chặn liều ==")
-    page.goto(f"{BASE}/chat")
-    page.wait_for_load_state("networkidle")
-    expect(page.locator("#child-select")).to_contain_text("Bé", timeout=15000)
+    open_page(page, "/chat", "Hỏi đáp an toàn")
 
     def ask(text: str) -> None:
         page.fill("#chat-input", text)
@@ -170,10 +209,10 @@ def main() -> int:
             try:
                 fn(page)
             except Exception as exc:  # noqa: BLE001
-                check(f"{fn.__name__} chạy hết", False, str(exc).splitlines()[0][:300])
+                check(f"{fn.__name__} chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
                 page.screenshot(path=f"{SHOTS}/{fn.__name__}_failure.png", full_page=True)
-        no_horizontal_scroll(page, "/")
-        no_horizontal_scroll(page, "/chat")
+        for path in ("/", "/vaccines", "/growth", "/chat"):
+            no_horizontal_scroll(page, path)
         check("Không có lỗi console", not errors, "; ".join(errors)[:300])
         browser.close()
     failed = [r for r in results if not r[1]]

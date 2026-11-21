@@ -1,76 +1,46 @@
 "use client"
 
-import { ChartLine, TriangleAlert } from "lucide-react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { useMemo, useRef, useState } from "react"
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 import { useApp } from "@/components/app-provider"
+import { VerdictBanner } from "@/components/verdict-banner"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
-import { addMeasurement, getGrowthChart } from "@/lib/api"
-import { formatDate } from "@/lib/format"
-import type { GrowthChartData, MeasurementSaved } from "@/lib/types"
+import { addMeasurement } from "@/lib/api"
+import { addDays, formatDate, formatDayMonth, formatKg, shortName } from "@/lib/format"
+import { changeText, growthVerdict, percentileSentence } from "@/lib/growth-text"
+import { useGrowth } from "@/lib/hooks"
+import type { MeasurementSaved } from "@/lib/types"
 
 const DAYS_PER_MONTH = 30.4375
 const MONTH = (days: number) => days / DAYS_PER_MONTH
 
-// Kiểu nét khác nhau để phân biệt đường mà không chỉ dựa vào màu.
-const CURVES = [
-  { key: "p97", label: "P97", dash: "6 4", color: "var(--chart-3)", width: 1.5 },
-  { key: "p85", label: "P85", dash: "2 3", color: "var(--chart-2)", width: 1.5 },
-  { key: "p50", label: "P50 (trung vị)", dash: undefined, color: "var(--chart-5)", width: 2 },
-  { key: "p15", label: "P15", dash: "2 3", color: "var(--chart-2)", width: 1.5 },
-  { key: "p3", label: "P3", dash: "6 4", color: "var(--chart-3)", width: 1.5 },
-] as const
-
-export function GrowthCard() {
-  const { child, today, ready, version, refresh } = useApp()
-  const [data, setData] = useState<GrowthChartData | null>(null)
-  const [error, setError] = useState<string | null>(null)
+export function GrowthPanel() {
+  const { child, refresh } = useApp()
+  const { data, error, reload } = useGrowth()
   const [highlight, setHighlight] = useState<{ age: number; weight: number } | null>(null) // số đo vừa lưu
   const [tableOpen, setTableOpen] = useState(false)
-  const childId = child?.id
-  const seq = useRef(0) // chỉ nhận kết quả của lần gọi mới nhất (tránh phản hồi cũ ghi đè)
-
-  const load = useCallback(() => {
-    if (!childId || !today) return Promise.resolve()
-    const mine = ++seq.current
-    return getGrowthChart(childId, today)
-      .then((d) => {
-        if (mine !== seq.current) return
-        setData(d)
-        setError(null)
-      })
-      .catch((e: Error) => {
-        if (mine === seq.current) setError(e.message)
-      })
-  }, [childId, today])
-
-  useEffect(() => {
-    load()
-  }, [load, version])
 
   const view = useMemo(() => {
     if (!data) return null
     const ageNow = MONTH(data.child.age_days)
     const xMax = Math.min(60, Math.max(12, Math.ceil((ageNow + 6) / 6) * 6))
+    // Hai vùng màu thay cho 5 đường: P3–P97 (94 trong 100 bé) và P15–P85 (70 trong 100 bé), cộng đường giữa.
     const rows = data.ages_days
       .map((d, i) => ({
         x: MONTH(d),
-        p3: data.curves["3"][i],
-        p15: data.curves["15"][i],
-        p50: data.curves["50"][i],
-        p85: data.curves["85"][i],
-        p97: data.curves["97"][i],
+        wide: [data.curves["3"][i], data.curves["97"][i]] as [number, number],
+        mid: [data.curves["15"][i], data.curves["85"][i]] as [number, number],
+        median: data.curves["50"][i],
       }))
       .filter((r) => r.x <= xMax)
     const points = data.points.map((p) => ({ x: MONTH(p.age_days), weight_kg: p.weight_kg }))
     const step = xMax <= 12 ? 1 : xMax <= 36 ? 3 : 6
     const ticks = Array.from({ length: Math.floor(xMax / step) + 1 }, (_, i) => i * step)
-    const ys = [...rows.flatMap((r) => [r.p3, r.p97]), ...points.map((p) => p.weight_kg)]
+    const ys = [...rows.flatMap((r) => r.wide), ...points.map((p) => p.weight_kg)]
     const yMin = Math.floor(Math.min(...ys))
     const yMax = Math.ceil(Math.max(...ys))
     const yStep = yMax - yMin > 10 ? 2 : 1
@@ -79,55 +49,57 @@ export function GrowthCard() {
   }, [data])
 
   const latest = data?.points.at(-1)
+  const prev = data && data.points.length > 1 ? data.points.at(-2) : undefined
+  const diff = latest && prev ? latest.weight_kg - prev.weight_kg : null
+  const name = child ? shortName(child.name) : ""
   const altText = data
     ? latest
-      ? `Biểu đồ cân nặng theo tuổi của ${data.child.name} so với chuẩn WHO. ${data.summary ?? ""}`
-      : `Biểu đồ chuẩn WHO. ${data.child.name} chưa có số đo.`
+      ? `Biểu đồ cân nặng của ${name} so với vùng thường gặp của bé cùng tuổi. ${percentileSentence(latest.percentile)}`
+      : `Biểu đồ chuẩn WHO. ${name} chưa có số đo.`
     : "Đang tải biểu đồ"
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <ChartLine className="size-5 text-primary" aria-hidden="true" />
-          Tăng trưởng
-        </CardTitle>
-        <CardDescription>Cân nặng theo tuổi so với chuẩn tăng trưởng của WHO.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        {error && (
-          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
-            {error}
-          </p>
-        )}
-        {!ready || !data || !view ? (
-          <Skeleton className="h-72 w-full" aria-busy="true" />
-        ) : (
-          <>
-            {data.flags.length > 0 && (
-              <div role="status" className="flex flex-col gap-2 rounded-xl bg-warning-soft p-4 text-warning">
-                {data.flags.map((f) => (
-                  <p key={f.code} className="flex items-start gap-2 font-medium">
-                    <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                    {f.message}
-                  </p>
-                ))}
-                <p className="text-sm font-normal">Đây là cảnh báo sàng lọc, không phải chẩn đoán. Hãy trao đổi với bác sĩ nhi.</p>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div>
+        <h1 className="font-heading text-2xl font-bold">Tăng trưởng</h1>
+        <p className="text-muted-foreground">Cân nặng của bé so với chuẩn tăng trưởng của WHO.</p>
+      </div>
+      {error && (
+        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
+          {error}
+        </p>
+      )}
+      {!data || !view || !child ? (
+        <Skeleton className="h-72 w-full" aria-busy="true" />
+      ) : (
+        <>
+          <section aria-label="Tóm tắt" className="flex flex-col gap-3">
+            {latest && (
+              <div className="rounded-xl border bg-card p-4">
+                <p className="flex items-baseline gap-2 tabular-nums">
+                  <span className="font-heading text-4xl font-bold">{formatKg(latest.weight_kg)}</span>
+                  <span className="text-lg text-muted-foreground">kg</span>
+                </p>
+                <p className="text-muted-foreground">
+                  Đo ngày {formatDayMonth(addDays(child.birth_date, latest.age_days))}
+                  {diff !== null && (
+                    <>
+                      {" "}
+                      · {changeText(diff)}
+                    </>
+                  )}
+                </p>
+                <p className="mt-2">{percentileSentence(latest.percentile)}</p>
               </div>
             )}
+            <VerdictBanner verdict={growthVerdict(data)} />
+          </section>
 
-            {data.summary ? (
-              <p className="text-lg font-semibold tabular-nums">
-                {data.summary} <span className="text-base font-normal text-muted-foreground">(Z = {latest?.z.toFixed(2)})</span>
-              </p>
-            ) : (
-              <p className="text-muted-foreground">Chưa có số đo nào tính đến ngày {formatDate(today)}. Hãy thêm số đo đầu tiên.</p>
-            )}
-
+          <section aria-label="Biểu đồ" className="flex flex-col gap-3">
             <div role="img" aria-label={altText} className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
-                  <CartesianGrid stroke="var(--border)" strokeDasharray="0" vertical={false} />
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
                   <XAxis
                     type="number"
                     dataKey="x"
@@ -145,20 +117,9 @@ export function GrowthCard() {
                     tick={{ fill: "var(--muted-foreground)", fontSize: 13 }}
                     label={{ value: "kg", angle: -90, position: "insideLeft", fill: "var(--muted-foreground)", fontSize: 13 }}
                   />
-                  {CURVES.map((c) => (
-                    <Line
-                      key={c.key}
-                      data={view.rows}
-                      dataKey={c.key}
-                      type="monotone"
-                      stroke={c.color}
-                      strokeWidth={c.width}
-                      strokeDasharray={c.dash}
-                      dot={false}
-                      activeDot={false}
-                      isAnimationActive={false}
-                    />
-                  ))}
+                  <Area data={view.rows} dataKey="wide" type="monotone" stroke="none" fill="var(--chart-4)" fillOpacity={0.55} activeDot={false} isAnimationActive={false} />
+                  <Area data={view.rows} dataKey="mid" type="monotone" stroke="none" fill="var(--chart-3)" fillOpacity={0.6} activeDot={false} isAnimationActive={false} />
+                  <Line data={view.rows} dataKey="median" type="monotone" stroke="var(--chart-5)" strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={false} isAnimationActive={false} />
                   <Line
                     data={view.points}
                     dataKey="weight_kg"
@@ -190,38 +151,50 @@ export function GrowthCard() {
               </ResponsiveContainer>
             </div>
 
-            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Chú giải biểu đồ">
+            <ul className="flex flex-col gap-2 text-sm" aria-label="Chú giải biểu đồ">
               <li className="flex items-center gap-2 font-medium">
-                <svg width="28" height="10" aria-hidden="true">
-                  <line x1="0" y1="5" x2="28" y2="5" stroke="var(--primary)" strokeWidth="3" />
-                  <circle cx="14" cy="5" r="4" fill="var(--primary)" />
+                <svg width="30" height="12" aria-hidden="true">
+                  <line x1="0" y1="6" x2="30" y2="6" stroke="var(--primary)" strokeWidth="3" />
+                  <circle cx="15" cy="6" r="4.5" fill="var(--primary)" />
                 </svg>
-                {data.child.name}
+                {name}
               </li>
-              {CURVES.slice().reverse().map((c) => (
-                <li key={c.key} className="flex items-center gap-2 text-muted-foreground">
-                  <svg width="28" height="10" aria-hidden="true">
-                    <line x1="0" y1="5" x2="28" y2="5" stroke={c.color} strokeWidth={c.width} strokeDasharray={c.dash} />
-                  </svg>
-                  {c.label}
-                </li>
-              ))}
+              <li className="flex items-center gap-2">
+                <span className="h-3 w-[30px] rounded-sm" style={{ background: "var(--chart-3)", opacity: 0.8 }} aria-hidden="true" />
+                Vùng thường gặp nhất (70 trong 100 bé nằm trong vùng này)
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="h-3 w-[30px] rounded-sm" style={{ background: "var(--chart-4)" }} aria-hidden="true" />
+                Vùng rộng hơn (94 trong 100 bé nằm trong vùng này)
+              </li>
+              <li className="flex items-center gap-2">
+                <svg width="30" height="12" aria-hidden="true">
+                  <line x1="0" y1="6" x2="30" y2="6" stroke="var(--chart-5)" strokeWidth="2" strokeDasharray="6 4" />
+                </svg>
+                Đường giữa (mức trung bình)
+              </li>
             </ul>
+            <p className="text-sm text-muted-foreground">
+              Chấm của bé nằm ngoài vùng màu nghĩa là cân nặng khác nhiều so với đa số bé cùng tuổi. Hãy xem cảnh báo ở trên và hỏi bác sĩ nhi nếu bạn lo lắng.
+            </p>
+          </section>
 
-            <MeasurementForm
-              onSaved={(r) => {
-                setHighlight({ age: r.age_days, weight: r.weight_kg })
-                setTableOpen(true)
-                load()
-                refresh()
-              }}
-            />
+          <MeasurementForm
+            onSaved={(r) => {
+              setHighlight({ age: r.age_days, weight: r.weight_kg })
+              setTableOpen(true)
+              reload()
+              refresh()
+            }}
+          />
 
-            <details className="rounded-lg border p-3" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
-              <summary className="cursor-pointer font-medium">Xem bảng số liệu</summary>
-              <table className="mt-3 w-full text-left text-sm tabular-nums">
+          <details className="rounded-lg border p-3" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
+            <summary className="min-h-11 cursor-pointer py-2 font-medium">Bảng số liệu chi tiết</summary>
+            <div className="overflow-x-auto">
+              <table className="mt-1 w-full text-left text-sm tabular-nums">
                 <thead>
                   <tr className="text-muted-foreground">
+                    <th className="py-1 pr-2 font-medium">Ngày đo</th>
                     <th className="py-1 pr-2 font-medium">Tuổi (tháng)</th>
                     <th className="py-1 pr-2 font-medium">Cân nặng (kg)</th>
                     <th className="py-1 pr-2 font-medium">Z</th>
@@ -230,14 +203,12 @@ export function GrowthCard() {
                 </thead>
                 <tbody>
                   {data.points.map((p, i) => (
-                    <tr
-                      key={`${p.age_days}-${i}`}
-                      className={`border-t ${highlight?.age === p.age_days ? "bg-warning-soft font-semibold" : ""}`}
-                    >
+                    <tr key={`${p.age_days}-${i}`} className={`border-t ${highlight?.age === p.age_days ? "bg-warning-soft font-semibold" : ""}`}>
                       <td className="py-1.5 pr-2">
-                        {MONTH(p.age_days).toFixed(1)}
+                        {formatDate(addDays(child.birth_date, p.age_days))}
                         {highlight?.age === p.age_days && <span className="ml-2 text-xs text-warning">Mới</span>}
                       </td>
+                      <td className="py-1.5 pr-2">{MONTH(p.age_days).toFixed(1)}</td>
                       <td className="py-1.5 pr-2">{p.weight_kg}</td>
                       <td className="py-1.5 pr-2">{p.z.toFixed(2)}</td>
                       <td className="py-1.5">{p.percentile.toFixed(0)}</td>
@@ -245,12 +216,11 @@ export function GrowthCard() {
                   ))}
                 </tbody>
               </table>
-            </details>
-
-          </>
-        )}
-      </CardContent>
-    </Card>
+            </div>
+          </details>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -292,7 +262,7 @@ function MeasurementForm({ onSaved }: { onSaved: (r: MeasurementSaved) => void }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-xl border p-4">
+    <form id="them-so-do" onSubmit={submit} noValidate className="flex scroll-mt-24 flex-col gap-3 rounded-xl border bg-card p-4">
       <p className="font-heading font-semibold">Thêm số đo mới</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">

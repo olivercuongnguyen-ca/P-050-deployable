@@ -15,6 +15,10 @@ export type VaccineStatus = {
   due_date: string
   days_until: number
   status: VaccineStatusName
+  disease_short: string
+  protects_against: string
+  age_days: number
+  given_on: string | null
 }
 
 export type NotificationItem = VaccineStatus & { child_id: number; child_name: string }

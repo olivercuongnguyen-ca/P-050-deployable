@@ -1,12 +1,14 @@
-import { GrowthCard } from "@/components/growth-card"
-import { VaccineCard } from "@/components/vaccine-card"
+import { GrowthSummaryCard } from "@/components/growth-summary-card"
+import { HomeShortcuts } from "@/components/home-shortcuts"
+import { NextActionCard } from "@/components/next-action-card"
 
 export default function Home() {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      <h1 className="sr-only">Theo dõi tiêm chủng và tăng trưởng</h1>
-      <VaccineCard />
-      <GrowthCard />
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <h1 className="sr-only">Trang chủ</h1>
+      <NextActionCard />
+      <GrowthSummaryCard />
+      <HomeShortcuts />
     </div>
   )
 }

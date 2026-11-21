@@ -43,11 +43,13 @@ export const getChildren = (today: string) => request<Child[]>(`/children${q(tod
 export const getNotifications = (today: string) => request<Notifications>(`/notifications${q(today)}`)
 export const getVaccines = (id: number, today: string) =>
   request<VaccineStatus[]>(`/children/${id}/vaccines${q(today)}`)
-export const markVaccinated = (id: number, vaccine: string, dose: number, today: string) =>
+export const markVaccinated = (id: number, vaccine: string, dose: number, givenOn: string, today: string) =>
   request(`/children/${id}/vaccinations${q(today)}`, {
     method: "POST",
-    body: JSON.stringify({ vaccine, dose, given_on: today }),
+    body: JSON.stringify({ vaccine, dose, given_on: givenOn }),
   })
+export const unmarkVaccinated = (id: number, vaccine: string, dose: number) =>
+  request(`/children/${id}/vaccinations?vaccine=${encodeURIComponent(vaccine)}&dose=${dose}`, { method: "DELETE" })
 export const getGrowthChart = (id: number, today: string) =>
   request<GrowthChartData>(`/children/${id}/growth-chart${q(today)}`)
 export const addMeasurement = (id: number, weightKg: number, measuredOn: string, today: string) =>
