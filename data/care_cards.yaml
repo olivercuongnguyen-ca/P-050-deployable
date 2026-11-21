@@ -20,16 +20,17 @@ cards:
     steps:
       - Cho trẻ uống nhiều nước hơn bình thường; trẻ còn bú thì cho bú mẹ nhiều lần hơn và lâu hơn mỗi cữ.
       - Mặc quần áo mỏng, thoáng; nới bỏ bớt quần áo, giữ phòng thoáng mát.
-      - Có thể lau người bằng khăn thấm nước ấm (không dùng nước lạnh, không dùng cồn).
+      - Có thể lau người bằng khăn thấm nước ấm.
       - Đo lại nhiệt độ định kỳ và theo dõi xem trẻ có tỉnh táo, ăn bú được không.
-      - Nếu trẻ lên cơn co giật - để trẻ nằm yên trên mặt phẳng, nghiêng đầu sang một bên, nới rộng quần áo, không đưa bất cứ vật gì vào miệng trẻ.
+      - Nếu trẻ lên cơn co giật - để trẻ nằm yên, nghiêng đầu sang một bên, nới rộng quần áo, không đưa bất cứ vật gì vào miệng trẻ.
     when_to_see_doctor:
       - Trẻ dưới 3 tháng tuổi bị sốt - đưa đi khám ngay, không tự theo dõi tại nhà.
-      - Co giật; cơn giật kéo dài quá 10 phút, hoặc sau cơn giật 30 phút trẻ chưa tỉnh lại bình thường - gọi 115 / đến cơ sở y tế ngay.
+      - Co giật (kể cả khi cơn giật đã tự hết) - đưa đi khám ngay. Nếu cơn giật kéo dài quá 10 phút, hoặc sau cơn giật 30 phút trẻ chưa tỉnh lại bình thường - gọi 115.
       - Li bì, khó đánh thức, lơ mơ.
       - Không bú hoặc không uống được; nôn tất cả mọi thứ.
       - Khó thở, thở nhanh, thở rút lõm lồng ngực, tím tái.
-      - Cứng cổ; ban xuất huyết (ban không mất đi khi ấn vào - theo red_flags.py, không có trong hai văn bản trên).
+      # Ban xuất huyết: theo rule hemorrhagic_rash trong red_flags.py, KHÔNG có trong WHO IMCI/3312.
+      - Cứng cổ; ban xuất huyết (ban đỏ hoặc tím trên da, ấn vào không mất màu).
     source: "WHO IMCI Chart Booklet (dấu hiệu nguy hiểm toàn thân; sốt ở trẻ nhỏ; khi nào quay lại ngay) + QĐ 3312/QĐ-BYT/2015 mục Co giật do sốt, tr. 455-458. Chưa có mục 'sốt' riêng trong 3312. Ngưỡng 3 tháng theo src/pedisafe/red_flags.py (WHO IMCI: dưới 2 tháng)."
     verified: false
   - id: ho
@@ -84,12 +85,12 @@ cards:
     title: Nôn / ói
     steps:
       - Tạm dừng 5-10 phút rồi cho trẻ uống lại từng thìa nhỏ, chậm rãi (ORS hoặc sữa mẹ); không ép uống nhiều một lúc.
-      - Trẻ còn bú thì tiếp tục cho bú mẹ, chia nhỏ cữ bú.
+      - Trẻ còn bú thì tiếp tục cho bú mẹ.
       - Không tự ý dùng thuốc cầm nôn khi chưa có chỉ dẫn của nhân viên y tế.
       - Theo dõi số lần nôn, số lần đi tiểu và độ tỉnh táo của trẻ.
     when_to_see_doctor:
       - Nôn tất cả mọi thứ, không giữ được nước hay sữa.
-      - Nôn nhiều lần, nôn tái diễn hoặc nôn ra mật (màu xanh/vàng).
+      - Nôn nhiều lần, nôn tái diễn hoặc nôn ra mật.
       - Không uống được, bỏ bú.
       - Dấu hiệu mất nước nặng - li bì, mắt trũng, uống kém, tiểu ít.
       - Li bì, khó đánh thức, co giật.
