@@ -8,3 +8,8 @@ ignore = ["E501"]
 [format]
 quote-style = "double"
 indent-style = "space"
+
+[lint.per-file-ignores]
+# L, M, S là ký hiệu chuẩn của phương pháp LMS (WHO)
+"src/pedisafe/*" = ["N803", "N806"]
+"tests/test_pedisafe/*" = ["N803", "N806"]
