@@ -68,6 +68,9 @@ class ChatState(TypedDict, total=False):
     # Input
     message: str
     child_age_months: float | None  # tuổi từ hồ sơ bé (nếu chat gắn với một bé)
+    context: list[str]  # tin nhắn trước trong cùng lượt hỏi (chỉ khi đang trả lời câu hỏi làm rõ)
+    child_ctx: dict | None  # dữ liệu của bé đang xem (cân nặng, lịch tiêm) để trả lời "có bình thường không"
+    analysis_text: str  # context + message: văn bản dùng để trích xuất / luật cờ đỏ / chặn liều
 
     # extract
     age_months: float | None  # tuổi hiển thị/nhắc hỏi lại (ưu tiên tuổi trong câu > hồ sơ bé > LLM)

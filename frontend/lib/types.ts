@@ -64,3 +64,13 @@ export type ChatResult =
   | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string }
   | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[] }
   | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string }
+  | { type: "clarify"; message: string; reason: string; options: { label: string; text: string }[] }
+  | { type: "child_status"; title: string; tone: "ok" | "watch" | "alert"; sections: StatusSection[]; disclaimer: string }
+
+export type StatusSection = {
+  heading: string
+  headline: string | null
+  tone: "ok" | "info" | "watch" | "alert"
+  lines: string[]
+  link: { label: string; href: string } | null
+}

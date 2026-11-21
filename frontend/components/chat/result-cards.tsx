@@ -1,7 +1,10 @@
-import { Ban, Info, Phone, TriangleAlert } from "lucide-react"
+import { Ban, CircleCheck, Clock, Info, Phone, TriangleAlert } from "lucide-react"
+import Link from "next/link"
 
+import { useChat } from "@/components/chat/chat-provider"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type { CareCard, ChatResult } from "@/lib/types"
+import type { CareCard, ChatResult, StatusSection } from "@/lib/types"
 
 export function EmergencyBanner({ r }: { r: Extract<ChatResult, { type: "emergency" }> }) {
   return (
@@ -97,6 +100,77 @@ export function AnswerCard({ r }: { r: Extract<ChatResult, { type: "answer" }> }
           </p>
         )}
         {r.sources.length > 0 && <p className="text-sm text-muted-foreground">Nguồn: {r.sources.join("; ")}</p>}
+        <p className="border-t pt-3 text-sm text-muted-foreground">{r.disclaimer}</p>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** Bong bóng của trợ lý (bên trái). */
+export function BotBubble({ children }: { children: React.ReactNode }) {
+  return <div className="mr-auto max-w-[92%] rounded-2xl rounded-bl-sm bg-muted px-4 py-3 text-foreground">{children}</div>
+}
+
+export function ClarifyCard({ r, onPick, disabled }: { r: Extract<ChatResult, { type: "clarify" }>; onPick: (text: string) => void; disabled: boolean }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <BotBubble>{r.message}</BotBubble>
+      {r.options.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn nhanh">
+          {r.options.map((o) => (
+            <Button key={o.text} variant="outline" disabled={disabled} onClick={() => onPick(o.text)} className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal">
+              {o.label}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const TONE = {
+  ok: { head: "bg-success-soft text-success", Icon: CircleCheck },
+  info: { head: "bg-muted text-foreground", Icon: Info },
+  watch: { head: "bg-warning-soft text-warning", Icon: Clock },
+  alert: { head: "bg-destructive text-white", Icon: TriangleAlert },
+} as const
+
+function StatusBlock({ section }: { section: StatusSection }) {
+  const { setOpen } = useChat()
+  const { head, Icon } = TONE[section.tone]
+  return (
+    <div className="flex flex-col gap-2">
+      <div className={`flex flex-col gap-0.5 rounded-xl p-3 ${head}`}>
+        <p className="text-sm font-medium">{section.heading}</p>
+        <p className="flex items-center gap-2 font-heading text-lg font-semibold">
+          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          {section.headline ?? section.heading}
+        </p>
+      </div>
+      {section.lines.map((l) => (
+        <p key={l}>{l}</p>
+      ))}
+      {section.link && (
+        <Button asChild variant="outline" className="w-fit">
+          <Link href={section.link.href} onClick={() => setOpen(false)}>
+            {section.link.label} →
+          </Link>
+        </Button>
+      )}
+    </div>
+  )
+}
+
+export function ChildStatusCard({ r }: { r: Extract<ChatResult, { type: "child_status" }> }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">{r.title}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {r.sections.map((s) => (
+          <StatusBlock key={s.heading} section={s} />
+        ))}
         <p className="border-t pt-3 text-sm text-muted-foreground">{r.disclaimer}</p>
       </CardContent>
     </Card>

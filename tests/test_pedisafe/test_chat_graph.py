@@ -53,13 +53,40 @@ async def test_unverified_empty_card_is_not_invented():
     assert r["sources"] == []
 
 
-async def test_no_matching_card():
+async def test_unknown_topic_asks_what_is_wrong_instead_of_dead_end():
     r = await run_chat("bé mọc răng có sao không?", graph=graph())
+    assert r["type"] == "clarify" and r["reason"] == "no_topic"
+    assert [o["text"] for o in r["options"]][:2] == ["Bé bị sốt", "Bé bị ho"]
+
+
+async def test_answering_the_clarification_with_still_no_topic_does_not_loop():
+    r = await run_chat("không biết nữa", graph=graph(), context=["bé mọc răng có sao không?"])
     assert r["type"] == "answer" and r["care_cards"] == [] and r["sources"] == []
 
 
-async def test_needs_age_when_fever_without_age():
+async def test_fever_without_any_detail_asks_temperature_and_duration():
     r = await run_chat("bé bị sốt, nên làm gì?", graph=graph())
+    assert r["type"] == "clarify" and r["reason"] == "fever_details"
+    assert "bao nhiêu độ" in r["message"] and "bao lâu" in r["message"]
+
+
+async def test_fever_follow_up_is_answered_using_the_earlier_message():
+    r = await run_chat("38,5 độ, sốt từ tối qua", child_age_months=10, graph=graph(), context=["bé bị sốt"])
+    assert r["type"] == "answer" and r["care_cards"][0]["id"] == "sot"
+
+
+async def test_fever_follow_up_without_numbers_is_not_asked_twice():
+    r = await run_chat("mình chưa đo được", child_age_months=10, graph=graph(), context=["bé bị sốt"])
+    assert r["type"] == "answer"
+
+
+async def test_follow_up_with_context_still_triggers_red_flag():
+    r = await run_chat("bé nhỏ lắm, mới 1 tháng", graph=graph(), context=["bé bị sốt 38,5 độ"])
+    assert r["type"] == "emergency"
+
+
+async def test_fever_with_a_number_is_answered_directly_and_flags_missing_age():
+    r = await run_chat("bé sốt 2 ngày rồi", graph=graph())
     assert r["type"] == "answer" and r["needs_age"] is True
 
 

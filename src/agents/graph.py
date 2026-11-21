@@ -6,7 +6,9 @@ thẻ chăm sóc). LLM lỗi / không có key => vẫn chạy (từ khóa + th�
 
   extract ─► red_flag ─(có cờ đỏ)──────────────► output_guard ─► END   {type: emergency}
                  └────► dosage ─(hỏi liều)─────► output_guard ─► END   {type: dosage_blocked}
-                          └────► answer ───────► output_guard ─► END   {type: answer}
+                          └────► triage ─(chào / thiếu thông tin)─► output_guard   {type: clarify}
+                                    │   ─(hỏi số liệu của bé)────► output_guard   {type: child_status}
+                                    └────► answer ───────────────► output_guard   {type: answer}
 
 Cờ đỏ chạy TRƯỚC chặn liều: có cờ đỏ thì dừng ngay. output_guard quét mọi văn bản ra
 ngoài để không lọt số liều (mg/ml/viên/gói/giọt), rồi validate schema.
@@ -23,8 +25,9 @@ from pydantic import TypeAdapter
 
 from src.agents.state import ChatState
 from src.models.pedisafe import ChatResult
-from src.pedisafe import care_cards, dosage_guard, red_flags
+from src.pedisafe import care_cards, dosage_guard, red_flags, status
 from src.pedisafe.extract import extract
+from src.pedisafe.intents import smalltalk, stats_intents
 from src.services.llm import get_pedisafe_llm, sanitize_extraction
 
 __all__ = ["build_chat_graph", "get_chat_graph", "run_chat"]
@@ -38,6 +41,22 @@ DOSAGE_MESSAGE = (
     "Mình không đưa liều thuốc (số mg, ml, viên, gói, giọt) vì liều phụ thuộc cân nặng và tình trạng của bé. "
     "Hãy hỏi bác sĩ hoặc dược sĩ. Trong lúc đó, bạn có thể tham khảo các bước chăm sóc dưới đây."
 )
+TOPIC_OPTIONS = [
+    {"label": "Bé bị sốt", "text": "Bé bị sốt"},
+    {"label": "Bé bị ho", "text": "Bé bị ho"},
+    {"label": "Bé sổ mũi, nghẹt mũi", "text": "Bé bị sổ mũi, nghẹt mũi"},
+    {"label": "Bé bị tiêu chảy", "text": "Bé bị tiêu chảy"},
+    {"label": "Bé nôn, ói", "text": "Bé bị nôn"},
+    {"label": "Cân nặng của bé có bình thường không?", "text": "Cân nặng của bé có bình thường không?"},
+    {"label": "Bé đã tiêm đủ chưa?", "text": "Bé đã tiêm đủ chưa?"},
+]
+CLARIFY = {
+    "greeting": "Xin chào ba mẹ! Mình là trợ lý PediSafe. Hôm nay bé có gì khiến bạn băn khoăn? Bạn có thể chọn bên dưới hoặc tự gõ nhé.",
+    "thanks": "Không có gì ạ! Nếu bạn còn băn khoăn điều gì về bé, cứ hỏi mình nhé.",
+    "no_topic": "Bạn cho mình biết rõ hơn nhé: bé đang gặp vấn đề gì? Bạn có thể chọn bên dưới hoặc tự gõ, ví dụ “bé bị sốt 38,5 độ từ tối qua”.",
+    "fever_details": "Để hướng dẫn đúng, bạn cho mình biết: bé sốt bao nhiêu độ và đã sốt được bao lâu? Bé có bú hoặc ăn uống được và chơi bình thường không?",
+    "need_child": "Bạn đang hỏi về bé nào? Hãy chọn hồ sơ bé ở góc phải phía trên, rồi hỏi lại nhé.",
+}
 NO_CARD_MESSAGE = (
     "Mình chưa có hướng dẫn đã được xác nhận cho câu hỏi này. "
     "Nếu bé có dấu hiệu bất thường hoặc bạn lo lắng, hãy đưa bé đi khám hoặc hỏi nhân viên y tế."
@@ -86,7 +105,8 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         return [c for c in all_cards if c["id"] in set(topics)]
 
     def extract_node(state: ChatState) -> dict:
-        message = state["message"]
+        # Khi đang trả lời một câu hỏi làm rõ, phân tích cả các tin nhắn trước trong lượt hỏi đó.
+        message = " ".join([*state.get("context", []), state["message"]])
         kw = extract(message)
         text_age, profile_age = kw["age_months"], state.get("child_age_months")
         data = sanitize_extraction(llm.extract(message))  # None khi mock / lỗi / từ chối / dữ liệu lạ
@@ -105,18 +125,18 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
                 temperature = data["temperature_c"]
             topics += [t for t in data["topics"] if t not in topics]
         return {"age_months": age, "rule_age_months": rule_age, "temperature_c": temperature,
-                "topics": topics, "stage": "extract"}
+                "topics": topics, "analysis_text": message, "stage": "extract"}
 
     def red_flag_node(state: ChatState) -> dict:
         age = state.get("rule_age_months")
-        flags = red_flags.check(state["message"], DEFAULT_AGE_MONTHS if age is None else age)
+        flags = red_flags.check(state["analysis_text"], DEFAULT_AGE_MONTHS if age is None else age)
         out: dict = {"red_flags": [{"code": f.code, "reason": f.reason} for f in flags], "stage": "red_flag"}
         if flags:
             out["result"] = {"type": "emergency", "message": EMERGENCY_MESSAGE, "reasons": out["red_flags"]}
         return out
 
     def dosage_node(state: ChatState) -> dict:
-        is_dosage = dosage_guard.is_dosage_question(state["message"])
+        is_dosage = dosage_guard.is_dosage_question(state["analysis_text"])
         out: dict = {"is_dosage": is_dosage, "stage": "dosage"}
         if is_dosage:
             found = _cards_for(state.get("topics", []))
@@ -128,10 +148,37 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
             }
         return out
 
+    def triage_node(state: ChatState) -> dict:
+        """Chào hỏi, hỏi số liệu của bé, hoặc thiếu thông tin => trả lời/hỏi lại ngay; còn lại chuyển sang answer."""
+        message, topics = state["message"], state.get("topics", [])
+        context = state.get("context", [])
+
+        def clarify(reason: str, options: list[dict] | None = None) -> dict:
+            return {"stage": "triage", "result": {"type": "clarify", "reason": reason, "message": CLARIFY[reason],
+                                                  "options": options if options is not None else []}}
+
+        talk = smalltalk(message)
+        if talk:
+            return clarify(talk, TOPIC_OPTIONS if talk == "greeting" else [])
+        wanted = stats_intents(state["analysis_text"]) if not topics else set()
+        if wanted:
+            ctx = state.get("child_ctx")
+            if not ctx:
+                return clarify("need_child")
+            return {"stage": "triage", "result": status.child_status(ctx, wanted)}
+        if not topics and not context:
+            return clarify("no_topic", TOPIC_OPTIONS)
+        fever_asked = "sot" in care_cards.detect_topics(" ".join(context))
+        if "sot" in topics and not fever_asked and state.get("temperature_c") is None and not any(
+            ch.isdigit() for ch in state["analysis_text"]
+        ):
+            return clarify("fever_details", [{"label": "Mình chưa đo được nhiệt độ", "text": "Mình chưa đo được nhiệt độ"}])
+        return {"stage": "triage"}
+
     def answer_node(state: ChatState) -> dict:
         found = _cards_for(state.get("topics", []))
         usable = [c for c in found if care_cards.has_content(c)]
-        text = llm.answer(state["message"], usable) if usable else None  # LLM chỉ thấy thẻ có nội dung
+        text = llm.answer(state["analysis_text"], usable) if usable else None  # LLM chỉ thấy thẻ có nội dung
         if not text:
             text = "\n\n".join(_format_card(c) for c in found) if found else NO_CARD_MESSAGE
         return {
@@ -153,18 +200,23 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         return "output_guard" if state.get("red_flags") else "dosage"
 
     def route_after_dosage(state: ChatState) -> str:
-        return "output_guard" if state.get("is_dosage") else "answer"
+        return "output_guard" if state.get("is_dosage") else "triage"
+
+    def route_after_triage(state: ChatState) -> str:
+        return "output_guard" if state.get("result") else "answer"
 
     graph = StateGraph(ChatState)
     graph.add_node("extract", extract_node)
     graph.add_node("red_flag", red_flag_node)
     graph.add_node("dosage", dosage_node)
+    graph.add_node("triage", triage_node)
     graph.add_node("answer", answer_node)
     graph.add_node("output_guard", output_guard_node)
     graph.set_entry_point("extract")
     graph.add_edge("extract", "red_flag")
     graph.add_conditional_edges("red_flag", route_after_red_flag, ["dosage", "output_guard"])
-    graph.add_conditional_edges("dosage", route_after_dosage, ["answer", "output_guard"])
+    graph.add_conditional_edges("dosage", route_after_dosage, ["triage", "output_guard"])
+    graph.add_conditional_edges("triage", route_after_triage, ["answer", "output_guard"])
     graph.add_edge("answer", "output_guard")
     graph.add_edge("output_guard", END)
     return graph.compile()
@@ -175,7 +227,16 @@ def get_chat_graph():
     return build_chat_graph()
 
 
-async def run_chat(message: str, child_age_months: float | None = None, graph=None) -> dict:
+async def run_chat(
+    message: str,
+    child_age_months: float | None = None,
+    graph=None,
+    *,
+    context: list[str] | None = None,
+    child_ctx: dict | None = None,
+) -> dict:
     graph = graph or get_chat_graph()
-    final = await graph.ainvoke({"message": message, "child_age_months": child_age_months})
+    final = await graph.ainvoke(
+        {"message": message, "child_age_months": child_age_months, "context": context or [], "child_ctx": child_ctx}
+    )
     return final["result"]

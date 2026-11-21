@@ -47,10 +47,54 @@ class AnswerResult(BaseModel):
     disclaimer: str = DISCLAIMER
 
 
-ChatResult = Annotated[EmergencyResult | DosageBlockedResult | AnswerResult, Field(discriminator="type")]
+class ClarifyOption(BaseModel):
+    label: str
+    text: str
+
+
+class ClarifyResult(BaseModel):
+    """Chưa đủ thông tin (hoặc chỉ là lời chào): hỏi lại, có thể kèm lựa chọn nhanh."""
+
+    type: Literal["clarify"] = "clarify"
+    message: str
+    reason: Literal["greeting", "thanks", "no_topic", "fever_details", "need_child"]
+    options: list[ClarifyOption] = Field(default_factory=list)
+
+
+class StatusLink(BaseModel):
+    label: str
+    href: str
+
+
+class StatusSection(BaseModel):
+    heading: str
+    headline: str | None = None
+    tone: Literal["ok", "info", "watch", "alert"]
+    lines: list[str]
+    link: StatusLink | None = None
+
+
+class ChildStatusResult(BaseModel):
+    """Trả lời 'số liệu của bé có bình thường không' từ chính dữ liệu trong hồ sơ (tất định, không LLM)."""
+
+    type: Literal["child_status"] = "child_status"
+    title: str
+    tone: Literal["ok", "watch", "alert"]
+    sections: list[StatusSection]
+    disclaimer: str = DISCLAIMER
+
+
+ChatResult = Annotated[
+    EmergencyResult | DosageBlockedResult | AnswerResult | ClarifyResult | ChildStatusResult,
+    Field(discriminator="type"),
+]
 
 
 class PediChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     child_id: int | None = None
     today: date | None = Field(default=None, description="Ngày demo YYYY-MM-DD (tính tuổi bé từ hồ sơ)")
+    context: list[Annotated[str, Field(max_length=2000)]] = Field(
+        default_factory=list, max_length=3,
+        description="Các tin nhắn trước của phụ huynh trong cùng lượt hỏi, chỉ gửi khi trả lời một câu hỏi làm rõ",
+    )

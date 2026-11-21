@@ -197,8 +197,8 @@ def scenario_3(page: Page) -> None:
     expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
     check("S3 bấm bong bóng nổi -> mở khung hỏi đáp", True)
     intro = page.get_by_role("dialog")
-    check("S3 lời mở đầu nói người dùng nên hỏi gì (không liệt kê điều bot không làm)",
-          "Bạn có thể hỏi" in intro.inner_text() and "không đưa liều" not in intro.inner_text())
+    check("S3 mở đầu bằng lời chào của trợ lý (không liệt kê điều bot không làm)",
+          "Xin chào ba mẹ" in intro.inner_text() and "không đưa liều" not in intro.inner_text() and "Mình là trợ lý PediSafe" in intro.inner_text())
 
     def ask(text: str) -> None:
         page.fill("#chat-input", text)
@@ -227,13 +227,37 @@ def scenario_3(page: Page) -> None:
     expect(page.get_by_text("không thay thế tư vấn của bác sĩ")).to_be_visible(timeout=10000)
     check("S3 câu thường -> trả lời + disclaimer", True)
 
-    page.get_by_role("button", name="Đóng hỏi đáp").click()
+    # Hỏi làm rõ khi thiếu thông tin, rồi trả lời tiếp (bot nhớ câu trước)
+    answers_before = page.get_by_text("không thay thế tư vấn của bác sĩ").count()
+    ask("bé bị ốm")
+    expect(page.get_by_text("bé đang gặp vấn đề gì")).to_be_visible(timeout=10000)
+    check("S3 câu mơ hồ -> bot hỏi lại 'bé đang gặp vấn đề gì' kèm lựa chọn nhanh", page.get_by_role("group", name="Chọn nhanh").get_by_role("button").count() >= 5)
+    page.get_by_role("group", name="Chọn nhanh").get_by_role("button", name="Bé bị sốt").click()
+    expect(page.get_by_text(re.compile("sốt bao nhiêu độ"))).to_be_visible(timeout=10000)
+    check("S3 chọn 'Bé bị sốt' -> bot hỏi tiếp nhiệt độ + thời gian sốt", True)
+    ask("38,5 độ từ tối qua, bé vẫn chơi")
+    expect(page.get_by_text("không thay thế tư vấn của bác sĩ")).to_have_count(answers_before + 1, timeout=15000)
+    check("S3 trả lời câu hỏi làm rõ -> bot đưa hướng dẫn (hiểu cả câu trước)", True)
+
+    # Hỏi số liệu của bé: lấy từ hồ sơ, có đường dẫn tới trang chi tiết
+    page.get_by_role("button", name="Cân nặng của bé có bình thường không?").last.click()
+    expect(page.get_by_text(re.compile("Tình hình của Bé"))).to_have_count(1, timeout=10000)
+    check("S3 hỏi 'cân nặng có bình thường không' -> thẻ tình hình có mục Cân nặng + liên kết biểu đồ",
+          page.get_by_role("link", name=re.compile("Xem biểu đồ tăng trưởng")).count() == 1)
+    page.get_by_role("button", name="Bé đã tiêm đủ chưa?").last.click()
+    expect(page.get_by_text(re.compile("Tình hình của Bé"))).to_have_count(2, timeout=10000)
+    check("S3 hỏi 'đã tiêm đủ chưa' -> mục Tiêm chủng + liên kết sổ tiêm chủng",
+          page.get_by_role("link", name=re.compile("Xem sổ tiêm chủng")).count() == 1)
+    page.get_by_role("link", name=re.compile("Xem sổ tiêm chủng")).click()
+    expect(page).to_have_url(re.compile("/vaccines$"))
     expect(page.get_by_role("dialog")).to_have_count(0)
+    check("S3 bấm liên kết trong chat -> sang trang chi tiết và đóng khung chat", True)
     page.get_by_role("button", name="Mở hỏi đáp").click()
     expect(page.locator('[role="log"]')).to_contain_text("bé 2 tháng sốt 38,5 độ")
     check("S3 đóng rồi mở lại bong bóng: cuộc trò chuyện vẫn còn", True)
     page.get_by_role("button", name="Đóng hỏi đáp").click()
 
+    open_page(page, "/", "Việc cần làm")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
     check("S3 trang chủ không còn ô lối tắt thừa (đã có thanh điều hướng trên cùng)", page.get_by_text("Sổ tiêm chủng", exact=True).count() == 0 and page.get_by_text("Gọi cấp cứu 115").count() == 0)
     check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
 

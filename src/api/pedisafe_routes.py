@@ -1,4 +1,5 @@
 """API PediSafe: /children, measurements, growth-chart, vaccines, notifications, /chat."""
+import re
 import sqlite3
 from datetime import date
 
@@ -183,9 +184,22 @@ def notifications(today: date | None = None, child_id: int | None = None, conn: 
             "overdue": sum(i["status"] == "overdue" for i in items), "items": items}
 
 
+def _child_context(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> dict:
+    """Dữ liệu của bé dùng để trả lời "số liệu của bé có bình thường không" (tất định, không gửi cho LLM)."""
+    return {
+        "name": re.sub(r"\s*\(.*?\)", "", child["name"]).strip(),
+        "sex": child["sex"],
+        "birth_date": child["birth_date"],
+        "today": today.isoformat(),
+        "growth": growth.assess(child["sex"], _points(conn, child, today)),
+        "vaccines": _vaccine_status(conn, child, today),
+    }
+
+
 @router.post("/chat", response_model=ChatResult)
 async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db), graph=Depends(get_graph)):
     age_months = None
+    child_ctx = None
     if body.child_id is not None:
         child = _child(conn, body.child_id)
         today = body.today or date.today()
@@ -193,4 +207,5 @@ async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db)
         if age_days < 0:
             raise HTTPException(status_code=422, detail="Ngày demo đang trước ngày sinh của bé")
         age_months = age_days / _DAYS_PER_MONTH
-    return await run_chat(body.message, age_months, graph=graph)
+        child_ctx = _child_context(conn, child, today)
+    return await run_chat(body.message, age_months, graph=graph, context=body.context, child_ctx=child_ctx)

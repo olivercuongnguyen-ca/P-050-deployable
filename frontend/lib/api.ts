@@ -58,8 +58,8 @@ export const addMeasurement = (id: number, weightKg: number, measuredOn: string,
     method: "POST",
     body: JSON.stringify({ weight_kg: weightKg, measured_on: measuredOn }),
   })
-export const sendChat = (message: string, childId: number | null, today: string) =>
+export const sendChat = (message: string, childId: number | null, today: string, context: string[] = []) =>
   request<ChatResult>(`/chat`, {
     method: "POST",
-    body: JSON.stringify({ message, child_id: childId, today }),
+    body: JSON.stringify({ message, child_id: childId, today, context }),
   })

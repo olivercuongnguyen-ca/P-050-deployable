@@ -188,3 +188,30 @@ async def test_notifications_can_be_limited_to_one_child(api):
 
 async def test_notifications_unknown_child_is_404(api):
     assert (await api.get("/notifications", params={**T, "child_id": 99})).status_code == 404
+
+
+async def test_chat_child_status_from_the_database(api):
+    r = (await api.post("/chat", json={"message": "Cân nặng của bé có bình thường không?", "child_id": 2, "today": TODAY.isoformat()})).json()
+    assert r["type"] == "child_status" and r["tone"] == "watch"  # Bé Bảo: chững cân
+    assert "chậm hơn" in " ".join(r["sections"][0]["lines"])
+
+    v = (await api.post("/chat", json={"message": "bé đã tiêm đủ chưa?", "child_id": 3, "today": TODAY.isoformat()})).json()
+    assert v["type"] == "child_status" and v["tone"] == "alert" and "quá hạn" in v["sections"][0]["headline"]
+    assert v["sections"][0]["link"]["href"] == "/vaccines"
+
+    soon = (await api.post("/chat", json={"message": "bé đã tiêm đủ chưa?", "child_id": 1, "today": TODAY.isoformat()})).json()
+    assert soon["tone"] == "watch" and "Còn 5 ngày nữa" in " ".join(soon["sections"][0]["lines"])
+
+
+async def test_chat_clarify_then_follow_up_with_context(api):
+    first = (await api.post("/chat", json={"message": "bé bị sốt", "child_id": 2, "today": TODAY.isoformat()})).json()
+    assert first["type"] == "clarify" and first["reason"] == "fever_details"
+    second = (await api.post("/chat", json={"message": "38,5 độ từ tối qua", "child_id": 2, "today": TODAY.isoformat(),
+                                             "context": ["bé bị sốt"]})).json()
+    assert second["type"] == "answer"
+    assert (await api.post("/chat", json={"message": "x", "context": ["a", "b", "c", "d"]})).status_code == 422
+
+
+async def test_chat_greeting_has_quick_options(api):
+    r = (await api.post("/chat", json={"message": "xin chào", "child_id": 1, "today": TODAY.isoformat()})).json()
+    assert r["type"] == "clarify" and r["options"][0]["text"] == "Bé bị sốt"

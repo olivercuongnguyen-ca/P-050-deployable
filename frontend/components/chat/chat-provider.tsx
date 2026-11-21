@@ -25,6 +25,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [pending, setPending] = useState(false)
   const nextId = useRef(1)
+  // Các câu của phụ huynh trong lượt hỏi đang được làm rõ; chỉ gửi kèm khi họ trả lời câu hỏi làm rõ của bot.
+  const pendingContext = useRef<string[]>([])
 
   const ask = useCallback(
     async (question: string) => {
@@ -33,9 +35,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setMsgs((m) => [...m, { id: nextId.current++, role: "user", text: q }])
       setPending(true)
       try {
-        const result = await sendChat(q, child?.id ?? null, today)
+        const context = pendingContext.current
+        const result = await sendChat(q, child?.id ?? null, today, context)
+        pendingContext.current = result.type === "clarify" ? [...context, q].slice(-3) : []
         setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", result }])
       } catch (e) {
+        pendingContext.current = []
         setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", error: (e as Error).message }])
       } finally {
         setPending(false)

@@ -26,7 +26,7 @@
 
 - **Source of truth kỹ thuật**: code trong `src/`. File `.md` (kể cả file này) chỉ là
   tóm tắt — khi mâu thuẫn, CODE WINS (inspire team 011 source-of-truth rule).
-- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → answer → output_guard`
+- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → triage → answer → output_guard` (`triage`: chào hỏi, câu hỏi thiếu thông tin → `clarify`, hỏi số liệu của bé → `child_status` từ hồ sơ trong DB; `/chat` nhận thêm `context` khi trả lời câu hỏi làm rõ)
   (state: `ChatState` trong `state.py`; red_flag/dosage là code tất định, có kết quả thì dừng → output_guard;
   LLM lỗi/không key vẫn chạy). ReAct graph gốc của template giữ ở `src/agents/graph_react.py` (phục vụ `/api/v1`, eval).
   Ngoài ra: ReAct harness loop: guardrail → reason → act
