@@ -18,7 +18,12 @@ def normalize(text: str) -> str:
     return "".join(c for c in text if unicodedata.category(c) != "Mn")
 
 
-_NEGATIONS = {"khong", "ko", "chua", "het", "hong", "k"}
+# Phủ định chỉ có hiệu lực khi đứng NGAY trước triệu chứng (kèm tối đa 2 từ đệm như "có", "bị", "thấy",
+# "dấu hiệu") và trong CÙNG mệnh đề. "không ăn, co giật" => co giật vẫn là cờ đỏ.
+_NEGATION_BEFORE = re.compile(
+    r"(?:khong|ko|chua|het|hong)\s+(?:(?:co|bi|thay|he|con|dau hieu|trieu chung)\s+){0,2}$"
+)
+_CLAUSE_BREAK = re.compile(r"[,;.!?\n]|\b(?:va|nhung|ma|roi)\b")
 
 # (code, reason, regex on normalized text, negatable)
 _RULES = [
@@ -47,8 +52,8 @@ FEVER_MAX_AGE_MONTHS = 3
 
 
 def _negated(text: str, start: int) -> bool:
-    prev = text[:start].split()[-3:]
-    return any(tok in _NEGATIONS for tok in prev)
+    clause = _CLAUSE_BREAK.split(text[:start])[-1]
+    return bool(_NEGATION_BEFORE.search(clause))
 
 
 def _temperatures(text: str) -> list[float]:

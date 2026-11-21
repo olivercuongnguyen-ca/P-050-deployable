@@ -33,3 +33,18 @@ def test_temperature():
 def test_topics_and_vaccine_shot_is_not_runny_nose():
     assert ex.extract("bé sổ mũi và ho")["topics"] == ["ho", "so_mui"]
     assert ex.extract("mũi tiêm tiếp theo là khi nào")["topics"] == []
+
+
+@pytest.mark.parametrize("text", ["bé uống mấy ml hapacol", "paracetamol cho bé 10kg", "liều ibuprofen cho trẻ 2 tuổi"])
+def test_antipyretic_drug_name_selects_fever_card(text):
+    assert "sot" in ex.extract(text)["topics"]
+
+
+def test_min_age_when_several_ages_mentioned():
+    assert ex.extract_age_months("Mẹ 30 tuổi, bé 2 tháng sốt") == 2
+    assert ex.extract_age_months("bé 8 tháng, anh 3 tuổi") == 8
+
+
+def test_days_of_illness_with_be_prefix_not_age():
+    assert ex.extract_age_months("bé 3 ngày nay sốt cao") is None
+    assert ex.extract_age_months("con 2 ngày rồi chưa hết sốt") is None

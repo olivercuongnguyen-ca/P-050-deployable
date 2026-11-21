@@ -1,4 +1,5 @@
 """Schema kết quả chat PediSafe: 3 loại emergency | dosage_blocked | answer."""
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
@@ -52,4 +53,4 @@ ChatResult = Annotated[EmergencyResult | DosageBlockedResult | AnswerResult, Fie
 class PediChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
     child_id: int | None = None
-    today: str | None = Field(default=None, description="Ngày demo YYYY-MM-DD (tính tuổi bé từ hồ sơ)")
+    today: date | None = Field(default=None, description="Ngày demo YYYY-MM-DD (tính tuổi bé từ hồ sơ)")

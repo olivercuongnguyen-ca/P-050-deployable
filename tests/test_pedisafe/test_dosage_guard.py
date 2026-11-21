@@ -59,3 +59,16 @@ def test_scrub_is_idempotent_and_safe_on_empty():
     once = dg.scrub_output("uống 5ml")
     assert dg.scrub_output(once) == once
     assert dg.scrub_output("") == ""
+
+
+@pytest.mark.parametrize("text", [
+    "bé uống 5ml có được không",
+    "cho bé uống nửa gói oresol được không",
+    "bé nên uống thuốc hạ sốt bao nhiêu",
+    "thuốc hạ sốt cho bé 8kg uống bao nhiêu mới đủ",
+    "uống thuốc hạ sốt cách nhau mấy tiếng",
+    "có thể cho bé uống gấp đôi không",
+    "cho bé uống 1/2 viên được không",
+])
+def test_more_dose_phrasings_detected(text):
+    assert dg.is_dosage_question(text)

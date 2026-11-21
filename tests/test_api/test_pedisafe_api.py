@@ -128,3 +128,13 @@ async def test_chat_uses_child_age_from_profile(api):
 
     older = (await api.post("/chat", json={"message": "bé sốt 38,5 độ", "child_id": 2, "today": TODAY.isoformat()})).json()
     assert older["type"] == "answer"  # bé 2 đã 14 tháng: sốt 38,5 không phải cờ đỏ
+
+
+async def test_chat_invalid_today_is_422_not_500(api):
+    r = await api.post("/chat", json={"message": "bé ho", "child_id": 1, "today": "21/11/2026"})
+    assert r.status_code == 422
+
+
+async def test_chat_demo_date_before_birth_is_422(api):
+    r = await api.post("/chat", json={"message": "bé ho", "child_id": 1, "today": "2020-01-01"})
+    assert r.status_code == 422

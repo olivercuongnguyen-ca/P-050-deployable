@@ -77,3 +77,16 @@ def test_api_error_returns_none_not_raise():
 def test_bad_json_returns_none():
     client, _, _ = _client(_resp("không phải json"))
     assert AnthropicPediLLM(client).extract("x") is None
+
+
+def test_sanitize_extraction_drops_bad_values():
+    from src.services.llm import sanitize_extraction
+    assert sanitize_extraction({"age_months": "x", "temperature_c": True, "topics": ["sot", "zzz", 3]}) == {
+        "age_months": None, "temperature_c": None, "topics": ["sot"]}
+    assert sanitize_extraction(None) is None and sanitize_extraction([1]) is None
+    assert sanitize_extraction({"age_months": 2, "temperature_c": 38.5, "topics": []})["age_months"] == 2.0
+
+
+def test_schema_uses_anyof_not_type_arrays():
+    from src.services.llm import EXTRACT_SCHEMA
+    assert "anyOf" in EXTRACT_SCHEMA["properties"]["age_months"]

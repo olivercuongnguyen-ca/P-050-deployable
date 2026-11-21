@@ -70,7 +70,8 @@ class ChatState(TypedDict, total=False):
     child_age_months: float | None  # tuổi từ hồ sơ bé (nếu chat gắn với một bé)
 
     # extract
-    age_months: float | None  # tuổi dùng để chạy luật (ưu tiên tuổi trong câu > hồ sơ bé)
+    age_months: float | None  # tuổi hiển thị/nhắc hỏi lại (ưu tiên tuổi trong câu > hồ sơ bé > LLM)
+    rule_age_months: float | None  # tuổi NHỎ NHẤT trong các nguồn — dùng cho luật cờ đỏ
     temperature_c: float | None
     topics: list[str]
 

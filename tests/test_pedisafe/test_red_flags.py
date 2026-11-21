@@ -60,3 +60,23 @@ def test_reason_has_vietnamese_label():
 @pytest.mark.parametrize("text,age", NORMAL_QUESTIONS)
 def test_normal_questions_not_flagged(text, age):
     assert red_flags.check(text, age) == []
+
+
+@pytest.mark.parametrize("text,age,code", [
+    ("bé không sốt, co giật", 5, "seizure"),
+    ("bé không ăn, co giật", 6, "seizure"),
+    ("be khong an va co giat", 8, "seizure"),
+    ("bé bỏ bú, không khóc, li bì", 5, "lethargy"),
+    ("bé không bú được, khó thở", 4, "breathing"),
+    ("bé ho nhiều nhưng khó thở, tím tái", 9, "breathing"),
+])
+def test_earlier_negation_does_not_hide_red_flag(text, age, code):
+    assert code in _codes(text, age)
+
+
+@pytest.mark.parametrize("text", [
+    "bé không co giật", "bé không bị co giật", "bé không thấy khó thở", "bé không có dấu hiệu khó thở",
+    "bé ho, không co giật, không li bì",
+])
+def test_direct_negation_still_works(text):
+    assert _codes(text, 6) == set()

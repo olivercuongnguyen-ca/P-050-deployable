@@ -1,7 +1,7 @@
 "use client"
 
 import { ChartLine, TriangleAlert } from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 import { useApp } from "@/components/app-provider"
@@ -31,15 +31,20 @@ export function GrowthCard() {
   const [data, setData] = useState<GrowthChartData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const childId = child?.id
+  const seq = useRef(0) // chỉ nhận kết quả của lần gọi mới nhất (tránh phản hồi cũ ghi đè)
 
   const load = useCallback(() => {
     if (!childId || !today) return Promise.resolve()
+    const mine = ++seq.current
     return getGrowthChart(childId, today)
       .then((d) => {
+        if (mine !== seq.current) return
         setData(d)
         setError(null)
       })
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => {
+        if (mine === seq.current) setError(e.message)
+      })
   }, [childId, today])
 
   useEffect(() => {

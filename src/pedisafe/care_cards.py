@@ -10,8 +10,9 @@ from .red_flags import normalize
 CARDS_PATH = Path(__file__).resolve().parents[2] / "data" / "care_cards.yaml"
 
 # chủ đề (id thẻ) -> regex trên văn bản đã bỏ dấu. Chỉ để CHỌN thẻ, không chứa nội dung y khoa.
+# Tên thuốc hạ sốt cũng chọn thẻ 'sot' (hỏi liều thuốc hạ sốt vẫn nhận được bước chăm sóc khi sốt).
 TOPIC_PATTERNS = {
-    "sot": r"\bsot\b|\bnong\b|ha sot",
+    "sot": r"\bsot\b|\bnong\b|ha sot|hapacol|paracetamol|acetaminophen|panadol|efferalgan|tylenol|ibuprofen|nurofen|brufen",
     "ho": r"\bho\b|\bho khan\b|\bho co dom\b",
     "so_mui": r"so mui|nghet mui|chay mui|hut mui",
     "tieu_chay": r"tieu chay|di ngoai|phan long|di long|\bxet\b",

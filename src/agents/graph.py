@@ -25,7 +25,7 @@ from src.agents.state import ChatState
 from src.models.pedisafe import ChatResult
 from src.pedisafe import care_cards, dosage_guard, red_flags
 from src.pedisafe.extract import extract
-from src.services.llm import get_pedisafe_llm
+from src.services.llm import get_pedisafe_llm, sanitize_extraction
 
 __all__ = ["build_chat_graph", "get_chat_graph", "run_chat"]
 
@@ -88,21 +88,27 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
     def extract_node(state: ChatState) -> dict:
         message = state["message"]
         kw = extract(message)
-        age = kw["age_months"]
-        if age is None:
-            age = state.get("child_age_months")
-        temperature, topics = kw["temperature_c"], list(kw["topics"])
-        data = llm.extract(message)  # None khi mock / lỗi / từ chối
+        text_age, profile_age = kw["age_months"], state.get("child_age_months")
+        data = sanitize_extraction(llm.extract(message))  # None khi mock / lỗi / từ chối / dữ liệu lạ
+        llm_age = data["age_months"] if data else None
+
+        # Tuổi hiển thị/nhắc hỏi lại: từ khóa > hồ sơ bé > LLM (LLM chỉ bổ sung).
+        age = next((a for a in (text_age, profile_age, llm_age) if a is not None), None)
+        # Tuổi cho luật cờ đỏ: NHỎ NHẤT trong các nguồn, để tuổi của mẹ/anh chị trong câu
+        # không che mất cờ đỏ của bé sơ sinh (an toàn hơn: thà báo nhầm còn hơn bỏ sót).
+        rule_age = min((a for a in (text_age, profile_age, llm_age) if a is not None), default=None)
+
+        temperature = kw["temperature_c"]
+        topics = list(kw["topics"])
         if data:
-            if age is None and data.get("age_months") is not None:
-                age = float(data["age_months"])  # LLM chỉ bổ sung, không ghi đè từ khóa/hồ sơ
-            if temperature is None and data.get("temperature_c") is not None:
-                temperature = float(data["temperature_c"])
-            topics += [t for t in data.get("topics", []) if t not in topics]
-        return {"age_months": age, "temperature_c": temperature, "topics": topics, "stage": "extract"}
+            if temperature is None:
+                temperature = data["temperature_c"]
+            topics += [t for t in data["topics"] if t not in topics]
+        return {"age_months": age, "rule_age_months": rule_age, "temperature_c": temperature,
+                "topics": topics, "stage": "extract"}
 
     def red_flag_node(state: ChatState) -> dict:
-        age = state.get("age_months")
+        age = state.get("rule_age_months")
         flags = red_flags.check(state["message"], DEFAULT_AGE_MONTHS if age is None else age)
         out: dict = {"red_flags": [{"code": f.code, "reason": f.reason} for f in flags], "stage": "red_flag"}
         if flags:

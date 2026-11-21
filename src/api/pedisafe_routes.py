@@ -168,6 +168,9 @@ async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db)
     age_months = None
     if body.child_id is not None:
         child = _child(conn, body.child_id)
-        today = date.fromisoformat(body.today) if body.today else date.today()
-        age_months = (today - date.fromisoformat(child["birth_date"])).days / _DAYS_PER_MONTH
+        today = body.today or date.today()
+        age_days = (today - date.fromisoformat(child["birth_date"])).days
+        if age_days < 0:
+            raise HTTPException(status_code=422, detail="Ngày demo đang trước ngày sinh của bé")
+        age_months = age_days / _DAYS_PER_MONTH
     return await run_chat(body.message, age_months, graph=graph)

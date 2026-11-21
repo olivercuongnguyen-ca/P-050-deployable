@@ -1,7 +1,7 @@
 "use client"
 
 import { Syringe } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { useApp } from "@/components/app-provider"
 import { StatusBadge } from "@/components/status-badge"
@@ -18,15 +18,20 @@ export function VaccineCard() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const childId = child?.id
+  const seq = useRef(0) // chỉ nhận kết quả của lần gọi mới nhất (tránh phản hồi cũ ghi đè)
 
   const load = useCallback(() => {
     if (!childId || !today) return Promise.resolve()
+    const mine = ++seq.current
     return getVaccines(childId, today)
       .then((v) => {
+        if (mine !== seq.current) return
         setItems(v)
         setError(null)
       })
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => {
+        if (mine === seq.current) setError(e.message)
+      })
   }, [childId, today])
 
   useEffect(() => {

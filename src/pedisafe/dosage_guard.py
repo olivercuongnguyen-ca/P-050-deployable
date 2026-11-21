@@ -5,13 +5,18 @@ from .red_flags import normalize
 
 PLACEHOLDER = "[không đưa liều — hỏi bác sĩ/dược sĩ]"
 
-_DRUGS = r"paracetamol|acetaminophen|hapacol|efferalgan|panadol|tylenol|ibuprofen|brufen|nurofen|" \
-         r"amoxicillin|augmentin|oresol|vitamin d|vitamin|kem|thuoc|siro|ha sot"
+_AMOUNT = r"(?:ml|mg|mcg|cc|vien|goi|giot|ong|thia|muong)"
 _QUESTION_RULES = [
     re.compile(r"\blieu\b"),  # liều, liều lượng, tính liều
-    re.compile(r"(?:bao nhieu|may|nhieu)\s*(?:ml|mg|mcg|cc|g|vien|goi|giot|ong|thia|muong)\b"),
+    re.compile(rf"(?:bao nhieu|may|nhieu)\s*{_AMOUNT}\b"),
     re.compile(r"\b(?:mg|ml|mcg)\s*/?\s*kg\b"),
-    re.compile(rf"(?:{_DRUGS}).*(?:bao nhieu|may lan|uong|cho be|nhỏ|nho)|(?:bao nhieu|may lan|uong).*(?:{_DRUGS})"),
+    # người dùng tự nêu lượng: "uống 5ml được không", "nửa gói", "1/2 viên"
+    re.compile(rf"\b\d+(?:[.,]\d+)?\s*{_AMOUNT}\b"),
+    re.compile(rf"\b(?:nua|mot|hai|ba|bon|nam|sau|1/2)\s*{_AMOUNT}\b"),
+    # hỏi lượng/khoảng cách của thuốc: "thuốc hạ sốt bao nhiêu", "cách nhau mấy tiếng", "uống gấp đôi"
+    re.compile(r"(?:thuoc|ha sot|siro)\b.*\b(?:bao nhieu|may (?:lan|gio|tieng|vien)|cach nhau|gap doi|them)\b"),
+    re.compile(r"\b(?:cach nhau|moi)\s+(?:bao nhieu|may)\s*(?:gio|tieng|phut)\b"),
+    re.compile(r"\bgap doi\b"),
 ]
 _STRONG_DRUG = re.compile(r"paracetamol|acetaminophen|hapacol|efferalgan|panadol|tylenol|ibuprofen|brufen|nurofen|"
                           r"amoxicillin|augmentin")
@@ -26,7 +31,7 @@ _DOSE_RE = re.compile(
 
 def is_dosage_question(text: str) -> bool:
     t = normalize(text)
-    if any(r.search(t) for r in _QUESTION_RULES[:3]):
+    if any(r.search(t) for r in _QUESTION_RULES):
         return True
     # Tên thuốc + ý hỏi cách dùng/lượng ("paracetamol cho bé 10kg thì uống thế nào")
     return bool(_STRONG_DRUG.search(t) and re.search(r"uong|cho be|cho uong|nho|bao nhieu|may|lan", t))

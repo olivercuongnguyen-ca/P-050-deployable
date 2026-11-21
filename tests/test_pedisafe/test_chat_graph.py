@@ -121,3 +121,32 @@ async def test_llm_fills_missing_age_and_topic():
 async def test_emergency_has_no_cards_or_dose(text):
     r = await run_chat(text, graph=graph())
     assert r["type"] == "emergency" and "care_cards" not in r
+
+
+async def test_dosage_question_with_only_drug_name_still_gets_fever_card():
+    r = await run_chat("bé uống mấy ml hapacol", child_age_months=14, graph=graph())
+    assert r["type"] == "dosage_blocked"
+    assert [c["id"] for c in r["care_cards"]] == ["sot"]
+
+
+async def test_mother_age_in_text_does_not_hide_newborn_emergency():
+    r = await run_chat("Mẹ 30 tuổi, bé sốt 38,5 độ", child_age_months=1.5, graph=graph())
+    assert r["type"] == "emergency"
+
+
+async def test_days_of_fever_not_misread_as_newborn():
+    r = await run_chat("bé 3 ngày nay sốt cao", child_age_months=14, graph=graph())
+    assert r["type"] == "answer"
+
+
+@pytest.mark.parametrize("bad", [
+    {"age_months": "hai tháng", "temperature_c": "cao", "topics": ["sot", {"x": 1}]},
+    {"age_months": True, "temperature_c": None, "topics": "sot"},
+    "not a dict",
+    {"topics": None},
+])
+async def test_malformed_llm_extraction_never_crashes_pipeline(bad):
+    r = await run_chat("bé 2 tháng sốt 38,5 độ", graph=graph(FakeLLM(text="x", extraction=bad)))
+    assert r["type"] == "emergency"
+    r = await run_chat("bé 10 tháng sổ mũi", graph=graph(FakeLLM(text="x", extraction=bad)))
+    assert r["type"] == "answer"

@@ -77,14 +77,32 @@ _TOPICS = ["sot", "ho", "so_mui", "tieu_chay", "non"]
 EXTRACT_SCHEMA = {
     "type": "object",
     "properties": {
-        "age_months": {"type": ["number", "null"]},
-        "temperature_c": {"type": ["number", "null"]},
+        "age_months": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+        "temperature_c": {"anyOf": [{"type": "number"}, {"type": "null"}]},
         "topics": {"type": "array", "items": {"type": "string", "enum": _TOPICS}},
     },
     "required": ["age_months", "temperature_c", "topics"],
     "additionalProperties": False,
 }
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+def _num(value) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def sanitize_extraction(data) -> dict | None:
+    """Chỉ nhận số và chủ đề hợp lệ từ LLM; giá trị lạ bị bỏ (không bao giờ làm hỏng pipeline)."""
+    if not isinstance(data, dict):
+        return None
+    topics = data.get("topics")
+    return {
+        "age_months": _num(data.get("age_months")),
+        "temperature_c": _num(data.get("temperature_c")),
+        "topics": [t for t in topics if t in _TOPICS] if isinstance(topics, list) else [],
+    }
 
 
 class MockPediLLM:
@@ -130,9 +148,7 @@ class AnthropicPediLLM:
             )
             text = self._text(response)
             data = json.loads(text) if text else None
-            if not isinstance(data, dict) or not isinstance(data.get("topics", []), list):
-                return None
-            return data
+            return sanitize_extraction(data)
         except Exception as exc:  # noqa: BLE001 — LLM lỗi không được làm hỏng pipeline
             logger.warning("PediSafe extract (LLM) failed, dùng từ khóa — %s", exc)
             return None
