@@ -18,7 +18,7 @@
   Hai file sau còn là khung `verified: false` — người phụ trách phải đối chiếu; KHÔNG tự bịa số liệu y khoa.
 - **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; Anthropic (Haiku classify / Sonnet generate).
 - **Mock-first**: chạy được KHÔNG cần API key (xem `src/services/llm.py`).
-- **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs
+- **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs (API PediSafe ở gốc: `/children`, `/notifications`, `/chat`; DB SQLite `data/pedisafe.db` tự seed 3 bé demo)
 - **Chạy test**: `pytest tests/ -v`
 - **Chạy eval**: `python eval/run_eval.py`
 
@@ -26,7 +26,10 @@
 
 - **Source of truth kỹ thuật**: code trong `src/`. File `.md` (kể cả file này) chỉ là
   tóm tắt — khi mâu thuẫn, CODE WINS (inspire team 011 source-of-truth rule).
-- **Agent graph**: `src/agents/graph.py` — ReAct harness loop: guardrail → reason → act
+- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → answer → output_guard`
+  (state: `ChatState` trong `state.py`; red_flag/dosage là code tất định, có kết quả thì dừng → output_guard;
+  LLM lỗi/không key vẫn chạy). ReAct graph gốc của template giữ ở `src/agents/graph_react.py` (phục vụ `/api/v1`, eval).
+  Ngoài ra: ReAct harness loop: guardrail → reason → act
   (tools, HITL interrupt cho risky tools) → assess → finalize (escape hatch max-iterations).
   Pattern pipeline thay thế: safety → retrieve → synthesize → validate (nodes/ còn lại,
   dùng khi cần RAG pipeline tuyến tính thay vì ReAct loop). Đừng thêm node mà không cập nhật state schema.

@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     model_judge: str = "gpt-4o-mini"  # judge: khác model_generate mặc định
     llm_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
 
+    # PediSafe — Anthropic. Không có key => mock-first (không gọi mạng).
+    anthropic_api_key: str = ""
+    anthropic_model_classify: str = "claude-haiku-5-5"  # trích xuất (rẻ)
+    anthropic_model_generate: str = "claude-sonnet-5-5"  # trả lời câu thường (chỉ dựa trên thẻ chăm sóc)
+    pedisafe_db_path: str = "./data/pedisafe.db"  # SQLite (data/*.db đã được gitignore)
+
     # Agent loop — escape hatch chống loop vô hạn (bài học team 011:
     # luôn phải có một đường tới END dù LLM cứ đòi gọi tool mãi)
     agent_max_iterations: int = Field(default=8, ge=1, le=50)

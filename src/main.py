@@ -1,23 +1,31 @@
 from contextlib import asynccontextmanager
+from datetime import date
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.pedisafe_routes import router as pedisafe_router
 from src.api.routes import router
 from src.config import get_settings
+from src.pedisafe import db as pedisafe_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
     print(f"Starting {settings.app_name} in {settings.app_env} mode")
+    conn = pedisafe_db.connect(settings.pedisafe_db_path)
+    pedisafe_db.init_db(conn)
+    if pedisafe_db.seed_demo(conn, date.today()):
+        print("PediSafe: đã seed 3 bé demo")
+    conn.close()
     yield
     print("Shutting down...")
 
 
 app = FastAPI(
-    title="AI20K Agent",
-    description="AI Agent built with LangGraph",
+    title="PediSafe AI",
+    description="PediSafe MVP: theo dõi tăng trưởng, lịch tiêm, chatbot an toàn (cờ đỏ + chặn liều)",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -31,7 +39,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(router, prefix="/api/v1")
+app.include_router(router, prefix="/api/v1")  # template ReAct agent
+app.include_router(pedisafe_router)  # PediSafe API
 
 
 @app.get("/health")

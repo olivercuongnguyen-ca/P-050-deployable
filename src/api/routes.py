@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from langgraph.types import Command
 from pydantic import BaseModel
 
-from src.agents.graph import agent
+from src.agents.graph_react import agent
 from src.models.schemas import ChatRequest, ChatResponse
 
 logger = logging.getLogger("ai20k.api")

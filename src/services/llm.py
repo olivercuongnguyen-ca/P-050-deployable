@@ -56,3 +56,108 @@ def get_llm(task_type: TaskType = "generate") -> ChatOpenAI:
         api_key=settings.openai_api_key,
         temperature=temperature,
     )
+
+
+# ---------------------------------------------------------------------------
+# PediSafe — Anthropic (Claude) service, MOCK-FIRST.
+#
+# Không có ANTHROPIC_API_KEY => MockPediLLM (không gọi mạng, trả None để caller dùng
+# đường tất định). Có key => AnthropicPediLLM: Haiku 5.5 trích xuất (classify),
+# Sonnet 5.5 trả lời câu thường (generate) CHỈ dựa trên thẻ chăm sóc. Mọi lỗi/từ chối
+# trả None => pipeline vẫn chạy (cờ đỏ + chặn liều không phụ thuộc LLM).
+# ---------------------------------------------------------------------------
+import json  # noqa: E402
+import logging  # noqa: E402
+
+from src.agents.prompts import load_prompt  # noqa: E402
+
+logger = logging.getLogger("ai20k.llm")
+
+_TOPICS = ["sot", "ho", "so_mui", "tieu_chay", "non"]
+EXTRACT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "age_months": {"type": ["number", "null"]},
+        "temperature_c": {"type": ["number", "null"]},
+        "topics": {"type": "array", "items": {"type": "string", "enum": _TOPICS}},
+    },
+    "required": ["age_months", "temperature_c", "topics"],
+    "additionalProperties": False,
+}
+_FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+class MockPediLLM:
+    """Không có key: không gọi LLM. None => caller dùng từ khóa / thẻ chăm sóc nguyên văn."""
+
+    name = "mock"
+
+    def extract(self, message: str) -> dict | None:
+        return None
+
+    def answer(self, message: str, cards: list[dict]) -> str | None:
+        return None
+
+
+class AnthropicPediLLM:
+    name = "anthropic"
+
+    def __init__(self, client=None, *, classify_model: str | None = None, generate_model: str | None = None):
+        settings = get_settings()
+        if client is None:
+            import anthropic
+
+            client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        self._client = client
+        self._classify_model = classify_model or settings.anthropic_model_classify
+        self._generate_model = generate_model or settings.anthropic_model_generate
+
+    @staticmethod
+    def _text(response) -> str | None:
+        if getattr(response, "stop_reason", None) == "refusal":
+            return None  # luôn kiểm tra stop_reason trước khi đọc content
+        text = "".join(b.text for b in response.content if getattr(b, "type", "") == "text").strip()
+        return text or None
+
+    def extract(self, message: str) -> dict | None:
+        try:
+            response = self._client.messages.create(
+                model=self._classify_model,
+                max_tokens=512,
+                system=load_prompt("pedisafe_extract.md"),
+                messages=[{"role": "user", "content": f"<cau_hoi>{message}</cau_hoi>"}],
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": EXTRACT_SCHEMA}},
+            )
+            text = self._text(response)
+            data = json.loads(text) if text else None
+            if not isinstance(data, dict) or not isinstance(data.get("topics", []), list):
+                return None
+            return data
+        except Exception as exc:  # noqa: BLE001 — LLM lỗi không được làm hỏng pipeline
+            logger.warning("PediSafe extract (LLM) failed, dùng từ khóa — %s", exc)
+            return None
+
+    def answer(self, message: str, cards: list[dict]) -> str | None:
+        slim = [{k: c.get(k) for k in ("title", "steps", "when_to_see_doctor", "source")} for c in cards]
+        user = f"<cau_hoi>{message}</cau_hoi>\n<the_cham_soc>\n{json.dumps(slim, ensure_ascii=False)}\n</the_cham_soc>"
+        try:
+            response = self._client.beta.messages.create(
+                model=self._generate_model,
+                max_tokens=1024,
+                betas=[_FALLBACK_BETA],
+                fallbacks="default",
+                system=load_prompt("pedisafe_answer.md"),
+                messages=[{"role": "user", "content": user}],
+                output_config={"effort": "low"},
+            )
+            return self._text(response)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PediSafe answer (LLM) failed, trả thẻ nguyên văn — %s", exc)
+            return None
+
+
+def get_pedisafe_llm() -> MockPediLLM | AnthropicPediLLM:
+    """Mock khi không có ANTHROPIC_API_KEY, ngược lại Anthropic."""
+    if get_settings().anthropic_api_key:
+        return AnthropicPediLLM()
+    return MockPediLLM()

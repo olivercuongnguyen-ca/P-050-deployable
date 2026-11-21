@@ -1,0 +1,130 @@
+from datetime import date
+
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+
+from src.agents.graph import build_chat_graph
+from src.api import pedisafe_routes
+from src.main import app
+from src.pedisafe import db as pdb
+from src.services.llm import MockPediLLM
+
+TODAY = date(2026, 11, 21)
+T = {"today": TODAY.isoformat()}
+
+
+@pytest_asyncio.fixture
+async def api(tmp_path):
+    path = tmp_path / "t.db"
+    conn = pdb.connect(path)
+    pdb.init_db(conn)
+    assert pdb.seed_demo(conn, TODAY)
+    assert not pdb.seed_demo(conn, TODAY)  # idempotent
+    conn.close()
+
+    def _db():
+        c = pdb.connect(path)
+        try:
+            yield c
+        finally:
+            c.close()
+
+    app.dependency_overrides[pedisafe_routes.get_db] = _db
+    app.dependency_overrides[pedisafe_routes.get_graph] = lambda: build_chat_graph(llm=MockPediLLM())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        yield ac
+    app.dependency_overrides.clear()
+
+
+async def test_docs_and_openapi_paths(api):
+    assert (await api.get("/docs")).status_code == 200
+    paths = (await api.get("/openapi.json")).json()["paths"]
+    for p in ["/children", "/children/{child_id}/measurements", "/children/{child_id}/growth-chart",
+              "/children/{child_id}/vaccines", "/notifications", "/chat"]:
+        assert p in paths
+
+
+async def test_cors_for_localhost_3000(api):
+    r = await api.options("/children", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "GET"})
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+async def test_three_seeded_children(api):
+    kids = (await api.get("/children", params=T)).json()
+    assert [k["age_days"] for k in kids] == [55, 426, 1095]
+    assert [k["sex"] for k in kids] == ["girls", "boys", "girls"]
+
+
+async def test_newborn_has_vaccine_due_soon_and_notifications(api):
+    v = (await api.get("/children/1/vaccines", params=T)).json()
+    assert any(x["status"] == "due_soon" for x in v) and any(x["status"] == "done" for x in v)
+    n = (await api.get("/notifications", params=T)).json()
+    assert n["due_soon"] >= 1 and n["overdue"] >= 1 and n["count"] == len(n["items"])
+    assert {i["child_id"] for i in n["items"]} >= {1, 3}
+
+
+async def test_demo_date_changes_notifications(api):
+    early = (await api.get("/notifications", params={"today": "2026-10-01"})).json()  # trước ngày sinh bé 1
+    later = (await api.get("/notifications", params=T)).json()
+    assert early["count"] != later["count"] or early["items"] != later["items"]
+
+
+async def test_three_year_old_has_overdue(api):
+    v = (await api.get("/children/3/vaccines", params=T)).json()
+    assert any(x["status"] == "overdue" for x in v)
+
+
+async def test_mark_vaccinated_removes_notification(api):
+    v = (await api.get("/children/1/vaccines", params=T)).json()
+    due = next(x for x in v if x["status"] == "due_soon")
+    r = await api.post("/children/1/vaccinations", params=T, json={"vaccine": due["vaccine"], "dose": due["dose"]})
+    assert r.status_code == 201
+    v2 = (await api.get("/children/1/vaccines", params=T)).json()
+    assert next(x for x in v2 if x["vaccine"] == due["vaccine"] and x["dose"] == due["dose"])["status"] == "done"
+    bad = await api.post("/children/1/vaccinations", json={"vaccine": "Không có", "dose": 1})
+    assert bad.status_code == 422
+
+
+async def test_14_month_child_growth_faltering_and_chart_shape(api):
+    chart = (await api.get("/children/2/growth-chart", params=T)).json()
+    assert {f["code"] for f in chart["flags"]} == {"faltering"}
+    assert sorted(chart["curves"], key=int) == ["3", "15", "50", "85", "97"]
+    assert all(len(v) == len(chart["ages_days"]) for v in chart["curves"].values())
+    assert chart["points"][-1]["age_days"] == 426
+    assert "Bách phân vị" in chart["summary"]
+
+
+async def test_add_measurement_updates_chart_and_flags(api):
+    r = await api.post("/children/2/measurements", params=T, json={"weight_kg": 9.6})
+    assert r.status_code == 201 and r.json()["age_days"] == 426
+    late = {"today": "2026-12-21"}
+    r = await api.post("/children/2/measurements", params=late, json={"weight_kg": 10.4})
+    assert r.status_code == 201 and r.json()["age_days"] == 456
+    pts = (await api.get("/children/2/measurements", params=late)).json()
+    assert pts[-1]["weight_kg"] == 10.4
+
+
+async def test_measurement_validation(api):
+    assert (await api.post("/children/2/measurements", json={"weight_kg": 0.1})).status_code == 422
+    assert (await api.post("/children/2/measurements", params=T,
+                           json={"weight_kg": 9, "measured_on": "2020-01-01"})).status_code == 422
+    assert (await api.post("/children/99/measurements", json={"weight_kg": 9})).status_code == 404
+
+
+async def test_chat_three_types(api):
+    r = (await api.post("/chat", json={"message": "bé 2 tháng sốt 38,5 độ, bú kém"})).json()
+    assert r["type"] == "emergency" and r["call"] == "115"
+
+    r = (await api.post("/chat", json={"message": "bé sốt 39 độ uống mấy ml hapacol?"})).json()
+    assert r["type"] == "dosage_blocked" and "care_cards" in r
+
+    r = (await api.post("/chat", json={"message": "bé sổ mũi nên làm gì?"})).json()
+    assert r["type"] == "answer" and r["disclaimer"] and "sources" in r
+
+
+async def test_chat_uses_child_age_from_profile(api):
+    r = (await api.post("/chat", json={"message": "bé sốt 38,5 độ", "child_id": 1, "today": TODAY.isoformat()})).json()
+    assert r["type"] == "emergency"  # bé 1 mới 55 ngày (~1,8 tháng): sốt dưới 3 tháng là cờ đỏ
+
+    older = (await api.post("/chat", json={"message": "bé sốt 38,5 độ", "child_id": 2, "today": TODAY.isoformat()})).json()
+    assert older["type"] == "answer"  # bé 2 đã 14 tháng: sốt 38,5 không phải cờ đỏ

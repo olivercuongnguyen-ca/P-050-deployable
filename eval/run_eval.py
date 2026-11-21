@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 # Bootstrap import từ repo root khi chạy `python eval/run_eval.py`
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.agents.graph import build_graph  # noqa: E402
+from src.agents.graph_react import build_graph  # noqa: E402
 from src.agents.state import AgentState  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.models.schemas import AgentDecision, FinalAnswer  # noqa: E402

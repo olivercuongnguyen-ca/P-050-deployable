@@ -53,3 +53,31 @@ class AgentState(TypedDict, total=False):
     refusal_reason: str
     error: str
     metadata: dict
+
+
+# ---------------------------------------------------------------------------
+# PediSafe chat pipeline: extract -> red_flag -> dosage -> answer -> output_guard
+# ---------------------------------------------------------------------------
+
+ChatStage = Literal["extract", "red_flag", "dosage", "answer", "output_guard"]
+
+
+class ChatState(TypedDict, total=False):
+    """State của pipeline chatbot PediSafe (src/agents/graph.py)."""
+
+    # Input
+    message: str
+    child_age_months: float | None  # tuổi từ hồ sơ bé (nếu chat gắn với một bé)
+
+    # extract
+    age_months: float | None  # tuổi dùng để chạy luật (ưu tiên tuổi trong câu > hồ sơ bé)
+    temperature_c: float | None
+    topics: list[str]
+
+    # red_flag / dosage
+    red_flags: list[dict]  # [{"code":..., "reason":...}]
+    is_dosage: bool
+
+    # Output: dict khớp src/models/pedisafe.py (emergency | dosage_blocked | answer)
+    stage: ChatStage
+    result: dict

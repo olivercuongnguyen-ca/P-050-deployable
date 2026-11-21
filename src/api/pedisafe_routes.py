@@ -1,0 +1,173 @@
+"""API PediSafe: /children, measurements, growth-chart, vaccines, notifications, /chat."""
+import sqlite3
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from src.agents.graph import get_chat_graph, run_chat
+from src.config import get_settings
+from src.models.pedisafe import ChatResult, PediChatRequest
+from src.pedisafe import db as pdb
+from src.pedisafe import growth, vaccines
+
+router = APIRouter(tags=["pedisafe"])
+
+_DAYS_PER_MONTH = 30.4375
+CURVE_STEP_DAYS = 30
+FLAG_TEXT = {
+    "underweight": "Cân nặng thấp so với chuẩn WHO (Z < −2)",
+    "overweight": "Cân nặng cao so với chuẩn WHO (Z > +2)",
+    "faltering": "Chững cân: chỉ số Z giảm hơn 0,67 so với lần đo trước",
+}
+
+
+def get_db():
+    conn = pdb.connect(get_settings().pedisafe_db_path)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def get_graph():
+    return get_chat_graph()
+
+
+def _child(conn: sqlite3.Connection, child_id: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM children WHERE id = ?", (child_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Không có bé id={child_id}")
+    return row
+
+
+def _child_out(row: sqlite3.Row, today: date) -> dict:
+    age_days = (today - date.fromisoformat(row["birth_date"])).days
+    return {"id": row["id"], "name": row["name"], "sex": row["sex"], "birth_date": row["birth_date"],
+            "age_days": age_days, "age_months": round(age_days / _DAYS_PER_MONTH, 1)}
+
+
+def _points(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[tuple[int, float]]:
+    birth = date.fromisoformat(child["birth_date"])
+    rows = conn.execute(
+        "SELECT measured_on, weight_kg FROM measurements WHERE child_id = ? AND measured_on <= ? ORDER BY measured_on",
+        (child["id"], today.isoformat()),
+    ).fetchall()
+    return [((date.fromisoformat(r["measured_on"]) - birth).days, r["weight_kg"]) for r in rows]
+
+
+def _flags(result: dict) -> list[dict]:
+    return [{"code": c, "message": FLAG_TEXT[c]} for c in result["flags"]]
+
+
+def _given(conn: sqlite3.Connection, child_id: int) -> set[tuple[str, int]]:
+    rows = conn.execute("SELECT vaccine, dose FROM vaccinations WHERE child_id = ?", (child_id,)).fetchall()
+    return {(r["vaccine"], r["dose"]) for r in rows}
+
+
+def _vaccine_status(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[dict]:
+    birth = date.fromisoformat(child["birth_date"])
+    return [
+        {**s, "due_date": s["due_date"].isoformat()}
+        for s in vaccines.schedule_status(birth, _given(conn, child["id"]), today)
+    ]
+
+
+@router.get("/children")
+def list_children(today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    today = today or date.today()
+    return [_child_out(r, today) for r in conn.execute("SELECT * FROM children ORDER BY id")]
+
+
+class MeasurementIn(BaseModel):
+    weight_kg: float = Field(..., gt=0.3, le=40)
+    measured_on: date | None = Field(default=None, description="Mặc định là 'ngày demo' (today)")
+
+
+@router.post("/children/{child_id}/measurements", status_code=201)
+def add_measurement(child_id: int, body: MeasurementIn, today: date | None = None,
+                    conn: sqlite3.Connection = Depends(get_db)):
+    child = _child(conn, child_id)
+    today = today or date.today()
+    measured_on = body.measured_on or today
+    age_days = (measured_on - date.fromisoformat(child["birth_date"])).days
+    if not 0 <= age_days <= growth.MAX_AGE_DAYS:
+        raise HTTPException(status_code=422, detail=f"Tuổi khi đo phải trong 0..{growth.MAX_AGE_DAYS} ngày (đang là {age_days})")
+    conn.execute("INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
+                 (child_id, measured_on.isoformat(), body.weight_kg))
+    conn.commit()
+    result = growth.assess(child["sex"], _points(conn, child, max(today, measured_on)))
+    last = result["points"][-1]
+    return {"child_id": child_id, "measured_on": measured_on.isoformat(), "age_days": age_days,
+            "weight_kg": body.weight_kg, "z": round(last["z"], 2), "percentile": round(last["percentile"], 1),
+            "flags": _flags(result)}
+
+
+@router.get("/children/{child_id}/measurements")
+def list_measurements(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    child = _child(conn, child_id)
+    result = growth.assess(child["sex"], _points(conn, child, today or date.today()))
+    return [{"age_days": p["age_days"], "weight_kg": p["weight_kg"], "z": round(p["z"], 2),
+             "percentile": round(p["percentile"], 1)} for p in result["points"]]
+
+
+@router.get("/children/{child_id}/growth-chart")
+def growth_chart(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    child = _child(conn, child_id)
+    today = today or date.today()
+    result = growth.assess(child["sex"], _points(conn, child, today))
+    ages = list(range(0, growth.MAX_AGE_DAYS + 1, CURVE_STEP_DAYS))
+    points = [{"age_days": p["age_days"], "weight_kg": p["weight_kg"], "z": round(p["z"], 2),
+               "percentile": round(p["percentile"], 1)} for p in result["points"]]
+    summary = None
+    if points:
+        summary = f"Bách phân vị {points[-1]['percentile']:.0f} so với trẻ cùng tuổi"
+    return {"child": _child_out(child, today), "ages_days": ages,
+            "curves": {str(p): v for p, v in growth.percentile_curves(child["sex"], ages).items()},
+            "points": points, "flags": _flags(result), "summary": summary}
+
+
+@router.get("/children/{child_id}/vaccines")
+def child_vaccines(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    return _vaccine_status(conn, _child(conn, child_id), today or date.today())
+
+
+class VaccinationIn(BaseModel):
+    vaccine: str
+    dose: int = Field(..., ge=1)
+    given_on: date | None = None
+
+
+@router.post("/children/{child_id}/vaccinations", status_code=201)
+def mark_vaccinated(child_id: int, body: VaccinationIn, today: date | None = None,
+                    conn: sqlite3.Connection = Depends(get_db)):
+    _child(conn, child_id)
+    if not any(s["vaccine"] == body.vaccine and s["dose"] == body.dose for s in vaccines.load_schedule()):
+        raise HTTPException(status_code=422, detail="Mũi tiêm không có trong lịch")
+    given_on = body.given_on or today or date.today()
+    conn.execute("INSERT OR REPLACE INTO vaccinations (child_id, vaccine, dose, given_on) VALUES (?, ?, ?, ?)",
+                 (child_id, body.vaccine, body.dose, given_on.isoformat()))
+    conn.commit()
+    return {"child_id": child_id, "vaccine": body.vaccine, "dose": body.dose, "given_on": given_on.isoformat()}
+
+
+@router.get("/notifications")
+def notifications(today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    today = today or date.today()
+    items = []
+    for child in conn.execute("SELECT * FROM children ORDER BY id").fetchall():
+        for s in vaccines.notifications(_vaccine_status(conn, child, today)):
+            items.append({"child_id": child["id"], "child_name": child["name"], **s})
+    return {"today": today.isoformat(), "count": len(items),
+            "due_soon": sum(i["status"] == "due_soon" for i in items),
+            "overdue": sum(i["status"] == "overdue" for i in items), "items": items}
+
+
+@router.post("/chat", response_model=ChatResult)
+async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db), graph=Depends(get_graph)):
+    age_months = None
+    if body.child_id is not None:
+        child = _child(conn, body.child_id)
+        today = date.fromisoformat(body.today) if body.today else date.today()
+        age_months = (today - date.fromisoformat(child["birth_date"])).days / _DAYS_PER_MONTH
+    return await run_chat(body.message, age_months, graph=graph)

@@ -59,6 +59,12 @@ def _temperatures(text: str) -> list[float]:
     return temps
 
 
+def extract_temperature_c(text: str) -> float | None:
+    """Nhiệt độ (°C) cao nhất nêu trong câu, hoặc None nếu không có số đo."""
+    temps = _temperatures(normalize(text))
+    return max(temps) if temps else None
+
+
 def _fever_under_3m(text: str, age_months: float) -> bool:
     if age_months >= FEVER_MAX_AGE_MONTHS:
         return False
