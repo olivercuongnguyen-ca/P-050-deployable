@@ -32,7 +32,13 @@ Intel/
 Thumbs.db
 
 # Data (never commit large data)
-data/
+data/*
+!data/raw/
+!data/processed/
+data/raw/*
+!data/raw/who/
+data/processed/*
+!data/processed/who/
 *.db
 *.sqlite3
 
