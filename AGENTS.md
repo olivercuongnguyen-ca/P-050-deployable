@@ -16,7 +16,7 @@
 - **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
   từ `data/raw/who/`), `vaccine_schedule_vn.json` (TT 10/2024/TT-BYT), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT).
   Hai file sau còn là khung `verified: false` — người phụ trách phải đối chiếu; KHÔNG tự bịa số liệu y khoa.
-- **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; Anthropic (Haiku classify / Sonnet generate).
+- **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; LLM chọn theo key: Anthropic (Haiku classify / Sonnet generate) hoặc OpenAI (gpt-4o-mini / gpt-4o), mặc định `PEDISAFE_LLM_PROVIDER=auto`.
 - **Mock-first**: chạy được KHÔNG cần API key (xem `src/services/llm.py`).
 - **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs (API PediSafe ở gốc: `/children`, `/notifications`, `/chat`; DB SQLite `data/pedisafe.db` tự seed 3 bé demo)
 - **Chạy test**: `pytest tests/ -v`

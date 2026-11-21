@@ -29,14 +29,14 @@ def _client(response=None, error=None):
 
 
 def test_mock_when_no_key(monkeypatch):
-    monkeypatch.setattr(llm_mod, "get_settings", lambda: SimpleNamespace(anthropic_api_key=""))
+    monkeypatch.setattr(llm_mod, "get_settings", lambda: SimpleNamespace(anthropic_api_key="", openai_api_key="", pedisafe_llm_provider="auto"))
     llm = get_pedisafe_llm()
     assert isinstance(llm, MockPediLLM) and llm.extract("x") is None and llm.answer("x", []) is None
 
 
 def test_anthropic_when_key(monkeypatch):
     monkeypatch.setattr(llm_mod, "get_settings", lambda: SimpleNamespace(
-        anthropic_api_key="k", anthropic_model_classify="claude-haiku-5-5", anthropic_model_generate="claude-sonnet-5-5"))
+        openai_api_key="", pedisafe_llm_provider="auto", anthropic_api_key="k", anthropic_model_classify="claude-haiku-5-5", anthropic_model_generate="claude-sonnet-5-5"))
     assert isinstance(get_pedisafe_llm(), AnthropicPediLLM)
 
 
@@ -90,3 +90,60 @@ def test_sanitize_extraction_drops_bad_values():
 def test_schema_uses_anyof_not_type_arrays():
     from src.services.llm import EXTRACT_SCHEMA
     assert "anyOf" in EXTRACT_SCHEMA["properties"]["age_months"]
+
+
+class _FakeChat:
+    def __init__(self, structured=None, content=None, error=None):
+        self.structured, self.content, self.error, self.calls = structured, content, error, []
+
+    def with_structured_output(self, schema):
+        outer = self
+
+        class _S:
+            def invoke(self, msgs):
+                outer.calls.append(msgs)
+                if outer.error:
+                    raise outer.error
+                return schema(**outer.structured) if outer.structured is not None else None
+
+        return _S()
+
+    def invoke(self, msgs):
+        self.calls.append(msgs)
+        if self.error:
+            raise self.error
+        return SimpleNamespace(content=self.content)
+
+
+def _settings(**kw):
+    base = {"anthropic_api_key": "", "openai_api_key": "", "pedisafe_llm_provider": "auto"}
+    return lambda: SimpleNamespace(**{**base, **kw})
+
+
+def test_provider_selection(monkeypatch):
+    from src.services.llm import OpenAIPediLLM
+    monkeypatch.setattr(llm_mod, "get_settings", _settings(openai_api_key="k"))
+    assert isinstance(get_pedisafe_llm(), OpenAIPediLLM)
+    monkeypatch.setattr(llm_mod, "get_settings", _settings(openai_api_key="k", pedisafe_llm_provider="mock"))
+    assert isinstance(get_pedisafe_llm(), MockPediLLM)
+    monkeypatch.setattr(llm_mod, "get_settings", _settings(openai_api_key="k", pedisafe_llm_provider="anthropic"))
+    assert isinstance(get_pedisafe_llm(), MockPediLLM)  # chọn anthropic nhưng không có key => mock, không đoán provider khác
+
+
+def test_openai_extract_and_answer_use_prompts_and_sanitise():
+    from src.services.llm import OpenAIPediLLM
+    classify = _FakeChat(structured={"age_months": 2, "temperature_c": 38.5, "topics": ["sot", "zzz"]})
+    generate = _FakeChat(content="  Trả lời  ")
+    llm = OpenAIPediLLM(classify=classify, generate=generate)
+    assert llm.extract("bé 2 tháng sốt") == {"age_months": 2.0, "temperature_c": 38.5, "topics": ["sot"]}
+    assert "<cau_hoi>" in classify.calls[0][1][1]
+    cards = [{"title": "Sốt", "steps": ["a"], "when_to_see_doctor": [], "source": "S", "id": "sot"}]
+    assert llm.answer("bé sốt", cards) == "Trả lời"
+    assert "<the_cham_soc>" in generate.calls[0][1][1]
+
+
+def test_openai_errors_return_none():
+    from src.services.llm import OpenAIPediLLM
+    llm = OpenAIPediLLM(classify=_FakeChat(error=RuntimeError("x")), generate=_FakeChat(error=RuntimeError("x")))
+    assert llm.extract("x") is None and llm.answer("x", []) is None
+    assert OpenAIPediLLM(classify=_FakeChat(structured=None), generate=_FakeChat(content="")).answer("x", []) is None

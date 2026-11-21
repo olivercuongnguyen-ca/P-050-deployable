@@ -69,6 +69,8 @@ def get_llm(task_type: TaskType = "generate") -> ChatOpenAI:
 import json  # noqa: E402
 import logging  # noqa: E402
 
+from pydantic import BaseModel, Field  # noqa: E402
+
 from src.agents.prompts import load_prompt  # noqa: E402
 
 logger = logging.getLogger("ai20k.llm")
@@ -172,8 +174,51 @@ class AnthropicPediLLM:
             return None
 
 
-def get_pedisafe_llm() -> MockPediLLM | AnthropicPediLLM:
-    """Mock khi không có ANTHROPIC_API_KEY, ngược lại Anthropic."""
-    if get_settings().anthropic_api_key:
+class _ExtractionModel(BaseModel):
+    age_months: float | None = None
+    temperature_c: float | None = None
+    topics: list[str] = Field(default_factory=list)
+
+
+class OpenAIPediLLM:
+    """Cùng giao diện với AnthropicPediLLM, dùng ChatOpenAI của template (cascade classify/generate)."""
+
+    name = "openai"
+
+    def __init__(self, classify=None, generate=None):
+        self._classify, self._generate = classify, generate  # injectable cho test
+
+    def extract(self, message: str) -> dict | None:
+        try:
+            model = self._classify or get_llm("classify")
+            structured = model.with_structured_output(_ExtractionModel)
+            out = structured.invoke([
+                ("system", load_prompt("pedisafe_extract.md")),
+                ("human", f"<cau_hoi>{message}</cau_hoi>"),
+            ])
+            return sanitize_extraction(out.model_dump() if out is not None else None)
+        except Exception as exc:  # noqa: BLE001 — LLM lỗi không được làm hỏng pipeline
+            logger.warning("PediSafe extract (OpenAI) failed, dùng từ khóa — %s", exc)
+            return None
+
+    def answer(self, message: str, cards: list[dict]) -> str | None:
+        slim = [{k: c.get(k) for k in ("title", "steps", "when_to_see_doctor", "source")} for c in cards]
+        user = f"<cau_hoi>{message}</cau_hoi>\n<the_cham_soc>\n{json.dumps(slim, ensure_ascii=False)}\n</the_cham_soc>"
+        try:
+            model = self._generate or get_llm("generate")
+            content = model.invoke([("system", load_prompt("pedisafe_answer.md")), ("human", user)]).content
+            return content.strip() if isinstance(content, str) and content.strip() else None
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PediSafe answer (OpenAI) failed, trả thẻ nguyên văn — %s", exc)
+            return None
+
+
+def get_pedisafe_llm() -> MockPediLLM | AnthropicPediLLM | OpenAIPediLLM:
+    """Chọn nhà cung cấp theo PEDISAFE_LLM_PROVIDER (mặc định auto); không có key phù hợp => mock."""
+    settings = get_settings()
+    provider = settings.pedisafe_llm_provider
+    if provider in ("auto", "anthropic") and settings.anthropic_api_key:
         return AnthropicPediLLM()
+    if provider in ("auto", "openai") and settings.openai_api_key:
+        return OpenAIPediLLM()
     return MockPediLLM()
