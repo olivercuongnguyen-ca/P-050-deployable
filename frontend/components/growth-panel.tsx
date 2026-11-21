@@ -241,7 +241,8 @@ function MeasurementForm({ onSaved }: { onSaved: (r: MeasurementSaved) => void }
     try {
       const r = await addMeasurement(child.id, kg, date || today, today)
       setSaved(
-        `${r.replaced ? "Đã cập nhật số đo trong ngày" : "Đã lưu"} ${r.weight_kg} kg — bách phân vị ${r.percentile.toFixed(0)} so với trẻ cùng tuổi. Biểu đồ và bảng số liệu bên trên/dưới đã cập nhật.`,
+        `${r.replaced ? "Đã cập nhật số đo trong ngày" : "Đã lưu"} ${r.weight_kg} kg. Biểu đồ và bảng số liệu đã cập nhật.` +
+          (r.case_id ? " Cân nặng có cảnh báo nên PediSafe đã gửi thông tin cho bác sĩ." : ""),
       )
       setWeight("")
       onSaved(r)

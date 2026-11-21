@@ -9,18 +9,15 @@ from pydantic import BaseModel, Field
 from src.agents.graph import get_chat_graph, run_chat
 from src.config import get_settings
 from src.models.pedisafe import ChatResult, PediChatRequest
+from src.pedisafe import cases, growth, vaccines
 from src.pedisafe import db as pdb
-from src.pedisafe import growth, vaccines
+from src.pedisafe.red_flags import normalize
 
 router = APIRouter(tags=["pedisafe"])
 
 _DAYS_PER_MONTH = 30.4375
 CURVE_STEP_DAYS = 30
-FLAG_TEXT = {
-    "underweight": "Cân nặng thấp so với chuẩn WHO (Z < −2)",
-    "overweight": "Cân nặng cao so với chuẩn WHO (Z > +2)",
-    "faltering": "Chững cân: chỉ số Z giảm hơn 0,67 so với lần đo trước",
-}
+FLAG_TEXT = cases.GROWTH_FLAG_TEXT
 
 
 def get_db():
@@ -104,11 +101,13 @@ def add_measurement(child_id: int, body: MeasurementIn, today: date | None = Non
     conn.execute("INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
                  (child_id, measured_on.isoformat(), body.weight_kg))
     conn.commit()
-    result = growth.assess(child["sex"], _points(conn, child, max(today, measured_on)))
+    pts = _points(conn, child, max(today, measured_on))
+    result = growth.assess(child["sex"], pts)
     last = result["points"][-1]
+    warned = cases.growth_case_for(conn, child, pts, today, measured_on)  # cờ cảnh báo => tự báo bác sĩ
     return {"child_id": child_id, "measured_on": measured_on.isoformat(), "age_days": age_days,
             "weight_kg": body.weight_kg, "replaced": replaced, "z": round(last["z"], 2), "percentile": round(last["percentile"], 1),
-            "flags": _flags(result)}
+            "flags": _flags(result), "case_id": warned[0]["id"] if warned else None}
 
 
 @router.get("/children/{child_id}/measurements")
@@ -208,4 +207,22 @@ async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db)
             raise HTTPException(status_code=422, detail="Ngày demo đang trước ngày sinh của bé")
         age_months = age_days / _DAYS_PER_MONTH
         child_ctx = _child_context(conn, child, today)
-    return await run_chat(body.message, age_months, graph=graph, context=body.context, child_ctx=child_ctx)
+    result = await run_chat(body.message, age_months, graph=graph, context=body.context, child_ctx=child_ctx)
+    if result["type"] == "emergency" and body.child_id is not None:
+        # Dấu hiệu nguy hiểm: tự báo cho bác sĩ (cùng một câu trong 10 phút chỉ tạo một ca).
+        said = " / ".join([*body.context, body.message])
+        case, _ = cases.create_case(
+            conn,
+            child_id=body.child_id,
+            severity="emergency",
+            source="chat",
+            title="Dấu hiệu nguy hiểm trong tin nhắn",
+            summary=f"Phụ huynh nhắn: “{said}”",
+            reasons=[r["reason"] for r in result["reasons"]],
+            parent_message=said,
+            on_date=today.isoformat(),
+            dedupe_key=f"{body.child_id}|emergency|{normalize(said)}",
+            window_minutes=10,
+        )
+        result["case_id"], result["doctor_name"] = case["id"], cases.DOCTOR["name"]
+    return result

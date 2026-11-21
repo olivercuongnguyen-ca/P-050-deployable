@@ -4,9 +4,11 @@ from datetime import date
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.doctor_routes import router as doctor_router
 from src.api.pedisafe_routes import router as pedisafe_router
 from src.api.routes import router
 from src.config import get_settings
+from src.pedisafe import cases as pedisafe_cases
 from src.pedisafe import db as pedisafe_db
 
 
@@ -18,6 +20,8 @@ async def lifespan(app: FastAPI):
     pedisafe_db.init_db(conn)
     if pedisafe_db.seed_demo(conn, date.today()):
         print("PediSafe: đã seed 3 bé demo")
+    if pedisafe_cases.backfill_growth_cases(conn, date.today()):
+        print("PediSafe: đã tạo ca cảnh báo tăng trưởng cho trang bác sĩ")
     conn.close()
     yield
     print("Shutting down...")
@@ -41,6 +45,7 @@ app.add_middleware(
 
 app.include_router(router, prefix="/api/v1")  # template ReAct agent
 app.include_router(pedisafe_router)  # PediSafe API
+app.include_router(doctor_router)  # trang bác sĩ (demo)
 
 
 @app.get("/health")

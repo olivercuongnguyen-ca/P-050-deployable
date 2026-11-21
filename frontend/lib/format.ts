@@ -69,3 +69,16 @@ export function durationLabel(days: number): string {
   const rest = months % 12
   return rest ? `${years} năm ${rest} tháng` : `${years} năm`
 }
+
+/** "vừa xong", "5 phút trước", "2 giờ trước", "3 ngày trước". `nowMs` truyền vào để dễ kiểm thử. */
+export function timeAgo(iso: string, nowMs: number): string {
+  const sec = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000))
+  if (sec < 60) return "vừa xong"
+  if (sec < 3600) return `${Math.floor(sec / 60)} phút trước`
+  if (sec < 86400) return `${Math.floor(sec / 3600)} giờ trước`
+  return `${Math.floor(sec / 86400)} ngày trước`
+}
+
+export function clockTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+}

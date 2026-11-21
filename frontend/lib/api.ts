@@ -1,4 +1,5 @@
 import type {
+  CaseItem, CasesResponse, ChildCase, Doctor,
   Child, ChatResult, GrowthChartData, MeasurementSaved, Notifications, VaccineStatus,
 } from "./types"
 
@@ -63,3 +64,11 @@ export const sendChat = (message: string, childId: number | null, today: string,
     method: "POST",
     body: JSON.stringify({ message, child_id: childId, today, context }),
   })
+
+export const getDoctorProfile = () => request<Doctor & { online: boolean; demo: boolean }>("/doctor/profile")
+export const getCases = () => request<CasesResponse>("/cases")
+export const getCase = (id: number) => request<CaseItem>(`/cases/${id}`)
+export const markCaseSeen = (id: number) => request<CaseItem>(`/cases/${id}/seen`, { method: "POST" })
+export const replyToCase = (id: number, message: string) =>
+  request<CaseItem>(`/cases/${id}/reply`, { method: "POST", body: JSON.stringify({ message }) })
+export const getChildCases = (childId: number) => request<{ doctor: Doctor; items: ChildCase[] }>(`/children/${childId}/cases`)

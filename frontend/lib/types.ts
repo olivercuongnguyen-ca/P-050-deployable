@@ -43,6 +43,7 @@ export type GrowthChartData = {
 }
 
 export type MeasurementSaved = {
+  case_id: number | null
   replaced: boolean
   weight_kg: number
   age_days: number
@@ -61,7 +62,7 @@ export type CareCard = {
 }
 
 export type ChatResult =
-  | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string }
+  | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string; case_id: number | null; doctor_name: string | null }
   | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[] }
   | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string }
   | { type: "clarify"; message: string; reason: string; options: { label: string; text: string }[] }
@@ -73,4 +74,34 @@ export type StatusSection = {
   tone: "ok" | "info" | "watch" | "alert"
   lines: string[]
   link: { label: string; href: string } | null
+}
+
+export type Doctor = { name: string; specialty: string; place: string }
+export type CaseStatus = "new" | "seen" | "replied"
+export type ChildCase = {
+  id: number
+  child_id: number
+  severity: "emergency" | "warning"
+  source: string
+  title: string
+  summary: string
+  reasons: string[]
+  parent_message: string
+  on_date: string
+  created_at: string
+  status: CaseStatus
+  seen_at: string | null
+  doctor_reply: string | null
+  replied_at: string | null
+}
+export type CaseItem = ChildCase & {
+  child: Child
+  latest_weight_kg: number | null
+  latest_weight_age_days: number | null
+  overdue_vaccines: number
+}
+export type CasesResponse = {
+  doctor: Doctor
+  counts: { new: number; emergency_open: number; warning_open: number; replied: number }
+  items: CaseItem[]
 }

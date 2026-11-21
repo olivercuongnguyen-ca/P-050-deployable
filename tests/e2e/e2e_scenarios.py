@@ -262,6 +262,83 @@ def scenario_3(page: Page) -> None:
     check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
 
 
+def scenario_4(browser) -> None:
+    """Hai vai trò: phụ huynh nhắn dấu hiệu nguy hiểm -> ca tự đến trang bác sĩ -> bác sĩ xem/trả lời -> phụ huynh thấy."""
+    print("\n== Kịch bản 4: trang bác sĩ nhận ca khi phát hiện nguy hiểm / cảnh báo ==")
+    doctor = browser.new_page(viewport={"width": 375, "height": 812})
+    parent = browser.new_page(viewport={"width": 375, "height": 812})
+    try:
+        doctor.goto(f"{BASE}/doctor")
+        doctor.wait_for_load_state("networkidle")
+        expect(doctor.get_by_role("heading", name="Ca cần bác sĩ")).to_be_visible(timeout=15000)
+        expect(doctor.get_by_label("Hồ sơ bác sĩ")).to_contain_text("BS.", timeout=10000)
+        check("S4 trang bác sĩ có đúng 1 hồ sơ bác sĩ (demo, không đăng nhập)", doctor.get_by_label("Hồ sơ bác sĩ").count() == 1)
+        check("S4 trang bác sĩ tách khỏi giao diện phụ huynh (không có chọn bé / bong bóng chat)",
+              doctor.get_by_role("button", name=re.compile("Hồ sơ bé")).count() == 0 and doctor.get_by_role("button", name="Mở hỏi đáp").count() == 0)
+        warn = doctor.locator('[data-testid="case-card"][data-severity="warning"]').first
+        expect(warn).to_contain_text("Chững cân", timeout=10000)
+        check("S4 ca cảnh báo tăng trưởng (Bé Bảo chững cân) đã có sẵn ở trang bác sĩ", True)
+        emergencies_before = doctor.locator('[data-testid="case-card"][data-severity="emergency"]').count()
+
+        # Phụ huynh nhắn dấu hiệu nguy hiểm
+        open_page(parent, "/", "Việc cần làm")
+        parent.get_by_role("button", name="Mở hỏi đáp").click()
+        parent.fill("#chat-input", "bé 2 tháng sốt 38,5 độ, bú kém")
+        parent.get_by_role("button", name="Gửi").click()
+        live = parent.get_by_test_id("doctor-live")
+        expect(live).to_contain_text("Đang chờ bác sĩ xem", timeout=10000)
+        check("S4 phụ huynh: banner đỏ báo 'Đã báo cho bác sĩ… đang chờ'", "BS." in live.inner_text())
+
+        # Ca tự đến trang bác sĩ (không tải lại trang)
+        all_emergencies = doctor.locator('[data-testid="case-card"][data-severity="emergency"]')
+        expect(all_emergencies).to_have_count(emergencies_before + 1, timeout=15000)
+        new_case = all_emergencies.filter(has_text="Bé An")
+        expect(doctor.get_by_text("Ca mới vừa đến")).to_be_visible()
+        check("S4 ca khẩn cấp tự đến trang bác sĩ trong vài giây, có đánh dấu 'Ca mới vừa đến'", True)
+        top = new_case.first
+        expect(top).to_contain_text("bú kém")
+        check("S4 ca hiện lời nhắn gốc của phụ huynh + lý do cờ đỏ", "sốt" in top.inner_text() and "3 tháng" in top.inner_text())
+        check("S4 ca khẩn cấp xếp trên ca cảnh báo", doctor.locator('[data-testid="case-card"]').first.get_attribute("data-severity") == "emergency")
+
+        # Bác sĩ đánh dấu đã xem -> phụ huynh thấy
+        top.get_by_role("button", name="Đánh dấu đã xem").click()
+        expect(top).to_have_attribute("data-status", "seen", timeout=8000)
+        expect(live).to_contain_text("đã xem ca của bé", timeout=15000)
+        check("S4 bác sĩ bấm 'đã xem' -> phụ huynh thấy 'đã xem' (cập nhật trực tiếp)", True)
+
+        # Bác sĩ trả lời -> phụ huynh thấy lời nhắn
+        top.get_by_role("button", name="Nhắn cho phụ huynh").click()
+        top.get_by_role("group", name="Mẫu trả lời nhanh").get_by_role("button").first.click()
+        top.get_by_role("button", name="Gửi cho phụ huynh").click()
+        expect(top).to_have_attribute("data-status", "replied", timeout=8000)
+        expect(top).to_contain_text("Đã nhắn cho phụ huynh")
+        expect(live).to_contain_text("đã nhắn lại", timeout=15000)
+        expect(live).to_contain_text("cơ sở y tế gần nhất")
+        check("S4 bác sĩ gửi lời nhắn -> phụ huynh thấy ngay trong khung chat", True)
+
+        # Trang chủ phụ huynh có thẻ "Liên hệ bác sĩ"
+        parent.get_by_role("button", name="Đóng hỏi đáp").click()
+        card = parent.get_by_test_id("parent-case").first
+        expect(card).to_contain_text("Bác sĩ đã nhắn lại", timeout=10000)
+        check("S4 trang chủ phụ huynh có thẻ 'Liên hệ bác sĩ' với lời nhắn của bác sĩ", "BS." in parent.get_by_role("heading", name="Liên hệ bác sĩ").locator("xpath=..").inner_text())
+
+        # Cùng một câu nhắn lại không tạo thêm ca
+        parent.get_by_role("button", name="Mở hỏi đáp").click()
+        parent.fill("#chat-input", "bé 2 tháng sốt 38,5 độ, bú kém")
+        parent.get_by_role("button", name="Gửi").click()
+        expect(parent.get_by_test_id("doctor-live")).to_have_count(2, timeout=10000)
+        doctor.wait_for_timeout(5000)
+        doctor.get_by_role("tab", name="Tất cả").click()
+        check("S4 nhắn lại đúng câu cũ không tạo ca trùng", doctor.locator('[data-testid="case-card"][data-severity="emergency"]').count() == emergencies_before + 1)
+
+        sw, cw = doctor.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+        check("S4 trang bác sĩ không cuộn ngang ở 375px", sw <= cw, f"{sw}>{cw}")
+        doctor.screenshot(path=f"{SHOTS}/s4_doctor.png", full_page=True)
+    finally:
+        doctor.close()
+        parent.close()
+
+
 def no_horizontal_scroll(page: Page, path: str) -> None:
     page.goto(f"{BASE}{path}")
     page.wait_for_load_state("networkidle")
@@ -284,6 +361,10 @@ def main() -> int:
                 page.screenshot(path=f"{SHOTS}/{fn.__name__}_failure.png", full_page=True)
         for path in ("/", "/vaccines", "/growth"):
             no_horizontal_scroll(page, path)
+        try:
+            scenario_4(browser)
+        except Exception as exc:  # noqa: BLE001
+            check("scenario_4 chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
         check("Không có lỗi console", not errors, "; ".join(errors)[:300])
         browser.close()
     failed = [r for r in results if not r[1]]

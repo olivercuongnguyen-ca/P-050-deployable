@@ -50,6 +50,14 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - **Tăng trưởng**: tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
 - **Chat** (bong bóng nổi; chạm để mở; trên điện thoại là cửa sổ kéo lên từ dưới, trên máy tính là hộp 420×640 góc phải; cuộc trò chuyện được giữ khi đóng/mở): Chat mở đầu bằng **lời chào của trợ lý** trong bong bóng bên trái ("Xin chào ba mẹ của Bé An! Mình là trợ lý PediSafe…"), không có đoạn hướng dẫn. Kết quả có 5 loại: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer; `clarify` = bong bóng hỏi lại + nút chọn nhanh (khi thiếu thông tin hoặc chỉ là lời chào); `child_status` = thẻ "Tình hình của Bé X" cho câu hỏi "cân nặng/tiêm chủng của bé có ổn không", mỗi mục có màu theo mức, lời giải thích và nút đi tới trang chi tiết.
 
+## Trang bác sĩ (demo, `/doctor`)
+Vai trò thứ hai, **tách hẳn khỏi giao diện phụ huynh** (layout riêng: không chọn bé, không điều hướng phụ huynh, không bong bóng chat).
+- **Một hồ sơ bác sĩ cố định** (hư cấu, "BS. Nguyễn Minh Anh"), không đăng nhập; có dòng ghi rõ đây là trang demo.
+- **Ca tự đến** khi: (1) tin nhắn của phụ huynh có dấu hiệu nguy hiểm (cờ đỏ) → ca **Khẩn cấp**; (2) số đo cân nặng có cờ cảnh báo → ca **Cảnh báo**. Cùng một câu trong 10 phút không tạo ca trùng.
+- **Kết nối trực tiếp** bằng cách hỏi lại máy chủ mỗi 4 giây (không cần WebSocket): chấm xanh "Đang kết nối · cập nhật hh:mm:ss"; ca mới vào có vòng sáng, nhãn "Ca mới vừa đến" và thanh thông báo.
+- Mỗi ca: mức (Khẩn cấp đỏ đặc / Cảnh báo vàng, có icon + chữ), trạng thái (Mới / Đã xem / Đã trả lời), bé + tuổi, lời nhắn gốc, lý do, cân nặng mới nhất, số mũi quá hạn. Bác sĩ **Đánh dấu đã xem** và **Nhắn cho phụ huynh** (có 3 mẫu trả lời nhanh). Ca khẩn cấp xếp trên cảnh báo; ca vừa trả lời vẫn hiện đến khi đổi bộ lọc.
+- **Phía phụ huynh** thấy ngay: trong banner đỏ của chat ("Đã báo cho BS. … đang chờ" → "đã xem" → lời nhắn của bác sĩ) và thẻ **Liên hệ bác sĩ** ở trang chủ; lưu số đo có cảnh báo thì có dòng "đã gửi thông tin cho bác sĩ".
+
 ## Ngôn ngữ cho người không rành công nghệ
 - Nói về **bệnh**, không nói tên vắc xin ("Bại liệt", "5 bệnh: bạch hầu, ho gà…").
 - Mô tả mức độ bằng lời, giấu Z/bách phân vị/P3–P97 vào bảng chi tiết. Không dùng câu "nặng hơn N trong 100 bé" vì nghe không tự nhiên.

@@ -18,6 +18,23 @@ CREATE TABLE IF NOT EXISTS measurements (
     measured_on TEXT NOT NULL,
     weight_kg REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id INTEGER NOT NULL REFERENCES children(id),
+    severity TEXT NOT NULL CHECK (severity IN ('emergency', 'warning')),
+    source TEXT NOT NULL,
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL DEFAULT '',
+    reasons TEXT NOT NULL DEFAULT '[]',
+    parent_message TEXT NOT NULL DEFAULT '',
+    on_date TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'seen', 'replied')),
+    seen_at TEXT,
+    doctor_reply TEXT,
+    replied_at TEXT,
+    dedupe_key TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS vaccinations (
     child_id INTEGER NOT NULL REFERENCES children(id),
     vaccine TEXT NOT NULL,

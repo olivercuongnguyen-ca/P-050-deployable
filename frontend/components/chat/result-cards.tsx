@@ -1,6 +1,7 @@
 import { Ban, CircleCheck, Clock, Info, Phone, TriangleAlert } from "lucide-react"
 import Link from "next/link"
 
+import { DoctorLive } from "@/components/chat/doctor-live"
 import { useChat } from "@/components/chat/chat-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,6 +22,7 @@ export function EmergencyBanner({ r }: { r: Extract<ChatResult, { type: "emergen
           ))}
         </ul>
       )}
+      {r.case_id && r.doctor_name && <DoctorLive caseId={r.case_id} doctorName={r.doctor_name} />}
       <a
         href={`tel:${r.call}`}
         className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-white px-6 text-lg font-bold text-destructive focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"

@@ -29,6 +29,8 @@ class EmergencyResult(BaseModel):
     message: str
     reasons: list[FlagOut]
     call: str = "115"
+    case_id: int | None = None  # ca đã báo cho bác sĩ (có khi chat gắn với một bé)
+    doctor_name: str | None = None
 
 
 class DosageBlockedResult(BaseModel):
