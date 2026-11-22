@@ -24,10 +24,10 @@
 
 ## 0.2 Phân công Sprint Goal (22/11 - giữa tuần sau)
 
-- **Quân**: Docs (`README.md`, `docs/USER_GUIDE.md`, `docs/MEDICAL_SOURCES.md`, Figma link mapping).
+- **Quân**: Docs (`README.md`, `docs/USER_GUIDE.md`, `docs/MEDICAL_SOURCES.md`).
 - **Dung**: Eval (5 test cases manual, golden set) + Corpus (.csv triệu chứng cấp cứu nhi, thống kê chiều cao/cân nặng VN > WHO).
-- **Trung**: PRD update & chuẩn hóa tiêu chí nghiệm thu (Acceptance Criteria).
-- **MVP Core**: Chặn hỏi liều thuốc + Theo dõi lịch tiêm/tăng trưởng + Cảnh báo cấp cứu.
+- **Trung**: PRD update & chuẩn hóa tiêu chí nghiệm thu (Acceptance Criteria), Figma@html wireframe, Architecture diagram .
+- **Cương**: MVP CORE: Chặn hỏi liều thuốc + Theo dõi lịch tiêm/tăng trưởng + Cảnh báo cấp cứu.
 
 ## 0.3 Quyết định kỹ thuật (link ADR)
 
