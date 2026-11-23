@@ -31,7 +31,7 @@ export function buildRows(items: VaccineStatus[]): { rows: Row[]; doses: number[
 export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSelect: (v: VaccineStatus) => void }) {
   const { rows, doses } = buildRows(items)
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border">
       <table className="w-full table-fixed border-collapse">
         <caption className="sr-only">Sổ tiêm chủng: mỗi hàng là một bệnh, mỗi cột là một mũi tiêm</caption>
         <thead>
@@ -92,7 +92,7 @@ export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSel
 
 export function GridLegend() {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Chú giải màu và biểu tượng">
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm" aria-label="Chú giải màu và biểu tượng">
       {([...(Object.keys(STATUS_UI) as (keyof typeof STATUS_UI)[]).map((k) => ({ k, ...STATUS_UI[k] })), { k: "next", ...NEXT_UI }] as { k: string; Icon: typeof NEXT_UI.Icon; cls: string; legend: string }[]).map(({ k, Icon, cls, legend }) => {
         return (
           <li key={k} className="flex items-center gap-1.5">

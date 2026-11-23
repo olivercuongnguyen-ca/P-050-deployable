@@ -10,7 +10,7 @@ import { formatAgeFull, sexLabel, shortName } from "@/lib/format"
 export const initialOf = (name: string) => shortName(name).replace(/^Bé\s+/, "").charAt(0).toUpperCase()
 
 /** Ảnh đại diện góc phải: chạm để mở danh sách hồ sơ bé và đổi bé. */
-export function ProfileMenu() {
+export function ProfileMenu({ onTeal = false }: { onTeal?: boolean }) {
   const { children, child, setChildId, today } = useApp()
   const [open, setOpen] = useState(false)
 
@@ -23,7 +23,7 @@ export function ProfileMenu() {
         <button
           type="button"
           aria-label={`Hồ sơ bé: ${name}. Chạm để đổi bé`}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground ring-2 ring-card focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className={`grid size-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground ring-2 ring-card focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none ${onTeal ? "max-md:bg-white max-md:text-primary max-md:ring-white/40" : ""}`}
         >
           {initialOf(child.name)}
         </button>

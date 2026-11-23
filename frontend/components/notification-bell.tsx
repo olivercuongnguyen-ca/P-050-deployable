@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { formatDate, shortName } from "@/lib/format"
 
-export function NotificationBell() {
+export function NotificationBell({ onTeal = false }: { onTeal?: boolean }) {
   const { notifications, child } = useApp()
   const name = child ? shortName(child.name) : "bé"
   const count = notifications?.count ?? 0
@@ -20,12 +20,12 @@ export function NotificationBell() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={label} className="relative">
+        <Button variant="outline" size="icon" aria-label={label} className={`relative ${onTeal ? "max-md:border-white/30 max-md:bg-white/15 max-md:text-white max-md:hover:bg-white/25 max-md:hover:text-white" : ""}`}>
           <Bell aria-hidden="true" />
           {count > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-xs font-bold text-white tabular-nums"
+              className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full border-2 border-card bg-destructive px-1 text-xs font-bold text-white tabular-nums max-md:border-[#0f766e]"
             >
               {count}
             </span>

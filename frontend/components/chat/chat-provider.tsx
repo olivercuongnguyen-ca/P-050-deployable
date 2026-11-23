@@ -6,7 +6,7 @@ import { useApp } from "@/components/app-provider"
 import { sendChat } from "@/lib/api"
 import type { ChatResult } from "@/lib/types"
 
-export type Msg = { id: number; role: "user" | "assistant"; text?: string; result?: ChatResult; error?: string }
+export type Msg = { id: number; at: number; role: "user" | "assistant"; text?: string; result?: ChatResult; error?: string }
 
 type Ctx = {
   open: boolean
@@ -32,16 +32,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     async (question: string) => {
       const q = question.trim()
       if (!q || pending) return
-      setMsgs((m) => [...m, { id: nextId.current++, role: "user", text: q }])
+      setMsgs((m) => [...m, { id: nextId.current++, role: "user", text: q, at: Date.now() }])
       setPending(true)
       try {
         const context = pendingContext.current
         const result = await sendChat(q, child?.id ?? null, today, context)
         pendingContext.current = result.type === "clarify" ? [...context, q].slice(-3) : []
-        setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", result }])
+        setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", result, at: Date.now() }])
       } catch (e) {
         pendingContext.current = []
-        setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", error: (e as Error).message }])
+        setMsgs((m) => [...m, { id: nextId.current++, role: "assistant", error: (e as Error).message, at: Date.now() }])
       } finally {
         setPending(false)
       }
