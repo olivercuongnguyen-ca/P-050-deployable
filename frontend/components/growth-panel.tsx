@@ -47,7 +47,7 @@ export function GrowthPanel() {
     const xMax = Math.min(60, Math.max(12, Math.ceil((ageNow + 6) / 6) * 6))
     const step = xMax <= 12 ? 1 : xMax <= 36 ? 3 : 6
     const ticks = Array.from({ length: Math.floor(xMax / step) + 1 }, (_, i) => i * step)
-    // Cân nặng: hai vùng màu thay cho 5 đường: P3–P97 (94 trong 100 bé) và P15–P85 (70 trong 100 bé), cộng đường giữa.
+    // Cân nặng: ba vùng màu: xanh P15–P85 (thường gặp), vàng P3–P97 (hơi lệch), đỏ ngoài P3–P97 (lệch nhiều), cộng đường giữa.
     const rows = data.ages_days
       .map((d, i) => ({
         x: MONTH(d),
@@ -60,7 +60,8 @@ export function GrowthPanel() {
     const heights = data.height_points.map((p) => ({ x: MONTH(p.age_days), height_cm: p.height_cm }))
     const wy = niceAxis([...rows.flatMap((r) => r.wide), ...points.map((p) => p.weight_kg)], 0, data.child.age_days > 365 ? 2 : 1)
     const hy = heights.length ? niceAxis(heights.map((h) => h.height_cm), 3, 5) : null
-    return { rows, points, heights, xMax, ticks, wy, hy }
+    const zoned = rows.map((r) => ({ ...r, outer: [wy.lo, wy.hi] as [number, number] }))
+    return { rows: zoned, points, heights, xMax, ticks, wy, hy }
   }, [data])
 
   const latest = data?.points.at(-1)
@@ -98,14 +99,14 @@ export function GrowthPanel() {
         <>
           <section aria-label="Tóm tắt" className="-mx-4 -mt-6 flex flex-col gap-4 md:mx-0 md:mt-0">
             <div className="flex flex-col items-center gap-3 bg-linear-to-b from-[#e6f9fb] to-transparent px-4 pt-3 pb-2 md:rounded-2xl">
-              <div className="flex w-full items-center justify-between">
-                <Link href="/" aria-label="Quay lại" className="grid size-11 place-items-center rounded-full border bg-card hover:bg-muted">
+              <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
+                <Link href="/" aria-label="Quay lại" className="grid size-11 justify-self-start place-items-center rounded-full border bg-card hover:bg-muted">
                   <ChevronLeft className="size-5" aria-hidden="true" />
                 </Link>
-                <span className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
+                <span className="justify-self-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
                   {name}
                 </span>
-                <Link href="/indices" className="flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted">
+                <Link href="/indices" className="flex min-h-11 items-center justify-self-end rounded-full border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted">
                   + Thêm
                 </Link>
               </div>
@@ -131,6 +132,117 @@ export function GrowthPanel() {
               <MetricTiles data={data} child={child} />
               {latest && <p className="text-muted-foreground">{measurementLine(child.birth_date, today, latest, prev)}</p>}
               <VerdictBanner verdict={verdict} />
+
+              <div role="tablist" aria-label="Chọn chỉ số" className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+                {(["weight", "height"] as const).map((m) => (
+                  <button
+                    key={m}
+                    role="tab"
+                    aria-selected={metric === m}
+                    onClick={() => setMetric(m)}
+                    className={`min-h-11 rounded-full font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
+                      metric === m ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {m === "weight" ? "Cân nặng" : "Chiều cao"}
+                  </button>
+                ))}
+              </div>
+
+              {metric === "weight" ? (
+                <section aria-label="Biểu đồ cân nặng" className="flex flex-col gap-2">
+                  <div role="img" aria-label={altText} className="h-64 w-full overflow-hidden rounded-xl border bg-card">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ComposedChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
+                        <CartesianGrid stroke="var(--card)" strokeOpacity={0.6} vertical={false} />
+                        {xAxis}
+                        <YAxis
+                          type="number"
+                          domain={[view.wy.lo, view.wy.hi]}
+                          ticks={view.wy.ticks}
+                          width={44}
+                          tick={axis}
+                          label={{ value: "kg", angle: -90, position: "insideLeft", ...axis }}
+                        />
+                        {/* Ba vùng: đỏ (lệch nhiều) nằm dưới cùng, vàng (hơi lệch) ở giữa, xanh (thường gặp) trên cùng. */}
+                        <Area data={view.rows} dataKey="outer" type="monotone" stroke="none" fill="var(--zone-red)" fillOpacity={0.45} activeDot={false} isAnimationActive={false} />
+                        <Area data={view.rows} dataKey="wide" type="monotone" stroke="none" fill="var(--zone-yellow)" fillOpacity={0.7} activeDot={false} isAnimationActive={false} />
+                        <Area data={view.rows} dataKey="mid" type="monotone" stroke="none" fill="var(--zone-green)" fillOpacity={0.75} activeDot={false} isAnimationActive={false} />
+                        <Line data={view.rows} dataKey="median" type="monotone" stroke="var(--chart-5)" strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={false} isAnimationActive={false} />
+                        <Line
+                          data={view.points}
+                          dataKey="weight_kg"
+                          type="monotone"
+                          stroke="var(--primary)"
+                          strokeWidth={3}
+                          dot={(p: { cx?: number; cy?: number; index?: number; payload?: { x: number; weight_kg: number } }) => {
+                            const isNew =
+                              highlight !== null &&
+                              p.payload?.weight_kg === highlight.weight &&
+                              Math.abs((p.payload?.x ?? -1) - MONTH(highlight.age)) < 1e-6
+                            return (
+                              <circle
+                                key={p.index}
+                                className="recharts-dot"
+                                cx={p.cx}
+                                cy={p.cy}
+                                r={isNew ? 8 : 5}
+                                fill="var(--primary)"
+                                stroke={isNew ? "var(--warning)" : "var(--card)"}
+                                strokeWidth={isNew ? 3 : 2}
+                              />
+                            )
+                          }}
+                          activeDot={{ r: 7 }}
+                          isAnimationActive={false}
+                        />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Vùng xanh là mức thường gặp ở bé cùng tuổi, vàng là hơi lệch, đỏ là lệch nhiều. Hãy xem kết luận ở trên và hỏi bác sĩ nhi nếu bạn lo lắng.
+                  </p>
+                </section>
+              ) : (
+                <section aria-label="Biểu đồ chiều cao" className="flex flex-col gap-2">
+                  {view.heights.length === 0 || !view.hy ? (
+                    <p className="rounded-xl border bg-muted/50 p-4 text-muted-foreground">
+                      Chưa có số đo chiều cao của {name}. Bấm “+ Thêm chỉ số” bên dưới để nhập và theo dõi.
+                    </p>
+                  ) : (
+                    <div role="img" aria-label={altText} className="h-64 w-full overflow-hidden rounded-xl border bg-muted/30">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
+                          <CartesianGrid stroke="var(--border)" vertical={false} />
+                          {xAxis}
+                          <YAxis
+                            type="number"
+                            domain={[view.hy.lo, view.hy.hi]}
+                            ticks={view.hy.ticks}
+                            width={44}
+                            tick={axis}
+                            label={{ value: "cm", angle: -90, position: "insideLeft", ...axis }}
+                          />
+                          <Line
+                            data={view.heights}
+                            dataKey="height_cm"
+                            type="monotone"
+                            stroke="var(--info)"
+                            strokeWidth={3}
+                            dot={{ r: 5, fill: "var(--info)", stroke: "var(--card)", strokeWidth: 2, className: "recharts-dot" }}
+                            activeDot={{ r: 7 }}
+                            isAnimationActive={false}
+                          />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                  <p className="text-sm text-muted-foreground">
+                    PediSafe đang lưu chiều cao để theo dõi. Việc so sánh với chuẩn WHO cho chiều cao sẽ được thêm sau, nên hiện chưa có kết luận “bình thường” hay không. Hãy hỏi bác sĩ nhi nếu bạn lo lắng.
+                  </p>
+                </section>
+              )}
+
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">Cập nhật định kỳ để theo dõi sớm dấu hiệu chững cân.</p>
                 <Button asChild className="shrink-0 rounded-full">
@@ -139,139 +251,6 @@ export function GrowthPanel() {
               </div>
             </div>
           </section>
-
-          <p className="text-muted-foreground max-md:px-0">Cân nặng của bé so với chuẩn tăng trưởng của WHO.</p>
-
-          <div role="tablist" aria-label="Chọn chỉ số" className="flex gap-2">
-            {(["weight", "height"] as const).map((m) => (
-              <button
-                key={m}
-                role="tab"
-                aria-selected={metric === m}
-                onClick={() => setMetric(m)}
-                className={`min-h-11 rounded-full border px-5 font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
-                  metric === m ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
-                }`}
-              >
-                {m === "weight" ? "Cân nặng" : "Chiều cao"}
-              </button>
-            ))}
-          </div>
-
-          {metric === "weight" ? (
-            <section aria-label="Biểu đồ cân nặng" className="flex flex-col gap-3">
-              <div role="img" aria-label={altText} className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
-                    <CartesianGrid stroke="var(--border)" vertical={false} />
-                    {xAxis}
-                    <YAxis
-                      type="number"
-                      domain={[view.wy.lo, view.wy.hi]}
-                      ticks={view.wy.ticks}
-                      width={44}
-                      tick={axis}
-                      label={{ value: "kg", angle: -90, position: "insideLeft", ...axis }}
-                    />
-                    <Area data={view.rows} dataKey="wide" type="monotone" stroke="none" fill="var(--chart-4)" fillOpacity={0.55} activeDot={false} isAnimationActive={false} />
-                    <Area data={view.rows} dataKey="mid" type="monotone" stroke="none" fill="var(--chart-3)" fillOpacity={0.6} activeDot={false} isAnimationActive={false} />
-                    <Line data={view.rows} dataKey="median" type="monotone" stroke="var(--chart-5)" strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={false} isAnimationActive={false} />
-                    <Line
-                      data={view.points}
-                      dataKey="weight_kg"
-                      type="monotone"
-                      stroke="var(--primary)"
-                      strokeWidth={3}
-                      dot={(p: { cx?: number; cy?: number; index?: number; payload?: { x: number; weight_kg: number } }) => {
-                        const isNew =
-                          highlight !== null &&
-                          p.payload?.weight_kg === highlight.weight &&
-                          Math.abs((p.payload?.x ?? -1) - MONTH(highlight.age)) < 1e-6
-                        return (
-                          <circle
-                            key={p.index}
-                            className="recharts-dot"
-                            cx={p.cx}
-                            cy={p.cy}
-                            r={isNew ? 8 : 5}
-                            fill="var(--primary)"
-                            stroke={isNew ? "var(--warning)" : "var(--card)"}
-                            strokeWidth={isNew ? 3 : 2}
-                          />
-                        )
-                      }}
-                      activeDot={{ r: 7 }}
-                      isAnimationActive={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </div>
-              <ul className="flex flex-col gap-2 text-sm" aria-label="Chú giải biểu đồ">
-                <li className="flex items-center gap-2 font-medium">
-                  <svg width="30" height="12" aria-hidden="true">
-                    <line x1="0" y1="6" x2="30" y2="6" stroke="var(--primary)" strokeWidth="3" />
-                    <circle cx="15" cy="6" r="4.5" fill="var(--primary)" />
-                  </svg>
-                  {name}
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-3 w-[30px] rounded-sm" style={{ background: "var(--chart-3)", opacity: 0.8 }} aria-hidden="true" />
-                  Vùng thường gặp nhất (70 trong 100 bé nằm trong vùng này)
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-3 w-[30px] rounded-sm" style={{ background: "var(--chart-4)" }} aria-hidden="true" />
-                  Vùng rộng hơn (94 trong 100 bé nằm trong vùng này)
-                </li>
-                <li className="flex items-center gap-2">
-                  <svg width="30" height="12" aria-hidden="true">
-                    <line x1="0" y1="6" x2="30" y2="6" stroke="var(--chart-5)" strokeWidth="2" strokeDasharray="6 4" />
-                  </svg>
-                  Đường giữa (mức trung bình)
-                </li>
-              </ul>
-              <p className="text-sm text-muted-foreground">
-                Chấm của bé nằm ngoài vùng màu nghĩa là cân nặng khác nhiều so với đa số bé cùng tuổi. Hãy xem cảnh báo ở trên và hỏi bác sĩ nhi nếu bạn lo lắng.
-              </p>
-            </section>
-          ) : (
-            <section aria-label="Biểu đồ chiều cao" className="flex flex-col gap-3">
-              {view.heights.length === 0 || !view.hy ? (
-                <p className="rounded-xl border bg-card p-4 text-muted-foreground">
-                  Chưa có số đo chiều cao của {name}. Hãy nhập chiều cao ở ô “Thêm số đo mới” bên dưới để theo dõi.
-                </p>
-              ) : (
-                <div role="img" aria-label={altText} className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
-                      <CartesianGrid stroke="var(--border)" vertical={false} />
-                      {xAxis}
-                      <YAxis
-                        type="number"
-                        domain={[view.hy.lo, view.hy.hi]}
-                        ticks={view.hy.ticks}
-                        width={44}
-                        tick={axis}
-                        label={{ value: "cm", angle: -90, position: "insideLeft", ...axis }}
-                      />
-                      <Line
-                        data={view.heights}
-                        dataKey="height_cm"
-                        type="monotone"
-                        stroke="var(--info)"
-                        strokeWidth={3}
-                        dot={{ r: 5, fill: "var(--info)", stroke: "var(--card)", strokeWidth: 2, className: "recharts-dot" }}
-                        activeDot={{ r: 7 }}
-                        isAnimationActive={false}
-                      />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              <p className="text-sm text-muted-foreground">
-                PediSafe đang lưu chiều cao để theo dõi. Việc so sánh với chuẩn WHO cho chiều cao sẽ được thêm sau, nên hiện chưa có kết luận “bình thường” hay không. Hãy hỏi bác sĩ nhi nếu bạn lo lắng.
-              </p>
-            </section>
-          )}
 
           <details className="rounded-lg border p-3" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
             <summary className="min-h-11 cursor-pointer py-2 font-medium">Bảng số liệu chi tiết</summary>

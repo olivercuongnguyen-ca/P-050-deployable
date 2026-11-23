@@ -18,8 +18,8 @@ export function ChatBubble() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Mở hỏi đáp"
-          title="Hỏi đáp"
+          aria-label="Mở Hỏi AI"
+          title="Hỏi AI"
           className="fixed right-4 bottom-5 z-40 hidden size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none md:right-6 md:bottom-6 md:grid"
         >
           <MessageCircle className="size-7" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function ChatBubble() {
             <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
               <div className="flex min-w-0 items-center gap-1">
                 <DialogPrimitive.Close
-                  aria-label="Đóng hỏi đáp"
+                  aria-label="Đóng Hỏi AI"
                   className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <ChevronLeft className="size-6 md:hidden" aria-hidden="true" />
@@ -43,7 +43,7 @@ export function ChatBubble() {
                 </DialogPrimitive.Close>
                 <div className="min-w-0">
                   <DialogPrimitive.Title className="truncate font-heading text-base leading-tight font-semibold">
-                    Hỏi đáp an toàn{child ? ` · ${shortName(child.name)}` : ""}
+                    Hỏi AI{child ? ` · ${shortName(child.name)}` : ""}
                   </DialogPrimitive.Title>
                   {child && today && <p className="truncate text-sm font-medium text-primary">{formatAgeFull(child.birth_date, today)}</p>}
                 </div>

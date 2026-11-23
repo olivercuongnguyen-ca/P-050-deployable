@@ -37,7 +37,7 @@ export function BottomNav() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Mở hỏi đáp"
+          aria-label="Mở Hỏi AI"
           className="relative -mt-5 flex min-h-14 flex-col items-center justify-end gap-1 text-xs font-semibold text-primary focus-visible:outline-none"
         >
           <span className="grid size-14 place-items-center rounded-full border-4 border-card bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30">
