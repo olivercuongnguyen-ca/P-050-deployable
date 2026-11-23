@@ -215,3 +215,37 @@ async def test_chat_clarify_then_follow_up_with_context(api):
 async def test_chat_greeting_has_quick_options(api):
     r = (await api.post("/chat", json={"message": "xin chào", "child_id": 1, "today": TODAY.isoformat()})).json()
     assert r["type"] == "clarify" and r["options"][0]["text"] == "Bé bị sốt"
+
+
+async def test_height_only_measurement_is_stored_and_listed(api):
+    r = await api.post("/children/2/measurements", params=T, json={"height_cm": 76.5})
+    assert r.status_code == 201
+    body = r.json()
+    assert body["height_cm"] == 76.5 and body["weight_kg"] is None and body["flags"] == [] and body["case_id"] is None
+    chart = (await api.get("/children/2/growth-chart", params=T)).json()
+    assert chart["height_points"] == [{"age_days": 426, "height_cm": 76.5}]
+    assert len(chart["points"]) == 6  # cân nặng không bị ảnh hưởng
+
+
+async def test_weight_and_height_in_one_request_and_same_day_replace(api):
+    r = await api.post("/children/2/measurements", params=T, json={"weight_kg": 9.3, "height_cm": 75.0})
+    assert r.status_code == 201 and r.json()["replaced"] is True and r.json()["z"] is not None
+    again = await api.post("/children/2/measurements", params=T, json={"height_cm": 76.0})
+    assert again.json()["height_replaced"] is True
+    chart = (await api.get("/children/2/growth-chart", params=T)).json()
+    assert chart["height_points"] == [{"age_days": 426, "height_cm": 76.0}]
+
+
+async def test_measurement_needs_weight_or_height_and_validates_ranges(api):
+    assert (await api.post("/children/2/measurements", params=T, json={})).status_code == 422
+    assert (await api.post("/children/2/measurements", params=T, json={"height_cm": 10})).status_code == 422
+    assert (await api.post("/children/2/measurements", params=T, json={"height_cm": 300})).status_code == 422
+    assert (await api.post("/children/2/measurements", params=T, json={"height_cm": 76, "measured_on": "2020-01-01"})).status_code == 422
+
+
+async def test_chat_height_question_is_honest_about_no_who_assessment(api):
+    await api.post("/children/2/measurements", params=T, json={"height_cm": 76.5})
+    r = (await api.post("/chat", json={"message": "chiều cao của bé có bình thường không?", "child_id": 2, "today": TODAY.isoformat()})).json()
+    assert r["type"] == "child_status" and r["sections"][0]["heading"] == "Chiều cao"
+    text = " ".join(r["sections"][0]["lines"])
+    assert "76,5 cm" in text and "chưa đánh giá chiều cao theo chuẩn WHO" in text

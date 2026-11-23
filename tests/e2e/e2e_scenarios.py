@@ -77,9 +77,14 @@ def scenario_1(page: Page) -> None:
     page.get_by_role("button", name=re.compile("Hồ sơ bé")).click()
     check("S1 menu hồ sơ liệt kê 3 bé để chọn", page.get_by_role("radio").count() == 3)
     page.keyboard.press("Escape")
-    check("S1 không còn thanh điều hướng dưới (chỉ 1 thanh, nằm ở trên)",
-          page.locator('nav[aria-label="Điều hướng chính"]').count() == 1
-          and page.locator("nav").evaluate_all("els => els.every(e => getComputedStyle(e).position !== 'fixed')"))
+    bottom = page.locator('nav[aria-label="Điều hướng chính"]:visible')
+    check("S1 điện thoại: chỉ có thanh điều hướng DƯỚI (cố định), thanh trên ẩn",
+          bottom.count() == 1 and bottom.evaluate("e => getComputedStyle(e).position") == "fixed")
+    labels = [t.strip() for t in bottom.locator("a, button").all_inner_texts()]
+    check("S1 thanh dưới có 5 mục, nút 'Hỏi AI' nổi ở giữa", labels == ["Trang chủ", "Tiêm chủng", "Hỏi AI", "Tăng trưởng", "Hồ sơ"], str(labels))
+    fab = bottom.get_by_role("button", name="Mở hỏi đáp").bounding_box()
+    check("S1 nút 'Hỏi AI' nằm đúng giữa màn hình", abs((fab["x"] + fab["width"] / 2) - page.viewport_size["width"] / 2) < 6)
+    check("S1 điện thoại: bong bóng chat nổi ẩn (đã có nút giữa thanh dưới)", page.locator('button[title="Hỏi đáp"]').count() == 1 and not page.locator('button[title="Hỏi đáp"]').is_visible())
     logo = page.get_by_role("link", name=re.compile("PediSafe, về trang chủ"))
     box, vw = logo.bounding_box(), page.viewport_size["width"]
     check("S1 PediSafe nằm giữa phần đầu trang", abs((box["x"] + box["width"] / 2) - vw / 2) < 12, f"x={box['x']:.0f} w={box['width']:.0f}")
@@ -88,15 +93,22 @@ def scenario_1(page: Page) -> None:
     check("S1 lưới theo bệnh (5 hàng) không theo tên vắc xin", rows == 5 and page.get_by_role("rowheader", name=re.compile("^Lao")).count() == 1, str(rows))
     expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày")
     check("S1 ô 5 bệnh mũi 1 'Còn 5 ngày'", True)
+    expect(cell(page, "Sởi", 1)).to_contain_text("Sắp tới")
+    check("S1 mũi kế tiếp của một bệnh có nhãn xanh 'Sắp tới'", True)
+    expect(cell(page, "Lao", 1)).to_contain_text(re.compile(r"Đã tiêm\s*\d\d/\d\d/\d\d"))
+    check("S1 ô đã tiêm ghi ngày tiêm", True)
+    check("S1 mũi không có hiện dấu '—'", page.locator("td", has_text="—").count() >= 6)
 
     # Bấm PediSafe giữa đầu trang -> về trang chủ: câu "Việc cần làm"
     logo.click()
     expect(page).to_have_url(re.compile(rf"^{re.escape(BASE)}/?$"))
     expect(page.get_by_role("heading", name="Xin chào ba mẹ của Bé An")).to_be_visible(timeout=8000)
     check("S1 trang chủ có thẻ chào theo bé đang xem", True)
+    expect(page.get_by_text(re.compile(r"Cần chú ý · \d+ mục"))).to_be_visible(timeout=8000)
+    check("S1 trang chủ có thẻ 'Cần chú ý · N mục'", True)
     expect(page.get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
     check("S1 trang chủ có câu 'Việc cần làm' dễ hiểu", True)
-    page.get_by_role("link", name="Xem sổ tiêm chủng đầy đủ").click()
+    page.get_by_role("link", name=re.compile("Xem chi tiết")).click()
     expect(page.get_by_text("Các mốc tiêm theo tuổi")).to_be_visible()
 
     set_demo_date(page, (date.today() + timedelta(days=3)).isoformat())
@@ -161,6 +173,23 @@ def scenario_2(page: Page) -> None:
     expect(page.get_by_text("Nhập cân nặng từ 0,4 đến 40 kg")).to_be_visible()
     check("S2 validate cân nặng sai", True)
 
+    page.fill("#weight", "")
+    page.get_by_role("button", name="Lưu số đo").click()
+    expect(page.get_by_text("Nhập cân nặng hoặc chiều cao")).to_be_visible()
+    page.fill("#height", "5")
+    page.get_by_role("button", name="Lưu số đo").click()
+    expect(page.get_by_text("Nhập chiều cao từ 30 đến 140 cm")).to_be_visible()
+    check("S2 validate chiều cao + báo khi bỏ trống cả hai", True)
+    page.fill("#height", "76,5")
+    page.get_by_role("button", name="Lưu số đo").click()
+    expect(page.get_by_text(re.compile(r"Đã lưu chiều cao 76\.5 cm"))).to_be_visible(timeout=8000)
+    expect(page.get_by_role("tab", name="Chiều cao")).to_have_attribute("aria-selected", "true")
+    expect(page.locator('[role="img"][aria-label*="Biểu đồ chiều cao"]').locator(".recharts-dot")).to_have_count(1, timeout=8000)
+    expect(page.get_by_text("Chưa đánh giá")).to_have_count(0)
+    check("S2 lưu chiều cao -> chuyển sang tab Chiều cao, có 1 điểm trên biểu đồ", True)
+    check("S2 chiều cao: nói rõ chưa so sánh chuẩn WHO, không kết luận", page.get_by_text(re.compile("chưa có kết luận")).count() == 1)
+    page.get_by_role("tab", name="Cân nặng").click()
+
     # Nhập lại ngay trong ngày: thay số đo cũ, bảng tự mở, dòng mới được đánh dấu, điểm mới được phóng to.
     page.fill("#weight", "9,2")
     page.get_by_role("button", name="Lưu số đo").click()
@@ -185,13 +214,14 @@ def scenario_2(page: Page) -> None:
     home_card = page.locator('section[aria-labelledby="growth-title"]')  # chỉ có trên trang chủ
     expect(home_card.get_by_text("kg", exact=True)).to_be_visible(timeout=8000)
     check("S2 trang chủ không còn câu bách phân vị", home_card.get_by_text(re.compile("nặng hơn khoảng")).count() == 0)
-    check("S2 trang chủ có thẻ Cân nặng + nút 'Cập nhật cân nặng'", page.get_by_role("link", name="Cập nhật cân nặng").count() == 1)
+    check("S2 trang chủ có hai ô Cân nặng / Chiều cao + nút 'Cập nhật chỉ số'",
+          home_card.get_by_text("Chiều cao").count() >= 1 and page.get_by_role("link", name="Cập nhật chỉ số").count() == 1)
 
 
 def scenario_3(page: Page) -> None:
     """Chat: cờ đỏ -> banner đỏ; hỏi liều -> thẻ chặn không có số ml."""
     print("\n== Kịch bản 3: chat cờ đỏ + chặn liều ==")
-    open_page(page, "/", "Việc cần làm")
+    open_page(page, "/", "Xin chào ba mẹ")
     expect(page.get_by_role("dialog")).to_have_count(0)
     page.get_by_role("button", name="Mở hỏi đáp").click()
     expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
@@ -257,7 +287,7 @@ def scenario_3(page: Page) -> None:
     check("S3 đóng rồi mở lại bong bóng: cuộc trò chuyện vẫn còn", True)
     page.get_by_role("button", name="Đóng hỏi đáp").click()
 
-    open_page(page, "/", "Việc cần làm")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
+    open_page(page, "/", "Xin chào ba mẹ")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
     check("S3 trang chủ không còn ô lối tắt thừa (đã có thanh điều hướng trên cùng)", page.get_by_text("Sổ tiêm chủng", exact=True).count() == 0 and page.get_by_text("Gọi cấp cứu 115").count() == 0)
     check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
 
@@ -281,7 +311,7 @@ def scenario_4(browser) -> None:
         emergencies_before = doctor.locator('[data-testid="case-card"][data-severity="emergency"]').count()
 
         # Phụ huynh nhắn dấu hiệu nguy hiểm
-        open_page(parent, "/", "Việc cần làm")
+        open_page(parent, "/", "Xin chào ba mẹ")
         parent.get_by_role("button", name="Mở hỏi đáp").click()
         parent.fill("#chat-input", "bé 2 tháng sốt 38,5 độ, bú kém")
         parent.get_by_role("button", name="Gửi").click()
@@ -339,6 +369,32 @@ def scenario_4(browser) -> None:
         parent.close()
 
 
+def scenario_5(browser) -> None:
+    """Máy tính (1280px): thanh điều hướng TRÊN + bong bóng chat nổi; không có thanh dưới. Trang Hồ sơ."""
+    print("\n== Kịch bản 5: bố cục máy tính + trang Hồ sơ ==")
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    try:
+        open_page(page, "/", "Xin chào ba mẹ")
+        top = page.locator('nav[aria-label="Điều hướng chính"]:visible')
+        check("S5 máy tính: chỉ thấy thanh điều hướng trên, 4 mục",
+              top.count() == 1 and [t.strip() for t in top.locator("a").all_inner_texts()] == ["Trang chủ", "Tiêm chủng", "Tăng trưởng", "Hồ sơ"]
+              and top.evaluate("e => getComputedStyle(e).position") != "fixed")
+        check("S5 máy tính: không có nút 'Hỏi AI' giữa thanh dưới, có bong bóng chat nổi",
+              page.get_by_role("button", name="Hỏi AI").count() == 0 and page.get_by_role("button", name="Mở hỏi đáp").is_visible())
+        page.get_by_role("button", name="Mở hỏi đáp").click()
+        expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
+        page.get_by_role("button", name="Đóng hỏi đáp").click()
+        top.get_by_role("link", name="Hồ sơ").click()
+        expect(page.get_by_role("heading", name="Hồ sơ của bé")).to_be_visible(timeout=8000)
+        body = page.locator("main").inner_text()
+        check("S5 trang Hồ sơ: ngày sinh, cân nặng, chiều cao, tiêm chủng", all(k in body for k in ("Ngày sinh", "Cân nặng mới nhất", "Chiều cao mới nhất", "Tiêm chủng")))
+        sw, cw = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+        check("S5 máy tính không cuộn ngang", sw <= cw)
+        page.screenshot(path=f"{SHOTS}/s5_desktop_profile.png")
+    finally:
+        page.close()
+
+
 def no_horizontal_scroll(page: Page, path: str) -> None:
     page.goto(f"{BASE}{path}")
     page.wait_for_load_state("networkidle")
@@ -359,8 +415,12 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 check(f"{fn.__name__} chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
                 page.screenshot(path=f"{SHOTS}/{fn.__name__}_failure.png", full_page=True)
-        for path in ("/", "/vaccines", "/growth"):
+        for path in ("/", "/vaccines", "/growth", "/profile"):
             no_horizontal_scroll(page, path)
+        try:
+            scenario_5(browser)
+        except Exception as exc:  # noqa: BLE001
+            check("scenario_5 chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
         try:
             scenario_4(browser)
         except Exception as exc:  # noqa: BLE001

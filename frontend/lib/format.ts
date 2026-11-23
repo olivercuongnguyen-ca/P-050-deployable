@@ -82,3 +82,9 @@ export function timeAgo(iso: string, nowMs: number): string {
 export function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
 }
+
+/** "21/11/26" — ngắn gọn cho ô hẹp. */
+export function formatShortDate(iso: string): string {
+  const [y, m, d] = iso.split("-")
+  return `${d}/${m}/${y.slice(2)}`
+}

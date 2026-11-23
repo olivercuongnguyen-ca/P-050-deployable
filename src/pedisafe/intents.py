@@ -7,9 +7,10 @@ _GREET = re.compile(r"^(?:xin )?chao(?: ban| bot| ad| em| anh| chi| bac si)?$|^(
 _THANKS = re.compile(r"^(?:cam on|camon|thanks|thank you)(?: ban| bot| nhieu| ban nhieu)?$")
 
 _GROWTH_WORDS = re.compile(
-    r"can nang|tang can|giam can|sut can|chung can|tang truong|phat trien|chieu cao|beo|gay|thap coi|"
-    r"nang bao nhieu|cao bao nhieu|nhe can|nang can"
+    r"can nang|tang can|giam can|sut can|chung can|tang truong|phat trien|beo|gay|thap coi|"
+    r"nang bao nhieu|nhe can|nang can"
 )
+_HEIGHT_WORDS = re.compile(r"chieu cao|cao bao nhieu|cao qua|thap qua|cao chua|cao du|cao nhu the nao")
 _GROWTH_EVAL = re.compile(
     r"binh thuong|on khong|co on|co sao|chuan|du can|qua nhe|qua nang|nhe qua|nang qua|tot khong|"
     r"co van de|dat chuan|the nao|ra sao|duoc khong|cham|\?"
@@ -34,13 +35,15 @@ def smalltalk(text: str) -> str | None:
 
 
 def stats_intents(text: str) -> set[str]:
-    """Tập {'growth','vaccine'}: phụ huynh hỏi số liệu của chính bé (cân nặng, lịch tiêm...) có ổn không."""
+    """Tập {'growth','height','vaccine'}: phụ huynh hỏi số liệu của chính bé (cân nặng, lịch tiêm...) có ổn không."""
     t = normalize(text)
     found: set[str] = set()
     if _GROWTH_WORDS.search(t) and _GROWTH_EVAL.search(t):
         found.add("growth")
+    if _HEIGHT_WORDS.search(t) and _GROWTH_EVAL.search(t):
+        found.add("height")
     if _VACCINE_WORDS.search(t) and _VACCINE_EVAL.search(t):
         found.add("vaccine")
     if _EVERYTHING.search(t) and _EVERYTHING_EVAL.search(t):
-        found |= {"growth", "vaccine"}
+        found |= {"growth", "height_if_any", "vaccine"}  # "mọi thứ ổn không": chỉ thêm mục chiều cao khi bé có số đo
     return found

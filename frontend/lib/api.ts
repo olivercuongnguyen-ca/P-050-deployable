@@ -54,10 +54,15 @@ export const unmarkVaccinated = (id: number, vaccine: string, dose: number) =>
   request(`/children/${id}/vaccinations?vaccine=${encodeURIComponent(vaccine)}&dose=${dose}`, { method: "DELETE" })
 export const getGrowthChart = (id: number, today: string) =>
   request<GrowthChartData>(`/children/${id}/growth-chart${q(today)}`)
-export const addMeasurement = (id: number, weightKg: number, measuredOn: string, today: string) =>
+export const addMeasurement = (
+  id: number,
+  values: { weightKg?: number | null; heightCm?: number | null },
+  measuredOn: string,
+  today: string,
+) =>
   request<MeasurementSaved>(`/children/${id}/measurements${q(today)}`, {
     method: "POST",
-    body: JSON.stringify({ weight_kg: weightKg, measured_on: measuredOn }),
+    body: JSON.stringify({ weight_kg: values.weightKg ?? null, height_cm: values.heightCm ?? null, measured_on: measuredOn }),
   })
 export const sendChat = (message: string, childId: number | null, today: string, context: string[] = []) =>
   request<ChatResult>(`/chat`, {

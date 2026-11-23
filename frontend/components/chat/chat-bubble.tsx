@@ -17,7 +17,7 @@ export function ChatBubble() {
           onClick={() => setOpen(true)}
           aria-label="Mở hỏi đáp"
           title="Hỏi đáp"
-          className="fixed right-4 bottom-5 z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none md:right-6 md:bottom-6"
+          className="fixed right-4 bottom-5 z-40 hidden size-14 place-items-center md:grid rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none md:right-6 md:bottom-6"
         >
           <MessageCircle className="size-7" aria-hidden="true" />
         </button>

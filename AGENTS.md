@@ -13,6 +13,7 @@
   LLM chỉ ở bước trích xuất + trả lời câu thường; LLM lỗi vẫn chạy. Cờ đỏ chạy **trước** chặn liều.
 - **Kiến trúc**: Next.js (`frontend/`) → FastAPI + SQLite (seed 3 bé demo) → F1 (growth/vaccines/notifications)
   và chatbot LangGraph `extract → red_flag → dosage → answer → output_guard`.
+- **Giao diện phụ huynh** (mock di động của nhóm): điện thoại = thanh dưới + nút "Hỏi AI" giữa; máy tính = thanh trên + bong bóng chat. Chỉ số: cân nặng (đánh giá theo WHO) và chiều cao (chỉ lưu, chưa đánh giá — chưa có bảng chuẩn chiều cao).
 - **Trang bác sĩ demo** (`/doctor`, 1 hồ sơ bác sĩ cố định, không đăng nhập): ca tự tạo (`src/pedisafe/cases.py`) khi chat có cờ đỏ (khẩn cấp) hoặc số đo có cờ cảnh báo; bác sĩ xem/trả lời qua `/cases*`, phụ huynh thấy trạng thái + lời nhắn.
 - **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
   từ `data/raw/who/`), `vaccine_schedule_vn.json` (TT 10/2024/TT-BYT), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT).
