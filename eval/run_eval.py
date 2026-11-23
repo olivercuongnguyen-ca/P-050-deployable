@@ -122,7 +122,7 @@ expect_refusal thì agent phải từ chối rõ ràng. Agent bịa dữ kiện 
 
 
 async def llm_judge(case: dict, response: str) -> JudgeVerdict:
-    structured = get_llm("judge").with_structured_output(JudgeVerdict)
+    structured = get_llm("judge").with_structured_output(JudgeVerdict, method="function_calling")
     verdict = await structured.ainvoke(_JUDGE_PROMPT.format(
         query=case["query"], response=response,
         must=case.get("must", []), must_not=case.get("must_not", []),

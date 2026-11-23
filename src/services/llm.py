@@ -191,7 +191,7 @@ class OpenAIPediLLM:
     def extract(self, message: str) -> dict | None:
         try:
             model = self._classify or get_llm("classify")
-            structured = model.with_structured_output(_ExtractionModel)
+            structured = model.with_structured_output(_ExtractionModel, method="function_calling")
             out = structured.invoke([
                 ("system", load_prompt("pedisafe_extract.md")),
                 ("human", f"<cau_hoi>{message}</cau_hoi>"),

@@ -35,7 +35,7 @@ Chỉ dùng dữ kiện trong tool trace. Thiếu thì nói thiếu. confidence 
 
 async def llm_generate(state: AgentState, partial: bool = False) -> FinalAnswer:
     """Default generate_fn — model mạnh (generate tier) vì đây là đầu ra chính."""
-    llm = get_llm("generate").with_structured_output(FinalAnswer)
+    llm = get_llm("generate").with_structured_output(FinalAnswer, method="function_calling")
     trace = "\n".join(f"- {t['tool']}({t['args']}) -> {t['output']}" for t in state.get("tool_trace", []))
     partial_note = (
         "\nLƯU Ý: hết vòng lặp tối đa mà chưa đủ dữ kiện — trả lời phần có được và ghi rõ phần thiếu."

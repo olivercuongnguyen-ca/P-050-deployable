@@ -57,7 +57,7 @@ async def synthesize_node(state: AgentState) -> dict:
 async def _get_structured_answer(llm, messages) -> AgentAnswer:
     """Thử with_structured_output; fallback parse JSON thủ công."""
     try:
-        structured = llm.with_structured_output(AgentAnswer)
+        structured = llm.with_structured_output(AgentAnswer, method="function_calling")
         return await structured.ainvoke(messages)
     except NotImplementedError:
         # Provider không hỗ trợ structured output (vd mock, model cũ).
