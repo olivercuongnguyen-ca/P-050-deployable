@@ -42,7 +42,7 @@ export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSel
   return (
     <div className="overflow-hidden border-y bg-card md:rounded-xl md:border">
       <table className="w-full table-fixed border-collapse">
-        <caption className="sr-only">Sổ tiêm chủng: mỗi hàng là một bệnh, mỗi cột là một mũi tiêm</caption>
+        <caption className="sr-only">Tiêm chủng: mỗi hàng là một bệnh, mỗi cột là một mũi tiêm</caption>
         <thead>
           <tr className="border-b bg-muted text-xs font-bold text-muted-foreground">
             <th scope="col" className="w-[32%] px-4 py-2.5 text-left font-bold">

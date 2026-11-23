@@ -84,6 +84,9 @@
   --chart-3: #8fb3c0;
   --chart-4: #b7d0d9;
   --chart-5: #3b6a7b;
+  --zone-green: #86d9a8;
+  --zone-yellow: #fcd96b;
+  --zone-red: #f5a3a3;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #0f3a4a;
@@ -125,6 +128,9 @@
   --chart-3: #5f8a99;
   --chart-4: #46707e;
   --chart-5: #9fc2cf;
+  --zone-green: #1f7a52;
+  --zone-yellow: #8a6a12;
+  --zone-red: #8f2d2d;
   --sidebar: #12303b;
   --sidebar-foreground: #e6f4f7;
   --sidebar-primary: #67c8de;

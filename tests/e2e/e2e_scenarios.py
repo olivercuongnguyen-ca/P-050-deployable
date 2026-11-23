@@ -82,9 +82,9 @@ def scenario_1(page: Page) -> None:
           bottom.count() == 1 and bottom.evaluate("e => getComputedStyle(e).position") == "fixed")
     labels = [t.strip() for t in bottom.locator("a, button").all_inner_texts()]
     check("S1 thanh dưới có 5 mục, nút 'Hỏi AI' nổi ở giữa", labels == ["Trang chủ", "Tiêm chủng", "Hỏi AI", "Tăng trưởng", "Hồ sơ"], str(labels))
-    fab = bottom.get_by_role("button", name="Mở hỏi đáp").bounding_box()
+    fab = bottom.get_by_role("button", name="Mở Hỏi AI").bounding_box()
     check("S1 nút 'Hỏi AI' nằm đúng giữa màn hình", abs((fab["x"] + fab["width"] / 2) - page.viewport_size["width"] / 2) < 6)
-    check("S1 điện thoại: bong bóng chat nổi ẩn (đã có nút giữa thanh dưới)", page.locator('button[title="Hỏi đáp"]').count() == 1 and not page.locator('button[title="Hỏi đáp"]').is_visible())
+    check("S1 điện thoại: bong bóng chat nổi ẩn (đã có nút giữa thanh dưới)", page.locator('button[title="Hỏi AI"]').count() == 1 and not page.locator('button[title="Hỏi AI"]').is_visible())
     logo = page.get_by_role("link", name=re.compile("PediSafe, về trang chủ"))
     box, vw = logo.bounding_box(), page.viewport_size["width"]
     check("S1 PediSafe nằm giữa phần đầu trang", abs((box["x"] + box["width"] / 2) - vw / 2) < 12, f"x={box['x']:.0f} w={box['width']:.0f}")
@@ -151,7 +151,7 @@ def scenario_1(page: Page) -> None:
 def scenario_2(page: Page) -> None:
     """Bé 14 tháng: tóm tắt bằng lời, biểu đồ vùng, cảnh báo chững cân, thêm số đo."""
     print("\n== Kịch bản 2: bé 14 tháng, tăng trưởng, chững cân, thêm số đo ==")
-    open_page(page, "/growth", "Cân nặng của bé so với chuẩn")
+    open_page(page, "/growth", "Vùng xanh là mức thường gặp")
     pick_child(page, "Bé Bảo")
     check("S2 Bé Bảo không có nhắc tiêm nào: chuông ghi 'chưa có thông báo'", "Bé Bảo chưa có thông báo" in bell_label(page), bell_label(page))
     expect(page.get_by_text("Cần theo dõi thêm")).to_be_visible(timeout=8000)
@@ -163,8 +163,8 @@ def scenario_2(page: Page) -> None:
     check("S2 không hiện Z/P3..P97 ở phần tóm tắt", page.get_by_text(re.compile(r"Z = |\bP97\b")).count() == 0)
     chart = page.locator('[role="img"][aria-label*="Biểu đồ"]')
     expect(chart).to_be_visible()
-    check("S2 biểu đồ có 2 vùng màu + đường giữa + đường của bé",
-          chart.locator(".recharts-area").count() == 2 and chart.locator(".recharts-line").count() == 2,
+    check("S2 biểu đồ có 3 vùng màu (xanh/vàng/đỏ) + đường giữa + đường của bé, không có chú giải riêng",
+          chart.locator(".recharts-area").count() == 3 and page.locator('[aria-label="Chú giải biểu đồ"]').count() == 0 and chart.locator(".recharts-line").count() == 2,
           f"areas={chart.locator('.recharts-area').count()} lines={chart.locator('.recharts-line').count()}")
     check("S2 có điểm số đo của bé", chart.locator(".recharts-dot").count() >= 4)
     page.screenshot(path=f"{SHOTS}/s2_growth.png", full_page=True)
@@ -255,8 +255,8 @@ def scenario_3(page: Page) -> None:
     print("\n== Kịch bản 3: chat cờ đỏ + chặn liều ==")
     open_page(page, "/", "Xin chào ba mẹ")
     expect(page.get_by_role("dialog")).to_have_count(0)
-    page.get_by_role("button", name="Mở hỏi đáp").click()
-    expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
+    page.get_by_role("button", name="Mở Hỏi AI").click()
+    expect(page.get_by_role("dialog")).to_contain_text("Hỏi AI")
     check("S3 bấm bong bóng nổi -> mở khung hỏi đáp", True)
     intro = page.get_by_role("dialog")
     check("S3 mở đầu bằng lời chào của trợ lý (không liệt kê điều bot không làm)",
@@ -317,13 +317,13 @@ def scenario_3(page: Page) -> None:
     expect(page).to_have_url(re.compile("/vaccines$"))
     expect(page.get_by_role("dialog")).to_have_count(0)
     check("S3 bấm liên kết trong chat -> sang trang chi tiết và đóng khung chat", True)
-    page.get_by_role("button", name="Mở hỏi đáp").click()
+    page.get_by_role("button", name="Mở Hỏi AI").click()
     expect(page.locator('[role="log"]')).to_contain_text("bé 2 tháng sốt 38,5 độ")
     check("S3 đóng rồi mở lại bong bóng: cuộc trò chuyện vẫn còn", True)
-    page.get_by_role("button", name="Đóng hỏi đáp").click()
+    page.get_by_role("button", name="Đóng Hỏi AI").click()
 
     open_page(page, "/", "Xin chào ba mẹ")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
-    check("S3 trang chủ điện thoại có thẻ lối tắt đúng 4 nút: Hỏi AI, Sổ tiêm, Tăng trưởng, Thêm chỉ số", page.locator('section[aria-label="Lối tắt"]').get_by_text(re.compile("^(Hỏi AI|Sổ tiêm|Tăng trưởng|Thêm chỉ số)$")).count() == 4)
+    check("S3 trang chủ điện thoại có thẻ lối tắt đúng 4 nút: Hỏi AI, Tiêm chủng, Tăng trưởng, Thêm chỉ số", page.locator('section[aria-label="Lối tắt"]').get_by_text(re.compile("^(Hỏi AI|Tiêm chủng|Tăng trưởng|Thêm chỉ số)$")).count() == 4)
     check("S3 không có nút 'Gọi cấp cứu 115' thừa ở trang chủ", page.get_by_text("Gọi cấp cứu 115").count() == 0)
     check("S3 không còn chân trang 'công cụ tham khảo'", page.get_by_text("công cụ tham khảo").count() == 0)
 
@@ -340,7 +340,7 @@ def scenario_4(browser) -> None:
         expect(doctor.get_by_label("Hồ sơ bác sĩ")).to_contain_text("BS.", timeout=10000)
         check("S4 trang bác sĩ có đúng 1 hồ sơ bác sĩ (demo, không đăng nhập)", doctor.get_by_label("Hồ sơ bác sĩ").count() == 1)
         check("S4 trang bác sĩ tách khỏi giao diện phụ huynh (không có chọn bé / bong bóng chat)",
-              doctor.get_by_role("button", name=re.compile("Hồ sơ bé")).count() == 0 and doctor.get_by_role("button", name="Mở hỏi đáp").count() == 0)
+              doctor.get_by_role("button", name=re.compile("Hồ sơ bé")).count() == 0 and doctor.get_by_role("button", name="Mở Hỏi AI").count() == 0)
         warn = doctor.locator('[data-testid="case-card"][data-severity="warning"]').first
         expect(warn).to_contain_text("Chững cân", timeout=10000)
         check("S4 ca cảnh báo tăng trưởng (Bé Bảo chững cân) đã có sẵn ở trang bác sĩ", True)
@@ -348,7 +348,7 @@ def scenario_4(browser) -> None:
 
         # Phụ huynh nhắn dấu hiệu nguy hiểm
         open_page(parent, "/", "Xin chào ba mẹ")
-        parent.get_by_role("button", name="Mở hỏi đáp").click()
+        parent.get_by_role("button", name="Mở Hỏi AI").click()
         parent.fill("#chat-input", "bé 2 tháng sốt 38,5 độ, bú kém")
         parent.get_by_role("button", name="Gửi").click()
         live = parent.get_by_test_id("doctor-live")
@@ -383,13 +383,13 @@ def scenario_4(browser) -> None:
         check("S4 bác sĩ gửi lời nhắn -> phụ huynh thấy ngay trong khung chat", True)
 
         # Trang chủ phụ huynh có thẻ "Liên hệ bác sĩ"
-        parent.get_by_role("button", name="Đóng hỏi đáp").click()
+        parent.get_by_role("button", name="Đóng Hỏi AI").click()
         card = parent.get_by_test_id("parent-case").first
         expect(card).to_contain_text("Bác sĩ đã nhắn lại", timeout=10000)
         check("S4 trang chủ phụ huynh có thẻ 'Liên hệ bác sĩ' với lời nhắn của bác sĩ", "BS." in parent.get_by_role("heading", name="Liên hệ bác sĩ").locator("xpath=..").inner_text())
 
         # Cùng một câu nhắn lại không tạo thêm ca
-        parent.get_by_role("button", name="Mở hỏi đáp").click()
+        parent.get_by_role("button", name="Mở Hỏi AI").click()
         parent.fill("#chat-input", "bé 2 tháng sốt 38,5 độ, bú kém")
         parent.get_by_role("button", name="Gửi").click()
         expect(parent.get_by_test_id("doctor-live")).to_have_count(2, timeout=10000)
@@ -417,10 +417,10 @@ def scenario_5(browser) -> None:
               and top.evaluate("e => getComputedStyle(e).position") != "fixed")
         check("S5 máy tính: không có thẻ lối tắt (đã có thanh điều hướng trên cùng)", not page.locator('section[aria-label="Lối tắt"]').is_visible())
         check("S5 máy tính: không có nút 'Hỏi AI' giữa thanh dưới, có bong bóng chat nổi",
-              page.get_by_role("button", name="Hỏi AI").count() == 0 and page.get_by_role("button", name="Mở hỏi đáp").is_visible())
-        page.get_by_role("button", name="Mở hỏi đáp").click()
-        expect(page.get_by_role("dialog")).to_contain_text("Hỏi đáp an toàn")
-        page.get_by_role("button", name="Đóng hỏi đáp").click()
+              page.get_by_role("button", name="Hỏi AI", exact=True).count() == 0 and page.get_by_role("button", name="Mở Hỏi AI").is_visible())
+        page.get_by_role("button", name="Mở Hỏi AI").click()
+        expect(page.get_by_role("dialog")).to_contain_text("Hỏi AI")
+        page.get_by_role("button", name="Đóng Hỏi AI").click()
         top.get_by_role("link", name="Hồ sơ").click()
         expect(page.get_by_role("heading", name="Hồ sơ của bé")).to_be_visible(timeout=8000)
         body = page.locator("main").inner_text()

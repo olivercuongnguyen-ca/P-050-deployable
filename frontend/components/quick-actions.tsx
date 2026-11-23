@@ -49,7 +49,7 @@ export function QuickActions() {
         </button>
         <Link href="/vaccines" className={tile}>
           {icon("bg-warning-soft text-warning", <Syringe className="size-6" aria-hidden="true" />, attention)}
-          <span className="text-xs leading-tight font-semibold">Sổ tiêm</span>
+          <span className="text-xs leading-tight font-semibold">Tiêm chủng</span>
         </Link>
         <Link href="/growth" className={tile}>
           {icon("bg-info-soft text-info", <ChartLine className="size-6" aria-hidden="true" />)}
