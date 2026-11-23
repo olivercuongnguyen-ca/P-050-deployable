@@ -18,6 +18,12 @@ CREATE TABLE IF NOT EXISTS measurements (
     measured_on TEXT NOT NULL,
     weight_kg REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS height_measurements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id INTEGER NOT NULL REFERENCES children(id),
+    measured_on TEXT NOT NULL,
+    height_cm REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS cases (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     child_id INTEGER NOT NULL REFERENCES children(id),

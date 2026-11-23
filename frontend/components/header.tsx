@@ -1,6 +1,6 @@
 "use client"
 
-import { ChartLine, House, ShieldCheck, Syringe } from "lucide-react"
+import { ChartLine, House, ShieldCheck, Syringe, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -8,11 +8,12 @@ import { DemoChip } from "@/components/demo-chip"
 import { NotificationBell } from "@/components/notification-bell"
 import { ProfileMenu } from "@/components/profile-menu"
 
-// Hỏi đáp không phải mục điều hướng: mở bằng bong bóng nổi (components/chat/chat-bubble.tsx).
+// Hỏi đáp không phải trang: máy tính mở bằng bong bóng nổi (chat-bubble.tsx), điện thoại mở bằng nút giữa thanh dưới (bottom-nav.tsx).
 export const NAV = [
   { href: "/", label: "Trang chủ", icon: House },
   { href: "/vaccines", label: "Tiêm chủng", icon: Syringe },
   { href: "/growth", label: "Tăng trưởng", icon: ChartLine },
+  { href: "/profile", label: "Hồ sơ", icon: UserRound },
 ]
 
 export function Header() {
@@ -38,13 +39,13 @@ export function Header() {
             <ProfileMenu />
           </div>
         </div>
-        <nav aria-label="Điều hướng chính" className="grid grid-cols-3 gap-1 md:flex md:justify-center">
+        <nav aria-label="Điều hướng chính" className="hidden justify-center gap-1 md:flex">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
-              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 text-sm leading-none font-medium whitespace-nowrap text-muted-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary md:min-h-11 md:flex-row md:gap-2 md:px-5"
+              className="flex min-h-11 items-center gap-2 rounded-xl px-5 text-base font-medium whitespace-nowrap text-muted-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
             >
               <Icon className="size-5" aria-hidden="true" />
               {label}

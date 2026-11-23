@@ -33,6 +33,7 @@ chỉnh tay ở các điểm ghi "Lệch so với gợi ý". Stack: Next.js App 
 Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; kiểm tra tương phản riêng khi bật.
 
 ## Chữ
+- **Cỡ chữ khác nhau theo thiết bị**: máy tính dùng cỡ chuẩn (nội dung 16px); điện thoại được phép nhỏ hơn cho chữ phụ (nhãn thanh dưới, chú thích: 12px) nhưng **không nhỏ hơn 12px** (mock nhóm có chỗ 9–10px — không dùng). Vùng chạm luôn ≥ 44px.
 - Tiêu đề: **Be Vietnam Pro** 600/700. Nội dung: **Noto Sans** 400/500. Cả hai tải với subset `latin` + `vietnamese` (Geist mặc định KHÔNG đủ dấu tiếng Việt).
 - Cỡ: 14 (phụ) · **16 (nội dung, tối thiểu)** · 18 · 24 · 30. Line-height nội dung 1,6. Số liệu dùng `tabular-nums`.
 
@@ -42,12 +43,14 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - Header dính trên cùng; trên mobile có thanh điều hướng dưới (2 mục: Theo dõi, Hỏi đáp, có icon + chữ). Nội dung chừa `pb` cho thanh này.
 
 ## Cấu trúc màn hình (lấy cảm hứng từ ứng dụng tiêm chủng Long Châu)
-Điều hướng 3 mục **chỉ ở đầu trang** (hàng ngay dưới logo, mọi cỡ màn hình; không có thanh điều hướng dưới): **Trang chủ · Tiêm chủng · Tăng trưởng**. Mỗi trang một việc. **Hỏi đáp** không phải mục điều hướng mà là **bong bóng chat nổi** ở góc phải dưới.
+Điều hướng khác nhau theo thiết bị (mock di động của nhóm áp dụng cho **điện thoại**):
+- **Điện thoại (< 768px)**: thanh **dưới** cố định, 5 ô: Trang chủ · Tiêm chủng · **nút "Hỏi AI" nổi ở giữa** (mở khung chat) · Tăng trưởng · Hồ sơ. Không có hàng điều hướng ở đầu trang; bong bóng chat nổi bị ẩn vì đã có nút giữa.
+- **Máy tính (≥ 768px)**: hàng điều hướng **trên**, dưới logo (Trang chủ · Tiêm chủng · Tăng trưởng · Hồ sơ) + **bong bóng chat nổi** góc phải dưới; không có thanh dưới.
 - **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch **của bé đang xem** + **ảnh đại diện bé** (phải). Chạm ảnh đại diện mở danh sách hồ sơ để chọn bé (có dấu ✓ ở bé đang xem). Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
 - **Nền & khung giữa**: nền trang có ba vệt xanh ngọc rất nhạt; trên máy tính nội dung nằm trong một khung bo tròn mờ trắng để phần giữa không trống. Trang chủ mở đầu bằng **thẻ chào** màu `primary` ("Xin chào ba mẹ của Bé An", giới tính · tuổi).
-- **Trang chủ**: (1) **Việc cần làm** — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Cân nặng** — số lớn, mức thay đổi so với lần trước, kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
-- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
-- **Tăng trưởng**: tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
+- **Trang chủ**: (1) **Thẻ "Cần chú ý · N mục"** gom việc tiêm chủng (quá hạn, sắp đến hạn) và cảnh báo cân nặng; màu theo mức (đỏ / vàng / xanh "Mọi thứ đang ổn"), có "Xem chi tiết" (đã bỏ tiêu đề "Việc cần làm" cũ) — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Hai ô chỉ số**: Cân nặng (số lớn + nhãn Bình thường / Cần theo dõi / Nên khám) và Chiều cao (đã lưu; chưa đánh giá theo chuẩn WHO), kèm mức thay đổi so với lần đo trước và kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
+- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Có 5 kiểu ô: **Đã tiêm** (kèm ngày tiêm) · **Sắp đến hạn** (vàng) · **Quá hạn** (đỏ) · **Sắp tới** (xanh dương, mũi kế tiếp của bệnh đó, ghi "N ngày nữa") · **Chưa đến lịch** (nét đứt, xám); mũi không tồn tại hiện "—". Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
+- **Tăng trưởng**: hai ô chỉ số + tóm tắt bằng lời; chuyển qua lại **Cân nặng / Chiều cao** (chiều cao: biểu đồ đường + bảng, chưa có vùng chuẩn WHO nên không kết luận); form nhập cân nặng và/hoặc chiều cao; tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
 - **Chat** (bong bóng nổi; chạm để mở; trên điện thoại là cửa sổ kéo lên từ dưới, trên máy tính là hộp 420×640 góc phải; cuộc trò chuyện được giữ khi đóng/mở): Chat mở đầu bằng **lời chào của trợ lý** trong bong bóng bên trái ("Xin chào ba mẹ của Bé An! Mình là trợ lý PediSafe…"), không có đoạn hướng dẫn. Kết quả có 5 loại: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer; `clarify` = bong bóng hỏi lại + nút chọn nhanh (khi thiếu thông tin hoặc chỉ là lời chào); `child_status` = thẻ "Tình hình của Bé X" cho câu hỏi "cân nặng/tiêm chủng của bé có ổn không", mỗi mục có màu theo mức, lời giải thích và nút đi tới trang chi tiết.
 
 ## Trang bác sĩ (demo, `/doctor`)
@@ -78,3 +81,6 @@ Vai trò thứ hai, **tách hẳn khỏi giao diện phụ huynh** (layout riên
 
 ## Tránh
 Màu neon, gradient tím/hồng kiểu AI, hoạt ảnh nhiều, chữ < 14px, truyền đạt chỉ bằng màu, nút chỉ có icon không có nhãn.
+
+## Trang Hồ sơ (`/profile`)
+Thông tin cơ bản của bé đang xem (tên, giới tính, tuổi, ngày sinh), cân nặng và chiều cao mới nhất, tóm tắt tiêm chủng, nút cập nhật chỉ số. Là chỗ để thêm thông tin sức khỏe khác sau này (dị ứng, tiền sử bệnh…).

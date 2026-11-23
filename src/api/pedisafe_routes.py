@@ -4,7 +4,7 @@ import sqlite3
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src.agents.graph import get_chat_graph, run_chat
 from src.config import get_settings
@@ -54,6 +54,15 @@ def _points(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[t
     return [((date.fromisoformat(r["measured_on"]) - birth).days, r["weight_kg"]) for r in rows]
 
 
+def _heights(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[dict]:
+    birth = date.fromisoformat(child["birth_date"])
+    rows = conn.execute(
+        "SELECT measured_on, height_cm FROM height_measurements WHERE child_id = ? AND measured_on <= ? ORDER BY measured_on",
+        (child["id"], today.isoformat()),
+    ).fetchall()
+    return [{"age_days": (date.fromisoformat(r["measured_on"]) - birth).days, "height_cm": r["height_cm"]} for r in rows]
+
+
 def _flags(result: dict) -> list[dict]:
     return [{"code": c, "message": FLAG_TEXT[c]} for c in result["flags"]]
 
@@ -82,8 +91,17 @@ def list_children(today: date | None = None, conn: sqlite3.Connection = Depends(
 
 
 class MeasurementIn(BaseModel):
-    weight_kg: float = Field(..., gt=0.3, le=40)
+    """Một lần đo: cân nặng và/hoặc chiều cao (cần ít nhất một)."""
+
+    weight_kg: float | None = Field(default=None, gt=0.3, le=40)
+    height_cm: float | None = Field(default=None, ge=30, le=140)
     measured_on: date | None = Field(default=None, description="Mặc định là 'ngày demo' (today)")
+
+    @model_validator(mode="after")
+    def _at_least_one(self) -> "MeasurementIn":
+        if self.weight_kg is None and self.height_cm is None:
+            raise ValueError("Cần nhập cân nặng hoặc chiều cao")
+        return self
 
 
 @router.post("/children/{child_id}/measurements", status_code=201)
@@ -95,19 +113,29 @@ def add_measurement(child_id: int, body: MeasurementIn, today: date | None = Non
     age_days = (measured_on - date.fromisoformat(child["birth_date"])).days
     if not 0 <= age_days <= growth.MAX_AGE_DAYS:
         raise HTTPException(status_code=422, detail=f"Tuổi khi đo phải trong 0..{growth.MAX_AGE_DAYS} ngày (đang là {age_days})")
+    out: dict = {"child_id": child_id, "measured_on": measured_on.isoformat(), "age_days": age_days,
+                 "weight_kg": body.weight_kg, "height_cm": body.height_cm, "replaced": False,
+                 "z": None, "percentile": None, "flags": [], "case_id": None}
     # Mỗi bé một số đo mỗi ngày: nhập lại trong cùng ngày là SỬA số đo, không tạo điểm trùng.
-    replaced = conn.execute("DELETE FROM measurements WHERE child_id = ? AND measured_on = ?",
-                            (child_id, measured_on.isoformat())).rowcount > 0
-    conn.execute("INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
-                 (child_id, measured_on.isoformat(), body.weight_kg))
+    if body.weight_kg is not None:
+        out["replaced"] = conn.execute("DELETE FROM measurements WHERE child_id = ? AND measured_on = ?",
+                                       (child_id, measured_on.isoformat())).rowcount > 0
+        conn.execute("INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
+                     (child_id, measured_on.isoformat(), body.weight_kg))
+    if body.height_cm is not None:
+        out["height_replaced"] = conn.execute("DELETE FROM height_measurements WHERE child_id = ? AND measured_on = ?",
+                                              (child_id, measured_on.isoformat())).rowcount > 0
+        conn.execute("INSERT INTO height_measurements (child_id, measured_on, height_cm) VALUES (?, ?, ?)",
+                     (child_id, measured_on.isoformat(), body.height_cm))
     conn.commit()
-    pts = _points(conn, child, max(today, measured_on))
-    result = growth.assess(child["sex"], pts)
-    last = result["points"][-1]
-    warned = cases.growth_case_for(conn, child, pts, today, measured_on)  # cờ cảnh báo => tự báo bác sĩ
-    return {"child_id": child_id, "measured_on": measured_on.isoformat(), "age_days": age_days,
-            "weight_kg": body.weight_kg, "replaced": replaced, "z": round(last["z"], 2), "percentile": round(last["percentile"], 1),
-            "flags": _flags(result), "case_id": warned[0]["id"] if warned else None}
+    if body.weight_kg is not None:
+        pts = _points(conn, child, max(today, measured_on))
+        result = growth.assess(child["sex"], pts)
+        last = result["points"][-1]
+        warned = cases.growth_case_for(conn, child, pts, today, measured_on)  # cờ cảnh báo => tự báo bác sĩ
+        out.update(z=round(last["z"], 2), percentile=round(last["percentile"], 1), flags=_flags(result),
+                   case_id=warned[0]["id"] if warned else None)
+    return out
 
 
 @router.get("/children/{child_id}/measurements")
@@ -131,7 +159,8 @@ def growth_chart(child_id: int, today: date | None = None, conn: sqlite3.Connect
         summary = f"Bách phân vị {points[-1]['percentile']:.0f} so với trẻ cùng tuổi"
     return {"child": _child_out(child, today), "ages_days": ages,
             "curves": {str(p): v for p, v in growth.percentile_curves(child["sex"], ages).items()},
-            "points": points, "flags": _flags(result), "summary": summary}
+            "points": points, "flags": _flags(result), "summary": summary,
+            "height_points": _heights(conn, child, today)}
 
 
 @router.get("/children/{child_id}/vaccines")
@@ -191,6 +220,7 @@ def _child_context(conn: sqlite3.Connection, child: sqlite3.Row, today: date) ->
         "birth_date": child["birth_date"],
         "today": today.isoformat(),
         "growth": growth.assess(child["sex"], _points(conn, child, today)),
+        "heights": _heights(conn, child, today),
         "vaccines": _vaccine_status(conn, child, today),
     }
 

@@ -59,6 +59,24 @@ def growth_section(ctx: dict) -> dict:
     return {"heading": "Cân nặng", "headline": headline, "tone": tone, "link": link, "lines": lines}
 
 
+def height_section(ctx: dict) -> dict:
+    """Chiều cao: PediSafe lưu số đo nhưng CHƯA đánh giá theo chuẩn WHO (chưa có bảng chuẩn chiều cao), nên không kết luận bình thường/bất thường."""
+    name, heights = ctx["name"], ctx.get("heights", [])
+    link = {"label": "Xem chỉ số của bé", "href": "/growth"}
+    if not heights:
+        return {"heading": "Chiều cao", "tone": "info", "link": link,
+                "lines": [f"Chưa có số đo chiều cao nào của {name} trong PediSafe.",
+                          "Hãy thêm chiều cao ở mục Tăng trưởng để theo dõi."]}
+    last = heights[-1]
+    measured = date.fromisoformat(ctx["birth_date"]) + timedelta(days=last["age_days"])
+    lines = [f"Chiều cao mới nhất {_kg(last['height_cm'])} cm (đo ngày {_dm(measured)})."]
+    if len(heights) > 1:
+        diff = last["height_cm"] - heights[-2]["height_cm"]
+        lines.append(f"{'Cao thêm' if diff >= 0 else 'Thấp hơn'} {_kg(abs(diff))} cm so với lần đo trước.")
+    lines.append("PediSafe chưa đánh giá chiều cao theo chuẩn WHO. Hãy hỏi bác sĩ nhi để biết chiều cao của bé có phù hợp với tuổi không.")
+    return {"heading": "Chiều cao", "headline": f"{_kg(last['height_cm'])} cm", "tone": "info", "link": link, "lines": lines}
+
+
 def vaccine_section(ctx: dict) -> dict:
     name, items = ctx["name"], ctx["vaccines"]
     link = {"label": "Xem sổ tiêm chủng", "href": "/vaccines"}
@@ -88,6 +106,8 @@ def child_status(ctx: dict, intents: set[str]) -> dict:
     sections = []
     if "growth" in intents:
         sections.append(growth_section(ctx))
+    if "height" in intents or ("height_if_any" in intents and ctx.get("heights")):
+        sections.append(height_section(ctx))
     if "vaccine" in intents:
         sections.append(vaccine_section(ctx))
     order = {"ok": 0, "info": 0, "watch": 1, "alert": 2}

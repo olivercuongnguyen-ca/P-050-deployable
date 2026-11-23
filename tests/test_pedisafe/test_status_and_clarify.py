@@ -21,7 +21,9 @@ def test_smalltalk(text, expected):
     ("bé đã tiêm đủ chưa?", {"vaccine"}),
     ("mũi tiêm tiếp theo là khi nào", {"vaccine"}),
     ("bé có quá hạn mũi nào không", {"vaccine"}),
-    ("mọi thứ của bé có ổn không?", {"growth", "vaccine"}),
+    ("mọi thứ của bé có ổn không?", {"growth", "height_if_any", "vaccine"}),
+    ("bé cao bao nhiêu thì bình thường?", {"height"}),
+    ("chiều cao của bé có ổn không", {"height"}),
     ("bé bị sốt", set()), ("bé ho nhiều", set()), ("xin chào", set()),
 ])
 def test_stats_intents(text, expected):
@@ -106,3 +108,25 @@ async def test_greeting_and_thanks():
 async def test_red_flag_beats_status_and_clarify():
     r = await run_chat("bé 2 tháng sốt 38,5 độ, cân nặng có bình thường không?", graph=_graph(), child_ctx=_ctx([], [], []))
     assert r["type"] == "emergency"
+
+
+def test_height_section_never_claims_normal_or_abnormal():
+    none = status.height_section({"name": "Bé Bảo", "birth_date": "2025-09-21", "heights": []})
+    assert none["tone"] == "info" and "Chưa có số đo chiều cao" in none["lines"][0]
+    two = status.height_section({"name": "Bé Bảo", "birth_date": "2025-09-21",
+                                 "heights": [{"age_days": 300, "height_cm": 70.0}, {"age_days": 420, "height_cm": 76.5}]})
+    text = " ".join(two["lines"])
+    assert "76,5 cm" in text and "Cao thêm 6,5 cm" in text and "chưa đánh giá chiều cao theo chuẩn WHO" in text
+    assert "bình thường" not in text.lower() and two["tone"] == "info"
+
+
+async def test_pipeline_height_question_and_everything_question():
+    ctx = _ctx([{"age_days": 400, "weight_kg": 9.5, "z": 0.1, "percentile": 54}], [], [_vac("done")])
+    ctx["heights"] = []
+    r = await run_chat("chiều cao của bé có bình thường không?", 14, graph=_graph(), child_ctx=ctx)
+    assert [s["heading"] for s in r["sections"]] == ["Chiều cao"]
+    every = await run_chat("mọi thứ của bé ổn không?", 14, graph=_graph(), child_ctx=ctx)
+    assert [s["heading"] for s in every["sections"]] == ["Cân nặng", "Tiêm chủng"]  # chưa có chiều cao: không thêm mục trống
+    ctx["heights"] = [{"age_days": 420, "height_cm": 76.5}]
+    every2 = await run_chat("mọi thứ của bé ổn không?", 14, graph=_graph(), child_ctx=ctx)
+    assert [s["heading"] for s in every2["sections"]] == ["Cân nặng", "Chiều cao", "Tiêm chủng"]

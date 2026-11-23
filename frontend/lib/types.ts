@@ -40,15 +40,18 @@ export type GrowthChartData = {
   points: GrowthPoint[]
   flags: { code: string; message: string }[]
   summary: string | null
+  height_points: { age_days: number; height_cm: number }[]
 }
 
 export type MeasurementSaved = {
   case_id: number | null
   replaced: boolean
-  weight_kg: number
+  height_replaced?: boolean
+  weight_kg: number | null
+  height_cm: number | null
   age_days: number
-  z: number
-  percentile: number
+  z: number | null
+  percentile: number | null
   flags: { code: string; message: string }[]
 }
 
