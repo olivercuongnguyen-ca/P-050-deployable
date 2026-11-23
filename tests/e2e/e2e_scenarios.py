@@ -37,7 +37,7 @@ def bell_count(page: Page) -> int:
 def open_page(page: Page, path: str, ready_text: str) -> None:
     page.goto(f"{BASE}{path}")
     page.wait_for_load_state("networkidle")
-    expect(page.get_by_text(ready_text).first).to_be_visible(timeout=15000)
+    expect(page.get_by_text(ready_text).filter(visible=True).first).to_be_visible(timeout=15000)
 
 
 def pick_child(page: Page, name: str) -> None:
@@ -106,7 +106,7 @@ def scenario_1(page: Page) -> None:
     check("S1 trang chủ có thẻ chào theo bé đang xem", True)
     expect(page.get_by_text(re.compile(r"Cần chú ý · \d+ mục"))).to_be_visible(timeout=8000)
     check("S1 trang chủ có thẻ 'Cần chú ý · N mục'", True)
-    expect(page.get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
+    expect(page.locator('section[aria-label="Cần chú ý"]').get_by_text(re.compile(r"Còn 5 ngày nữa \(\d\d/\d\d\) đến lịch tiêm"))).to_be_visible(timeout=8000)
     check("S1 trang chủ có câu 'Việc cần làm' dễ hiểu", True)
     page.get_by_role("link", name=re.compile("Xem chi tiết")).click()
     expect(page.get_by_text("Các mốc tiêm theo tuổi")).to_be_visible()
@@ -168,6 +168,18 @@ def scenario_2(page: Page) -> None:
     check("S2 có điểm số đo của bé", chart.locator(".recharts-dot").count() >= 4)
     page.screenshot(path=f"{SHOTS}/s2_growth.png", full_page=True)
 
+    check("S2 trang Tăng trưởng không còn form nhập số đo (đã tách thành trang riêng)", page.locator("#weight").count() == 0)
+    expect(page.get_by_role("link", name="+ Thêm chỉ số")).to_be_visible()
+    rows_start = page.locator("table tbody tr").count()
+
+    # --- Trang "Thêm chỉ số" riêng: vào từ nút trên trang Tăng trưởng ---
+    page.get_by_role("link", name="+ Thêm chỉ số").click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
+    expect(page).to_have_url(re.compile("/indices$"))
+    check("S2 nút '+ Thêm chỉ số' ở trang Tăng trưởng mở trang riêng /indices", True)
+    expect(page.get_by_text(re.compile(r"Lần đo gần nhất: .* kg \(\d\d/\d\d\)"))).to_be_visible(timeout=8000)
+    check("S2 trang nhập chỉ số hiện lần đo gần nhất làm gợi ý", True)
+
     page.fill("#weight", "abc")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text("Nhập cân nặng từ 0,4 đến 40 kg")).to_be_visible()
@@ -183,28 +195,35 @@ def scenario_2(page: Page) -> None:
     page.fill("#height", "76,5")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã lưu chiều cao 76\.5 cm"))).to_be_visible(timeout=8000)
-    expect(page.get_by_role("tab", name="Chiều cao")).to_have_attribute("aria-selected", "true")
+    page.get_by_role("link", name="Xem biểu đồ").click()
+    expect(page.get_by_role("tab", name="Chiều cao")).to_have_attribute("aria-selected", "true", timeout=8000)
     expect(page.locator('[role="img"][aria-label*="Biểu đồ chiều cao"]').locator(".recharts-dot")).to_have_count(1, timeout=8000)
-    expect(page.get_by_text("Chưa đánh giá")).to_have_count(0)
-    check("S2 lưu chiều cao -> chuyển sang tab Chiều cao, có 1 điểm trên biểu đồ", True)
+    check("S2 lưu chiều cao -> 'Xem biểu đồ' mở đúng tab Chiều cao, có 1 điểm", True)
     check("S2 chiều cao: nói rõ chưa so sánh chuẩn WHO, không kết luận", page.get_by_text(re.compile("chưa có kết luận")).count() == 1)
     page.get_by_role("tab", name="Cân nặng").click()
 
-    # Nhập lại ngay trong ngày: thay số đo cũ, bảng tự mở, dòng mới được đánh dấu, điểm mới được phóng to.
+    # Nhập lại ngay trong ngày: thay số đo cũ; sang trang Tăng trưởng thì bảng tự mở, dòng mới được đánh dấu, điểm mới phóng to.
+    page.get_by_role("link", name="+ Thêm chỉ số").first.click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
     page.fill("#weight", "9,2")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã cập nhật số đo trong ngày 9\.2 kg"))).to_be_visible(timeout=8000)
-    expect(page.locator("table tbody tr", has_text="Mới")).to_be_visible()
+    page.get_by_role("link", name="Xem biểu đồ").click()
+    expect(page.locator("table tbody tr", has_text="Mới")).to_be_visible(timeout=8000)
     check("S2 bảng số liệu tự mở, dòng mới có nhãn 'Mới'", True)
+    check("S2 nhập lại trong ngày không tạo dòng trùng", page.locator("table tbody tr").count() == rows_start, f"{rows_start} -> {page.locator('table tbody tr').count()}")
     check("S2 điểm mới trên biểu đồ được phóng to", chart.locator('circle[r="8"]').count() == 1)
 
     set_demo_date(page, (date.today() + timedelta(days=30)).isoformat())
-    expect(page.locator("#weight")).to_be_visible(timeout=10000)  # trang tải lại dữ liệu khi đổi ngày demo
+    expect(page.locator("table tbody tr").first).to_be_visible(timeout=10000)  # trang tải lại dữ liệu khi đổi ngày demo
     rows_before = page.locator("table tbody tr").count()
+    page.get_by_role("link", name="+ Thêm chỉ số").first.click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
     page.fill("#weight", "9,6")
     page.get_by_role("button", name="Lưu số đo").click()
     expect(page.get_by_text(re.compile(r"Đã lưu 9\.6 kg"))).to_be_visible(timeout=8000)
-    expect(page.locator("table td", has_text="9.6")).to_be_visible()
+    page.get_by_role("link", name="Xem biểu đồ").click()
+    expect(page.locator("table td", has_text="9.6")).to_be_visible(timeout=8000)
     check("S2 thêm số đo ở ngày khác -> thêm dòng mới", page.locator("table tbody tr").count() == rows_before + 1,
           f"{rows_before} -> {page.locator('table tbody tr').count()}")
     set_demo_date(page, date.today().isoformat())
@@ -216,6 +235,18 @@ def scenario_2(page: Page) -> None:
     check("S2 trang chủ không còn câu bách phân vị", home_card.get_by_text(re.compile("nặng hơn khoảng")).count() == 0)
     check("S2 trang chủ có hai ô Cân nặng / Chiều cao + nút 'Cập nhật chỉ số'",
           home_card.get_by_text("Chiều cao").count() >= 1 and page.get_by_role("link", name="Cập nhật chỉ số").count() == 1)
+    page.get_by_role("link", name="Cập nhật chỉ số").click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
+    check("S2 từ trang chủ, 'Cập nhật chỉ số' mở trang Thêm chỉ số", True)
+    go_nav(page, "Hồ sơ")
+    expect(page.get_by_role("heading", name="Hồ sơ của bé")).to_be_visible(timeout=8000)
+    page.get_by_role("link", name="Cập nhật chỉ số").click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
+    check("S2 từ trang Hồ sơ, 'Cập nhật chỉ số' cũng mở trang Thêm chỉ số", True)
+    go_nav(page, "Trang chủ")
+    page.get_by_role("link", name="Thêm chỉ số").first.click()
+    expect(page.get_by_role("heading", name="Thêm chỉ số")).to_be_visible(timeout=8000)
+    check("S2 lối tắt 'Thêm chỉ số' trên trang chủ (điện thoại) mở trang Thêm chỉ số", True)
 
 
 def scenario_3(page: Page) -> None:
@@ -228,7 +259,10 @@ def scenario_3(page: Page) -> None:
     check("S3 bấm bong bóng nổi -> mở khung hỏi đáp", True)
     intro = page.get_by_role("dialog")
     check("S3 mở đầu bằng lời chào của trợ lý (không liệt kê điều bot không làm)",
-          "Xin chào ba mẹ" in intro.inner_text() and "không đưa liều" not in intro.inner_text() and "Mình là trợ lý PediSafe" in intro.inner_text())
+          "Xin chào ba mẹ" in intro.inner_text() and "không đưa liều" not in intro.inner_text() and "Mình là trợ lý PediSafe" in intro.inner_text()
+          and "Bạn có thể hỏi" not in intro.inner_text())
+    check("S3 chat đầy đủ màn hình trên điện thoại, có nút quay lại và nút 115 như mock",
+          intro.bounding_box()["width"] >= page.viewport_size["width"] - 1 and intro.get_by_role("link", name="Gọi cấp cứu 115").get_attribute("href") == "tel:115")
 
     def ask(text: str) -> None:
         page.fill("#chat-input", text)
@@ -288,7 +322,8 @@ def scenario_3(page: Page) -> None:
     page.get_by_role("button", name="Đóng hỏi đáp").click()
 
     open_page(page, "/", "Xin chào ba mẹ")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
-    check("S3 trang chủ không còn ô lối tắt thừa (đã có thanh điều hướng trên cùng)", page.get_by_text("Sổ tiêm chủng", exact=True).count() == 0 and page.get_by_text("Gọi cấp cứu 115").count() == 0)
+    check("S3 trang chủ điện thoại có thẻ lối tắt đúng 4 nút: Hỏi AI, Sổ tiêm, Tăng trưởng, Thêm chỉ số", page.locator('section[aria-label="Lối tắt"]').get_by_text(re.compile("^(Hỏi AI|Sổ tiêm|Tăng trưởng|Thêm chỉ số)$")).count() == 4)
+    check("S3 không có nút 'Gọi cấp cứu 115' thừa ở trang chủ", page.get_by_text("Gọi cấp cứu 115").count() == 0)
     check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
 
 
@@ -379,6 +414,7 @@ def scenario_5(browser) -> None:
         check("S5 máy tính: chỉ thấy thanh điều hướng trên, 4 mục",
               top.count() == 1 and [t.strip() for t in top.locator("a").all_inner_texts()] == ["Trang chủ", "Tiêm chủng", "Tăng trưởng", "Hồ sơ"]
               and top.evaluate("e => getComputedStyle(e).position") != "fixed")
+        check("S5 máy tính: không có thẻ lối tắt (đã có thanh điều hướng trên cùng)", not page.locator('section[aria-label="Lối tắt"]').is_visible())
         check("S5 máy tính: không có nút 'Hỏi AI' giữa thanh dưới, có bong bóng chat nổi",
               page.get_by_role("button", name="Hỏi AI").count() == 0 and page.get_by_role("button", name="Mở hỏi đáp").is_visible())
         page.get_by_role("button", name="Mở hỏi đáp").click()
@@ -415,7 +451,7 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 check(f"{fn.__name__} chạy hết", False, " ".join(str(exc).splitlines()[:6])[:500])
                 page.screenshot(path=f"{SHOTS}/{fn.__name__}_failure.png", full_page=True)
-        for path in ("/", "/vaccines", "/growth", "/profile"):
+        for path in ("/", "/vaccines", "/growth", "/profile", "/indices"):
             no_horizontal_scroll(page, path)
         try:
             scenario_5(browser)

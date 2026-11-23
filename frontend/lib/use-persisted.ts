@@ -49,3 +49,15 @@ const noopSubscribe = () => () => {}
 export function useRealToday(toISO: (d: Date) => string): string {
   return useSyncExternalStore(noopSubscribe, () => toISO(new Date()), () => "")
 }
+
+/** Số phút kể từ epoch (Server render trả 0). Đổi mỗi phút: dùng để tính "vừa xong" mà không đọc giờ trong lúc render. */
+export function useNowMinute(): number {
+  return useSyncExternalStore(
+    (cb) => {
+      const id = setInterval(cb, 30_000)
+      return () => clearInterval(id)
+    },
+    () => Math.floor(Date.now() / 60_000),
+    () => 0,
+  )
+}

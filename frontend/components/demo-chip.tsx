@@ -11,7 +11,7 @@ import { formatDayMonth, toLocalISO } from "@/lib/format"
 import { useRealToday } from "@/lib/use-persisted"
 
 /** Chế độ demo: đổi "hôm nay" để trình diễn nhắc lịch tiêm. Gọn trong một chip để không làm phụ huynh bối rối. */
-export function DemoChip() {
+export function DemoChip({ onTeal = false }: { onTeal?: boolean }) {
   const { today, setToday } = useApp()
   const realToday = useRealToday(toLocalISO)
   const shifted = Boolean(today) && Boolean(realToday) && today !== realToday
@@ -22,7 +22,7 @@ export function DemoChip() {
         <Button
           variant={shifted ? "default" : "outline"}
           aria-label={shifted ? `Chế độ demo, đang giả lập ngày ${formatDayMonth(today)}` : "Chế độ demo"}
-          className="px-3"
+          className={`px-3 ${onTeal ? "max-md:border-white/30 max-md:bg-white/15 max-md:text-white max-md:hover:bg-white/25 max-md:hover:text-white" : ""}`}
         >
           <CalendarDays aria-hidden="true" />
           <span className="hidden sm:inline">{shifted ? `Demo: ${formatDayMonth(today)}` : "Chế độ demo"}</span>

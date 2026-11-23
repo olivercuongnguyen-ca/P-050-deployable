@@ -36,7 +36,7 @@ export function GrowthSummaryCard() {
           <VerdictBanner verdict={verdict} />
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <Link href="/growth#them-so-do">Cập nhật chỉ số</Link>
+              <Link href="/indices">Cập nhật chỉ số</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/growth">Xem biểu đồ</Link>

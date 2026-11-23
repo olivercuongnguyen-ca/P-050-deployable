@@ -1,21 +1,20 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { ChevronLeft, ShieldCheck } from "lucide-react"
+import Link from "next/link"
+import { useMemo, useState } from "react"
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from "recharts"
 
 import { useApp } from "@/components/app-provider"
-import { ChildLine } from "@/components/child-line"
 import { MetricTiles } from "@/components/metric-tiles"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { VerdictBanner } from "@/components/verdict-banner"
-import { addMeasurement } from "@/lib/api"
-import { addDays, formatDate, formatKg, shortName } from "@/lib/format"
+import { addDays, formatAgeFull, formatDate, formatKg, shortName } from "@/lib/format"
 import { growthVerdict, measurementLine } from "@/lib/growth-text"
-import { useGrowth } from "@/lib/hooks"
-import type { MeasurementSaved } from "@/lib/types"
+import { useGrowth, useVaccines } from "@/lib/hooks"
+import { useLastSaved } from "@/lib/last-saved"
+import { useNowMinute } from "@/lib/use-persisted"
 
 const DAYS_PER_MONTH = 30.4375
 const MONTH = (days: number) => days / DAYS_PER_MONTH
@@ -28,11 +27,19 @@ function niceAxis(values: number[], pad: number, step: number) {
 }
 
 export function GrowthPanel() {
-  const { child, today, refresh } = useApp()
-  const { data, error, reload } = useGrowth()
-  const [metric, setMetric] = useState<Metric>("weight")
-  const [highlight, setHighlight] = useState<{ age: number; weight: number } | null>(null) // số đo cân nặng vừa lưu
-  const [tableOpen, setTableOpen] = useState(false)
+  const { child, today } = useApp()
+  const { data, error } = useGrowth()
+  const vaccines = useVaccines()
+  const [lastSaved] = useLastSaved()
+  const nowMin = useNowMinute()
+  const [pickedMetric, setMetric] = useState<Metric | null>(null)
+  const [tableOpenPicked, setTableOpen] = useState<boolean | null>(null)
+  // Số đo vừa lưu ở trang "Thêm chỉ số" (trong 10 phút gần nhất): đánh dấu dòng/điểm mới, mở bảng và đúng tab.
+  const fresh = lastSaved && child && lastSaved.childId === child.id && nowMin * 60_000 - lastSaved.at < 10 * 60_000 ? lastSaved : null
+  const highlight = fresh && fresh.weight !== null ? { age: fresh.age, weight: fresh.weight } : null
+  const metric: Metric = pickedMetric ?? fresh?.metric ?? "weight"
+  const tableOpen = tableOpenPicked ?? Boolean(fresh)
+  const overdue = vaccines.data?.filter((v) => v.status === "overdue").length ?? 0
 
   const view = useMemo(() => {
     if (!data) return null
@@ -79,13 +86,7 @@ export function GrowthPanel() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold">Tăng trưởng</h1>
-        <p className="text-muted-foreground">
-          <ChildLine />
-        </p>
-        <p className="text-muted-foreground">Cân nặng của bé so với chuẩn tăng trưởng của WHO.</p>
-      </div>
+      <h1 className="sr-only">Tăng trưởng</h1>
       {error && (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
           {error}
@@ -95,11 +96,51 @@ export function GrowthPanel() {
         <Skeleton className="h-72 w-full" aria-busy="true" />
       ) : (
         <>
-          <section aria-label="Tóm tắt" className="flex flex-col gap-3">
-            <MetricTiles data={data} child={child} />
-            {latest && <p className="text-muted-foreground">{measurementLine(child.birth_date, today, latest, prev)}</p>}
-            <VerdictBanner verdict={verdict} />
+          <section aria-label="Tóm tắt" className="-mx-4 -mt-6 flex flex-col gap-4 md:mx-0 md:mt-0">
+            <div className="flex flex-col items-center gap-3 bg-linear-to-b from-[#e6f9fb] to-transparent px-4 pt-3 pb-2 md:rounded-2xl">
+              <div className="flex w-full items-center justify-between">
+                <Link href="/" aria-label="Quay lại" className="grid size-11 place-items-center rounded-full border bg-card hover:bg-muted">
+                  <ChevronLeft className="size-5" aria-hidden="true" />
+                </Link>
+                <span className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
+                  {name}
+                </span>
+                <Link href="/indices" className="flex min-h-11 items-center rounded-full border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted">
+                  + Thêm
+                </Link>
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <div className={`min-w-24 rounded-xl border bg-card p-2.5 text-center shadow-sm ${overdue ? "border-warning/40" : "border-success/40"}`}>
+                  <p className="text-xs font-semibold text-muted-foreground">Tiêm chủng</p>
+                  <p className={`text-sm font-bold ${overdue ? "text-warning" : "text-success"}`}>{overdue ? `${overdue} mũi trễ` : "Không trễ mũi nào"}</p>
+                </div>
+                <div className="flex size-24 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] border-primary bg-radial from-white to-[#ccfbf1] shadow-md">
+                  <ShieldCheck className="size-8 text-primary" aria-hidden="true" />
+                  <span className="text-xs font-bold text-primary">WHO</span>
+                </div>
+                <div className="min-w-24 rounded-xl border bg-card p-2.5 text-center shadow-sm">
+                  <p className="text-xs font-semibold text-muted-foreground">Chiều cao</p>
+                  <p className="text-sm font-bold text-info">{data.height_points.at(-1) ? `${formatKg(data.height_points.at(-1)!.height_cm)} cm` : "Chưa có"}</p>
+                </div>
+              </div>
+              <Link href="/profile" className="flex min-h-11 items-center rounded-full border border-primary/30 bg-card px-5 text-sm font-bold text-primary shadow-sm">
+                {formatAgeFull(child.birth_date, today)} ›
+              </Link>
+            </div>
+            <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 max-md:mx-4">
+              <MetricTiles data={data} child={child} />
+              {latest && <p className="text-muted-foreground">{measurementLine(child.birth_date, today, latest, prev)}</p>}
+              <VerdictBanner verdict={verdict} />
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">Cập nhật định kỳ để theo dõi sớm dấu hiệu chững cân.</p>
+                <Button asChild className="shrink-0 rounded-full">
+                  <Link href="/indices">+ Thêm chỉ số</Link>
+                </Button>
+              </div>
+            </div>
           </section>
+
+          <p className="text-muted-foreground max-md:px-0">Cân nặng của bé so với chuẩn tăng trưởng của WHO.</p>
 
           <div role="tablist" aria-label="Chọn chỉ số" className="flex gap-2">
             {(["weight", "height"] as const).map((m) => (
@@ -232,16 +273,6 @@ export function GrowthPanel() {
             </section>
           )}
 
-          <MeasurementForm
-            onSaved={(r) => {
-              if (r.weight_kg !== null) setHighlight({ age: r.age_days, weight: r.weight_kg })
-              setMetric(r.weight_kg !== null ? "weight" : "height")
-              setTableOpen(true)
-              reload()
-              refresh()
-            }}
-          />
-
           <details className="rounded-lg border p-3" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
             <summary className="min-h-11 cursor-pointer py-2 font-medium">Bảng số liệu chi tiết</summary>
             <div className="overflow-x-auto">
@@ -303,113 +334,5 @@ export function GrowthPanel() {
         </>
       )}
     </div>
-  )
-}
-
-function MeasurementForm({ onSaved }: { onSaved: (r: MeasurementSaved) => void }) {
-  const { child, today } = useApp()
-  const [weight, setWeight] = useState("")
-  const [height, setHeight] = useState("")
-  const [date, setDate] = useState("")
-  const [errors, setErrors] = useState<{ weight?: string; height?: string; both?: string }>({})
-  const [formError, setFormError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-  const msgRef = useRef<HTMLDivElement>(null)
-
-  const num = (v: string) => Number(v.replace(",", "."))
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setSaved(null)
-    setFormError(null)
-    const next: typeof errors = {}
-    const w = weight.trim() ? num(weight) : null
-    const h = height.trim() ? num(height) : null
-    if (w === null && h === null) next.both = "Nhập cân nặng hoặc chiều cao (hoặc cả hai)."
-    if (w !== null && (Number.isNaN(w) || w <= 0.3 || w > 40)) next.weight = "Nhập cân nặng từ 0,4 đến 40 kg, ví dụ 9,6."
-    if (h !== null && (Number.isNaN(h) || h < 30 || h > 140)) next.height = "Nhập chiều cao từ 30 đến 140 cm, ví dụ 76,5."
-    setErrors(next)
-    if (Object.keys(next).length || !child) return
-    setSaving(true)
-    try {
-      const r = await addMeasurement(child.id, { weightKg: w, heightCm: h }, date || today, today)
-      const parts: string[] = []
-      if (r.weight_kg !== null) parts.push(`${r.replaced ? "Đã cập nhật số đo trong ngày" : "Đã lưu"} ${r.weight_kg} kg`)
-      if (r.height_cm !== null)
-        parts.push(r.weight_kg !== null ? `chiều cao ${r.height_cm} cm` : `${r.height_replaced ? "Đã cập nhật chiều cao trong ngày" : "Đã lưu chiều cao"} ${r.height_cm} cm`)
-      setSaved(
-        `${parts.join(" và ")}. Biểu đồ và bảng số liệu đã cập nhật.` +
-          (r.case_id ? " Cân nặng có cảnh báo nên PediSafe đã gửi thông tin cho bác sĩ." : ""),
-      )
-      setWeight("")
-      setHeight("")
-      onSaved(r)
-      requestAnimationFrame(() => msgRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }))
-    } catch (err) {
-      setFormError((err as Error).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <form id="them-so-do" onSubmit={submit} noValidate className="flex scroll-mt-24 flex-col gap-3 rounded-xl border bg-card p-4">
-      <p className="font-heading font-semibold">Thêm số đo mới</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="weight">Cân nặng (kg)</Label>
-          <Input
-            id="weight"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="Ví dụ 9,6"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            aria-invalid={errors.weight ? true : undefined}
-            aria-describedby={errors.weight ? "weight-error" : undefined}
-          />
-          {errors.weight && (
-            <p id="weight-error" className="text-sm text-destructive">
-              {errors.weight}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="height">Chiều cao (cm)</Label>
-          <Input
-            id="height"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="Ví dụ 76,5"
-            value={height}
-            onChange={(e) => setHeight(e.target.value)}
-            aria-invalid={errors.height ? true : undefined}
-            aria-describedby={errors.height ? "height-error" : undefined}
-          />
-          {errors.height && (
-            <p id="height-error" className="text-sm text-destructive">
-              {errors.height}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="measured-on">Ngày đo</Label>
-          <Input id="measured-on" type="date" value={date || today} onChange={(e) => setDate(e.target.value)} />
-        </div>
-      </div>
-      {errors.both && (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.both}
-        </p>
-      )}
-      <div ref={msgRef} aria-live="polite" className="scroll-mb-28 empty:hidden">
-        {saved && <p className="rounded-lg bg-success-soft p-3 font-medium text-success">{saved}</p>}
-        {formError && <p className="rounded-lg bg-destructive/10 p-3 text-destructive">{formError}</p>}
-      </div>
-      <Button type="submit" disabled={saving} className="sm:w-fit">
-        {saving ? "Đang lưu…" : "Lưu số đo"}
-      </Button>
-    </form>
   )
 }
