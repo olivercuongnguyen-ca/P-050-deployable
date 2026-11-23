@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # LLM — cascade router: mỗi task type một model (bài học cost-management:
     # không đốt model mạnh cho việc classify). Judge PHẢI khác model generator
     # để tránh self-preference bias (bài học team 002 — eval judge riêng).
-    llm_provider: str = "openai"  # "openai", "groq", "gemini", "google", "anthropic"
+    llm_provider: Literal["openai", "groq", "gemini", "google", "anthropic"] = "openai"
     openai_api_key: str = ""
     groq_api_key: str = ""
     google_api_key: str = ""

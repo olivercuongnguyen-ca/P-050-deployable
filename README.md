@@ -83,44 +83,51 @@ PediSafe AI tuân thủ nguyên tắc y đức và an toàn lâm sàng nghiêm n
 
 ## 4. Tài liệu Chi tiết trong Repository
 
+- 🏗️ **[Kiến trúc Hệ thống (Architecture Document)](ARCHITECTURE.md)** & **[Sơ đồ Kiến trúc & Luồng Dữ liệu](docs/architecture_diagram.md)**: Tổng quan thành phần, LangGraph routing, Sequence Flow và mô hình dữ liệu ER chuẩn HL7 FHIR R4.
 - 📖 **[Hướng dẫn sử dụng chi tiết (User Guide)](docs/USER_GUIDE.md)**: Hướng dẫn chi tiết từng bước cho 2 vai trò: **Phụ huynh (Parent Portal)** và **Bác sĩ Nhi khoa (HITL Console)**.
 - 📚 **[Nguồn tra cứu y khoa & Chuẩn lâm sàng](docs/MEDICAL_SOURCES.md)**: Tổng hợp cơ sở khoa học, phác đồ Bộ Y tế, chuẩn WHO LMS, bảng chống chỉ định thuốc DDInter và đặc tả tài nguyên HL7 FHIR R4.
 - 📊 **[Ma trận Nguồn Dữ liệu Lâm sàng (Google Sheets)](https://docs.google.com/spreadsheets/d/1gTcVr8zutNtUdpBeTMOS-gp9FDZ9PT2nHB1Bu3l8do8/edit?gid=0#gid=0)**: Bảng kiểm kê 22 nguồn văn bản quy phạm pháp luật, phác đồ điều trị Bộ Y tế và tài liệu chuẩn quốc tế (Bản lưu offline: [`docs/data_sources_catalog.csv`](docs/data_sources_catalog.csv)).
 - 📋 **[Báo cáo Tổng hợp & PRD Đề tài VMEC-14](Report/Gate01_Brief_PRD_WireframeUIFlow.md)**: Tài liệu đặc tả kỹ thuật, User Stories, bảng tham số và lộ trình 4 giai đoạn.
-- 🎨 **[Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)**: Bản thiết kế màn hình và sơ đồ tương tác.
+- 🎨 **[Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)** & **[Mobile Wireframes HTML Preview](Report/Mobile_Wireframes_Preview.html)**: Bản thiết kế màn hình Desktop/Mobile và sơ đồ tương tác.
 
 ---
 
 ## 5. Cấu trúc Thư mục Dự án
 
 ```
-d:/P-050/
+P-050/
+├── ARCHITECTURE.md               # Tài liệu kiến trúc hệ thống & ADR
+├── PROJECT_CONTEXT.md            # Quick Rehydrate & Current Invariants
 ├── docs/
 │   ├── USER_GUIDE.md             # Hướng dẫn sử dụng cho Phụ huynh & Bác sĩ
 │   ├── MEDICAL_SOURCES.md        # Nguồn tra cứu y khoa, phác đồ BYT & chuẩn FHIR R4
 │   ├── data_sources_catalog.csv  # Bảng kiểm kê 22 nguồn dữ liệu y tế (offline snapshot)
-│   └── architecture_diagram.md   # Sơ đồ kiến trúc hệ thống
+│   └── architecture_diagram.md   # Sơ đồ kiến trúc hệ thống (Components, Data Flow, ER)
 ├── Report/
 │   ├── Gate01_Brief_PRD_WireframeUIFlow.md # Hồ sơ PRD & đặc tả chi tiết VMEC-14
-│   └── Wireframes&UIFlow@.png   # Ảnh chụp tổng quan Wireframes
+│   ├── Mobile_Wireframes_Preview.html      # Bản xem trước giao diện Mobile
+│   └── Wireframes&UIFlow@.png              # Ảnh chụp tổng quan Wireframes
 ├── prompts/                      # External Prompts (system_prompt.md, safeguards.md...)
+├── scripts/
+│   ├── setup_hooks.ps1 / .sh     # Cài AI usage logging hook bắt buộc của khóa học
+│   └── sync_google_sheet.py      # Đồng bộ Ma trận Nguồn Dữ liệu từ Google Sheets
 ├── src/
-│   ├── agents/                   # LangGraph Orchestration
-│   │   ├── graph.py              # StateGraph (Triage -> Supervisor -> Tools -> Output)
-│   │   ├── state.py              # TypedDict Schema lưu ngữ cảnh trẻ & hội thoại
-│   │   ├── guardrails.py         # Bộ lọc Input/Output chặn liều thuốc
-│   │   ├── nodes/                # Các node xử lý (safety, reason, act, triage, hitl...)
-│   │   └── tools/                # Deterministic tools (growth, vaccine, contraindication)
+│   ├── agents/                   # LangGraph Orchestration (ReAct + HITL + Guardrails)
+│   │   ├── graph.py              # StateGraph (guardrail -> reason -> act -> assess -> finalize)
+│   │   ├── state.py              # AgentState TypedDict
+│   │   ├── guardrails.py         # Bộ lọc Input/Output & Schema validation
+│   │   ├── nodes/                # reason, act, assess, human_review, finalize, safety...
+│   │   └── tools/                # @tool registry (knowledge, risky_tools, mcp_tool; MVP tools đang tích hợp từ feat/mvp-core)
 │   ├── api/
 │   │   └── routes.py             # FastAPI REST endpoints
 │   ├── models/
-│   │   └── schemas.py            # Pydantic schemas (FHIR R4 serializable)
+│   │   └── schemas.py            # Pydantic schemas
 │   ├── services/
-│   │   └── llm.py                # Multi-provider LLM router (OpenAI, Gemini, Groq)
+│   │   └── llm.py                # Multi-provider LLM router (OpenAI, Gemini, Groq, Anthropic)
 │   ├── config.py                 # Pydantic Settings
 │   └── main.py                   # FastAPI Application Entrypoint
 ├── eval/                         # Golden Dataset & Đánh giá an toàn lâm sàng
-│   └── run_eval.py               # Runner kiểm thử Benchmark y tế
+│   └── run_eval.py               # Runner kiểm thử Benchmark (hỗ trợ chế độ offline & LLM thật)
 ├── tests/                        # Pytest Unit & Integration tests
 ├── .env.example                  # File mẫu cấu hình biến môi trường
 ├── Makefile                      # Lệnh tắt chạy test, run, lint, eval
@@ -164,14 +171,28 @@ cp .env.example .env
 
 Mở `.env` và thiết lập các thông số chính:
 ```ini
-LLM_PROVIDER=openai           # Hoặc: gemini, groq, anthropic
+LLM_PROVIDER=openai           # Hoặc: gemini, google, groq, anthropic
 OPENAI_API_KEY=sk-...         # Không bắt buộc nếu chạy mock-first
-GOOGLE_API_KEY=...            # Nếu dùng Gemini
+GOOGLE_API_KEY=...            # Nếu dùng Gemini / Google
 GROQ_API_KEY=...              # Nếu dùng Groq
+ANTHROPIC_API_KEY=...         # Nếu dùng Anthropic
+AI_LOG_API_KEY=...            # Key cá nhân lấy từ dashboard Phoenix để gửi AI usage log
 ```
 *(Lưu ý: Hệ thống hỗ trợ chế độ **Mock-first**, cho phép khởi chạy và test toàn bộ logic quy tắc y tế ngay cả khi chưa có API key LLM).*
 
-### 6.4. Chạy Ứng dụng Backend
+### 6.4. Cài hook ghi log AI (bắt buộc cho chấm điểm khóa học)
+
+Chạy một lần sau khi clone để kích hoạt auto-logging vào `.ai-log/` và pre-push hook:
+
+```bash
+# Linux / macOS / Git Bash
+bash scripts/setup_hooks.sh
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File scripts\setup_hooks.ps1
+```
+
+### 6.5. Chạy Ứng dụng Backend
 
 ```bash
 # Khởi chạy server FastAPI (mặc định cổng 8000)
@@ -180,7 +201,7 @@ uvicorn src.main:app --reload --port 8000
 - **Swagger API Documentation:** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
-### 6.5. Chạy Kiểm thử (Unit Test & Eval)
+### 6.6. Chạy Kiểm thử (Unit Test & Eval)
 
 ```bash
 # Chạy toàn bộ test cases kiểm tra an toàn y khoa
@@ -190,18 +211,19 @@ pytest tests/ -v
 python eval/run_eval.py
 
 # Kiểm tra định dạng code với Ruff
-ruff check .
+ruff check src/ tests/
 ```
 
 ---
 
 ## 7. Phân công Công việc Nhóm (Sprint Goal)
 
-| Thành viên | Trách nhiệm chính (Deliverables) | Tiến độ & Trọng tâm |
+| Thành viên | Trách nhiệm chính (Deliverables) | Trọng tâm |
 | :--- | :--- | :--- |
-| **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Hoàn thiện `README.md` dự án.<br>• Biên soạn Hướng dẫn sử dụng (`USER_GUIDE.md`) cho Phụ huynh & Bác sĩ HITL.<br>• Tổng hợp danh mục Nguồn tra cứu y khoa & Chuẩn lâm sàng (`MEDICAL_SOURCES.md`). | Hoàn thành bộ tài liệu cơ bản, chờ nghiệm thu nội bộ. |
-| **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng 5 test case manual & Golden Dataset kiểm thử an toàn.<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & Bảng số liệu tăng trưởng (Việt Nam & WHO) định dạng `.csv`. | Đang thực hiện theo kế hoạch sprint. |
-| **Trung** | **Đặc tả Sản phẩm & Nghiệp vụ (PRD & Business Lead):**<br>• Cập nhật và tinh chỉnh Product Requirements Document (PRD).<br>• Hoàn thiện các tiêu chí nghiệm thu lâm sàng (Acceptance Criteria). | Đang đồng bộ hóa với Wireframes & UI Flow. |
+| **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Hoàn thiện `README.md` dự án.<br>• Biên soạn Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Bác sĩ HITL.<br>• Tổng hợp danh mục Nguồn tra cứu y khoa & Chuẩn lâm sàng (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`). | Chuẩn hóa tài liệu & ma trận nguồn dữ liệu y khoa. |
+| **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng 5 test case manual & Golden Dataset kiểm thử an toàn.<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & Bảng số liệu tăng trưởng (Việt Nam & WHO) định dạng `.csv`. | Kiểm thử an toàn & chuẩn hóa bộ dữ liệu eval/corpus. |
+| **Trung** | **Đặc tả Sản phẩm, Thiết kế & Kiến trúc (PRD, UX & Architecture Lead):**<br>• Cập nhật và chuẩn hóa Product Requirements Document (PRD) & tiêu chí nghiệm thu (Acceptance Criteria).<br>• Thiết kế Figma Wireframes, Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`).<br>• Hoàn thiện `ARCHITECTURE.md` & `docs/architecture_diagram.md`. | Đồng bộ PRD, Wireframes & kiến trúc hệ thống. |
+| **Cương** | **MVP Core (Backend & Frontend Implementation Lead):**<br>• Xây dựng lõi tất định: Chặn hỏi liều thuốc, theo dõi lịch tiêm/tăng trưởng WHO LMS, cảnh báo cờ đỏ cấp cứu.<br>• Phát triển backend/frontend MVP & luồng HITL Bác sĩ (`feat/mvp-core`). | Hoàn thiện sản phẩm MVP chạy được End-to-End. |
 
 ---
 
