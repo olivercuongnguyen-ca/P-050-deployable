@@ -11,6 +11,7 @@ langgraph>=1.2.0
 # Chọn provider theo model đội dùng (đủ cả 3 để học viên đổi model không đổi code flow):
 langchain-openai>=1.6.0        # GPT series
 langchain-anthropic>=1.7.0     # Claude series
+anthropic>=1.0.0               # PediSafe: SDK Anthropic trực tiếp (src/services/llm.py)
 # langchain-google-genai>=4.4.0 # Gemini series (uncomment nếu dùng)
 
 # Database (uncomment as needed)

@@ -1,0 +1,80 @@
+# PediSafe — Design System
+
+Nguồn: skill `ui-ux-pro-max` (`--design-system` cho "pediatric child health parents calm trustworthy healthcare"),
+chỉnh tay ở các điểm ghi "Lệch so với gợi ý". Stack: Next.js App Router + shadcn/ui (Radix, preset Nova) + Tailwind v4.
+
+## Nguyên tắc
+- **Bình tĩnh, đáng tin, không gây hoảng**: nền xanh ngọc rất nhạt, thẻ trắng viền mảnh, ít bóng, chuyển động tối thiểu.
+- **Mobile-first** (375px trước), nội dung chính một cột; từ `lg` hai cột (Tiêm chủng | Tăng trưởng). Không cuộn ngang.
+- **Màu không bao giờ là tín hiệu duy nhất**: mọi trạng thái có icon + chữ (Đã tiêm ✓, Sắp đến hạn ⏰, Quá hạn ⚠).
+- **Một hành động chính mỗi màn hình**; cấp cứu là ngoại lệ duy nhất được dùng màu đỏ đặc + nút Gọi 115.
+- Số liệu y khoa luôn có **nguồn**; câu trả lời luôn kèm disclaimer.
+
+## Lệch so với gợi ý của skill
+| Gợi ý | Dùng | Vì sao |
+|---|---|---|
+| Phong cách Neumorphism | Thẻ phẳng, viền 1px, bóng rất nhẹ | Skill tự gắn `accessibility risk: high`; neumorphism khó đạt tương phản viền/focus |
+| Primary `#0891B2` + chữ đen | Primary `#0E7490` + chữ trắng (5,4:1) | `#0891B2` với chữ trắng chỉ 3,7:1; đổi sang cyan-700 |
+| Accent `#059669` | `#047857` | Chữ trắng trên `#059669` chỉ 3,8:1 |
+
+## Màu (token ngữ nghĩa — định nghĩa ở `app/globals.css`, KHÔNG dùng hex trong component)
+| Token | Sáng | Dùng cho |
+|---|---|---|
+| `background` | `#F4FAFB` | nền trang |
+| `foreground` | `#0F3A4A` | chữ chính (≈ 11:1) |
+| `card` | `#FFFFFF` | thẻ |
+| `primary` / `primary-foreground` | `#0E7490` / `#FFFFFF` | nút chính, liên kết, điểm của bé trên biểu đồ |
+| `muted-foreground` | `#4B6572` | chữ phụ (≥ 5:1 trên nền và thẻ) |
+| `border` / `input` | `#CFE3EA` | viền thẻ, ô nhập |
+| `destructive` | `#B91C1C` | cờ đỏ / quá hạn (chữ trắng 6,5:1) |
+| `success` | `#047857` | đã tiêm |
+| `warning` (+ `warning-soft`) | `#92400E` trên `#FEF3C7` | sắp đến hạn, cảnh báo tăng trưởng (7:1) |
+
+Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; kiểm tra tương phản riêng khi bật.
+
+## Chữ
+- Tiêu đề: **Be Vietnam Pro** 600/700. Nội dung: **Noto Sans** 400/500. Cả hai tải với subset `latin` + `vietnamese` (Geist mặc định KHÔNG đủ dấu tiếng Việt).
+- Cỡ: 14 (phụ) · **16 (nội dung, tối thiểu)** · 18 · 24 · 30. Line-height nội dung 1,6. Số liệu dùng `tabular-nums`.
+
+## Khoảng cách, bo góc, chạm
+- Nhịp 4/8px. Gutter trang 16px (mobile) / 24px (≥ md). Container `max-w-5xl`.
+- Bo góc thẻ 16px, nút/ô nhập 12px. Vùng chạm tối thiểu **44×44px**, khoảng cách giữa các nút ≥ 8px.
+- Header dính trên cùng; trên mobile có thanh điều hướng dưới (2 mục: Theo dõi, Hỏi đáp, có icon + chữ). Nội dung chừa `pb` cho thanh này.
+
+## Cấu trúc màn hình (lấy cảm hứng từ ứng dụng tiêm chủng Long Châu)
+Điều hướng 3 mục **chỉ ở đầu trang** (hàng ngay dưới logo, mọi cỡ màn hình; không có thanh điều hướng dưới): **Trang chủ · Tiêm chủng · Tăng trưởng**. Mỗi trang một việc. **Hỏi đáp** không phải mục điều hướng mà là **bong bóng chat nổi** ở góc phải dưới.
+- **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch **của bé đang xem** + **ảnh đại diện bé** (phải). Chạm ảnh đại diện mở danh sách hồ sơ để chọn bé (có dấu ✓ ở bé đang xem). Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
+- **Nền & khung giữa**: nền trang có ba vệt xanh ngọc rất nhạt; trên máy tính nội dung nằm trong một khung bo tròn mờ trắng để phần giữa không trống. Trang chủ mở đầu bằng **thẻ chào** màu `primary` ("Xin chào ba mẹ của Bé An", giới tính · tuổi).
+- **Trang chủ**: (1) **Việc cần làm** — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Cân nặng** — số lớn, mức thay đổi so với lần trước, kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
+- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
+- **Tăng trưởng**: tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
+- **Chat** (bong bóng nổi; chạm để mở; trên điện thoại là cửa sổ kéo lên từ dưới, trên máy tính là hộp 420×640 góc phải; cuộc trò chuyện được giữ khi đóng/mở): Chat mở đầu bằng **lời chào của trợ lý** trong bong bóng bên trái ("Xin chào ba mẹ của Bé An! Mình là trợ lý PediSafe…"), không có đoạn hướng dẫn. Kết quả có 5 loại: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer; `clarify` = bong bóng hỏi lại + nút chọn nhanh (khi thiếu thông tin hoặc chỉ là lời chào); `child_status` = thẻ "Tình hình của Bé X" cho câu hỏi "cân nặng/tiêm chủng của bé có ổn không", mỗi mục có màu theo mức, lời giải thích và nút đi tới trang chi tiết.
+
+## Trang bác sĩ (demo, `/doctor`)
+Vai trò thứ hai, **tách hẳn khỏi giao diện phụ huynh** (layout riêng: không chọn bé, không điều hướng phụ huynh, không bong bóng chat).
+- **Một hồ sơ bác sĩ cố định** (hư cấu, "BS. Nguyễn Minh Anh"), không đăng nhập; có dòng ghi rõ đây là trang demo.
+- **Ca tự đến** khi: (1) tin nhắn của phụ huynh có dấu hiệu nguy hiểm (cờ đỏ) → ca **Khẩn cấp**; (2) số đo cân nặng có cờ cảnh báo → ca **Cảnh báo**. Cùng một câu trong 10 phút không tạo ca trùng.
+- **Kết nối trực tiếp** bằng cách hỏi lại máy chủ mỗi 4 giây (không cần WebSocket): chấm xanh "Đang kết nối · cập nhật hh:mm:ss"; ca mới vào có vòng sáng, nhãn "Ca mới vừa đến" và thanh thông báo.
+- Mỗi ca: mức (Khẩn cấp đỏ đặc / Cảnh báo vàng, có icon + chữ), trạng thái (Mới / Đã xem / Đã trả lời), bé + tuổi, lời nhắn gốc, lý do, cân nặng mới nhất, số mũi quá hạn. Bác sĩ **Đánh dấu đã xem** và **Nhắn cho phụ huynh** (có 3 mẫu trả lời nhanh). Ca khẩn cấp xếp trên cảnh báo; ca vừa trả lời vẫn hiện đến khi đổi bộ lọc.
+- **Phía phụ huynh** thấy ngay: trong banner đỏ của chat ("Đã báo cho BS. … đang chờ" → "đã xem" → lời nhắn của bác sĩ) và thẻ **Liên hệ bác sĩ** ở trang chủ; lưu số đo có cảnh báo thì có dòng "đã gửi thông tin cho bác sĩ".
+
+## Ngôn ngữ cho người không rành công nghệ
+- Nói về **bệnh**, không nói tên vắc xin ("Bại liệt", "5 bệnh: bạch hầu, ho gà…").
+- Mô tả mức độ bằng lời, giấu Z/bách phân vị/P3–P97 vào bảng chi tiết. Không dùng câu "nặng hơn N trong 100 bé" vì nghe không tự nhiên.
+- Tuổi viết như người nói: dưới 1 tuổi "1 tháng 25 ngày", 1–3 tuổi "14 tháng", từ 3 tuổi "3 tuổi 2 tháng".
+- Mỗi trạng thái luôn có icon + chữ + màu; chú giải hiện ngay dưới lưới. Cấp màu theo mức độ: chỉ **quá hạn** mới đỏ.
+- Mốc thời gian luôn nói rõ so với lúc nào: "so với lần đo ngày 21/08 (3 tháng trước)", không chỉ "lần trước".
+- Lời mở đầu của chat nói người dùng **nên hỏi gì** ("Bạn có thể hỏi cách chăm sóc bé khi…"), không liệt kê điều bot không làm.
+- Mọi thao tác ghi dữ liệu đều có đường lùi (Bỏ đánh dấu; nhập lại số đo cùng ngày thì thay thế).
+
+## Biểu đồ
+- Chuẩn WHO vẽ bằng **hai vùng màu** (P15–P85 đậm hơn, P3–P97 nhạt hơn) và **đường giữa nét đứt**; chú giải viết bằng lời ("70 trong 100 bé nằm trong vùng này"), không dùng ký hiệu P3/P15/….
+- Điểm của bé: `primary`, nét đậm, chấm tròn; số đo vừa lưu được phóng to có viền cam. Lưới nhạt. Trục có đơn vị (tháng, kg). Có bảng số liệu thay thế cho trình đọc màn hình.
+
+## Chuyển động & trợ năng
+- Chỉ dùng `transform`/`opacity`, 150–200ms; tôn trọng `prefers-reduced-motion`. Focus ring luôn hiện (`ring` 3px).
+- Banner cấp cứu và trạng thái tải dùng `role="alert"` / `aria-live="polite"`. Chuông có `aria-label` nêu rõ số lượng và loại.
+- Icon: lucide (một bộ duy nhất), icon trang trí `aria-hidden`; không dùng emoji làm icon.
+
+## Tránh
+Màu neon, gradient tím/hồng kiểu AI, hoạt ảnh nhiều, chữ < 14px, truyền đạt chỉ bằng màu, nút chỉ có icon không có nhãn.

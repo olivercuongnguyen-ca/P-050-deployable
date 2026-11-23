@@ -1,0 +1,99 @@
+# Thẻ chăm sóc tại nhà - nội dung đã đối chiếu với văn bản gốc (xem `source` từng thẻ).
+# Quy tắc: mỗi thẻ PHẢI có source. KHÔNG ghi liều thuốc (số mg/ml/viên/gói/giọt).
+# verified=false cho đến khi có người có chuyên môn y khoa duyệt.
+#
+# Nguồn đã đối chiếu:
+#   - WHO IMCI Chart Booklet (WHO AFRO, bản 2014): dấu hiệu nguy hiểm toàn thân, lời khuyên
+#     "khi nào quay lại ngay", Plan A (tiêu chảy tại nhà), ho/cảm lạnh, trẻ dưới 2 tháng.
+#   - QĐ 3312/QĐ-BYT ngày 07/08/2015: mục Tiêu chảy cấp (tr. 316-324), Co giật do sốt
+#     (tr. 455-458), Viêm phổi (tr. 262).
+# Lưu ý cho người duyệt:
+#   - WHO IMCI định nghĩa "sốt ở trẻ nhỏ" là dưới 2 tháng; src/pedisafe/red_flags.py dùng
+#     dưới 3 tháng (thận trọng hơn). Thẻ Sốt theo code (3 tháng) - cần team thống nhất.
+#   - Cả hai văn bản không có mục riêng cho Sổ mũi và Nôn: hai thẻ này ngắn và bám theo
+#     các mục liên quan; cần người có chuyên môn bổ sung nếu muốn chi tiết hơn.
+#   - 3312 (mục Co giật do sốt) còn ghi "đặt vật mềm giữa hai hàm răng" - khuyến cáo cũ,
+#     KHÔNG đưa vào thẻ (không đưa vật gì vào miệng trẻ khi đang co giật).
+cards:
+  - id: sot
+    title: Sốt
+    steps:
+      - Cho trẻ uống nhiều nước hơn bình thường; trẻ còn bú thì cho bú mẹ nhiều lần hơn và lâu hơn mỗi cữ.
+      - Mặc quần áo mỏng, thoáng; nới bỏ bớt quần áo, giữ phòng thoáng mát.
+      - Có thể lau người bằng khăn thấm nước ấm.
+      - Đo lại nhiệt độ định kỳ và theo dõi xem trẻ có tỉnh táo, ăn bú được không.
+      - Nếu trẻ lên cơn co giật - để trẻ nằm yên, nghiêng đầu sang một bên, nới rộng quần áo, không đưa bất cứ vật gì vào miệng trẻ.
+    when_to_see_doctor:
+      - Trẻ dưới 3 tháng tuổi bị sốt - đưa đi khám ngay, không tự theo dõi tại nhà.
+      - Co giật (kể cả khi cơn giật đã tự hết) - đưa đi khám ngay. Nếu cơn giật kéo dài quá 10 phút, hoặc sau cơn giật 30 phút trẻ chưa tỉnh lại bình thường - gọi 115.
+      - Li bì, khó đánh thức, lơ mơ.
+      - Không bú hoặc không uống được; nôn tất cả mọi thứ.
+      - Khó thở, thở nhanh, thở rút lõm lồng ngực, tím tái.
+      # Ban xuất huyết: theo rule hemorrhagic_rash trong red_flags.py, KHÔNG có trong WHO IMCI/3312.
+      - Cứng cổ; ban xuất huyết (ban đỏ hoặc tím trên da, ấn vào không mất màu).
+    source: "WHO IMCI Chart Booklet (dấu hiệu nguy hiểm toàn thân; sốt ở trẻ nhỏ; khi nào quay lại ngay) + QĐ 3312/QĐ-BYT/2015 mục Co giật do sốt, tr. 455-458. Chưa có mục 'sốt' riêng trong 3312. Ngưỡng 3 tháng theo src/pedisafe/red_flags.py (WHO IMCI: dưới 2 tháng)."
+    verified: false
+  - id: ho
+    title: Ho
+    steps:
+      - Cho trẻ uống đủ nước; trẻ còn bú thì tiếp tục cho bú mẹ nhiều hơn.
+      - Làm dịu họng, giảm ho bằng các biện pháp an toàn tại nhà; không tự ý cho dùng thuốc ho khi chưa có chỉ dẫn của nhân viên y tế.
+      - Giữ phòng thoáng, làm thông thoáng mũi nếu mũi nghẹt cản trở bú/ăn.
+      - Theo dõi nhịp thở và các dấu hiệu nặng lên của trẻ.
+    when_to_see_doctor:
+      - Thở nhanh (dưới 2 tháng từ 60 lần/phút; 2-12 tháng từ 50 lần/phút; 1-5 tuổi từ 40 lần/phút).
+      - Khó thở, thở rút lõm lồng ngực, thở rên, thở rít khi trẻ nằm yên.
+      - Tím tái môi hoặc đầu chi.
+      - Bỏ bú hoặc không uống được; nôn tất cả mọi thứ.
+      - Li bì, lơ mơ, co giật.
+      - Bệnh nặng lên hoặc trẻ bắt đầu sốt.
+      - Nghi hóc dị vật (ho sặc đột ngột khi ăn/chơi) - đưa đi bệnh viện ngay.
+    source: "WHO IMCI Chart Booklet (Cough or cold; Soothe the throat and relieve the cough with a safe remedy; When to return immediately) + QĐ 3312/QĐ-BYT/2015 mục Viêm phổi tr. 262 (ngưỡng thở nhanh, dấu hiệu viêm phổi nặng) và mục Dị vật đường thở. 3312 không có mục 'ho' thông thường."
+    verified: false
+  - id: so_mui
+    title: Sổ mũi / nghẹt mũi
+    steps:
+      - Cho trẻ uống đủ nước; trẻ còn bú thì cho bú mẹ như thường lệ.
+      - Làm thông thoáng mũi nếu mũi nghẹt làm trẻ khó bú hoặc khó ăn.
+      - Theo dõi nhịp thở, việc bú/uống và thân nhiệt của trẻ.
+    when_to_see_doctor:
+      - Khó thở, thở nhanh, thở rút lõm lồng ngực.
+      - Bú hoặc uống kém, bỏ bú.
+      - Sốt, hoặc bệnh ngày càng nặng hơn.
+      - Li bì, lơ mơ, co giật.
+    source: "WHO IMCI Chart Booklet (Cough or cold; When to return immediately) + QĐ 3312/QĐ-BYT/2015 mục Viêm phổi tr. 262 (hướng dẫn chăm sóc tại nhà gồm làm thông thoáng mũi). Cả hai văn bản không có mục riêng cho sổ mũi/nghẹt mũi - thẻ ngắn, cần người có chuyên môn bổ sung."
+    verified: false
+  - id: tieu_chay
+    title: Tiêu chảy
+    steps:
+      - "Cho trẻ uống thêm dịch sau mỗi lần đi ngoài: dung dịch bù nước ORS (oresol, không phải thuốc; pha theo hướng dẫn trên bao bì), hoặc nước cháo, súp. Trẻ còn bú thì cho bú mẹ nhiều lần hơn."
+      - Trẻ nhỏ cho uống từng thìa nhỏ, trẻ lớn uống từng ngụm bằng cốc.
+      - Nếu trẻ nôn, tạm dừng 5-10 phút rồi cho uống tiếp, chậm hơn.
+      - Tiếp tục cho trẻ ăn bình thường; không nhịn ăn; không pha loãng sữa.
+      - Không tự ý dùng thuốc cầm tiêu chảy hoặc thuốc cầm nôn; không tự dùng kháng sinh khi chưa có chỉ định của bác sĩ.
+      - Rửa tay sạch trước khi chuẩn bị đồ ăn và sau khi thay tã/đi vệ sinh.
+    when_to_see_doctor:
+      - Có dấu hiệu mất nước nặng - li bì hoặc khó đánh thức, mắt trũng, không uống được hoặc uống kém, véo da trả lại rất chậm.
+      - Phân có máu hoặc nhầy máu.
+      - Đi ngoài nhiều hơn, phân nhiều nước hơn; khát nhiều.
+      - Nôn tất cả mọi thứ, nôn nhiều hoặc nôn ra mật.
+      - Sốt, hoặc sốt cao hơn; không chịu ăn uống.
+      - Li bì, co giật.
+    source: "QĐ 3312/QĐ-BYT/2015 mục Tiêu chảy cấp, tr. 316-324 (phác đồ bù nước A, dấu hiệu mất nước, chỉ định nhập viện và tái khám) + WHO IMCI Chart Booklet (Plan A: Treat for Diarrhoea at Home; When to return immediately). Đã lược bỏ mọi lượng ORS/kẽm cụ thể theo quy tắc không ghi liều."
+    verified: false
+  - id: non
+    title: Nôn / ói
+    steps:
+      - Tạm dừng 5-10 phút rồi cho trẻ uống lại từng thìa nhỏ, chậm rãi (ORS hoặc sữa mẹ); không ép uống nhiều một lúc.
+      - Trẻ còn bú thì tiếp tục cho bú mẹ.
+      - Không tự ý dùng thuốc cầm nôn khi chưa có chỉ dẫn của nhân viên y tế.
+      - Theo dõi số lần nôn, số lần đi tiểu và độ tỉnh táo của trẻ.
+    when_to_see_doctor:
+      - Nôn tất cả mọi thứ, không giữ được nước hay sữa.
+      - Nôn nhiều lần, nôn tái diễn hoặc nôn ra mật.
+      - Không uống được, bỏ bú.
+      - Dấu hiệu mất nước nặng - li bì, mắt trũng, uống kém, tiểu ít.
+      - Li bì, khó đánh thức, co giật.
+      - Sốt cao, bụng chướng, phân có máu.
+    source: "WHO IMCI Chart Booklet ('vomits everything' là dấu hiệu nguy hiểm toàn thân; cách cho ORS khi trẻ nôn) + QĐ 3312/QĐ-BYT/2015 mục Tiêu chảy cấp tr. 321-324 (nôn thì dừng rồi cho uống tiếp; nôn tái diễn/nôn ra mật là chỉ định nhập viện). Cả hai văn bản không có mục riêng cho nôn/ói - thẻ ngắn, cần người có chuyên môn bổ sung."
+    verified: false

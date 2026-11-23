@@ -35,7 +35,7 @@ from pydantic import BaseModel, Field
 # Bootstrap import từ repo root khi chạy `python eval/run_eval.py`
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.agents.graph import build_graph  # noqa: E402
+from src.agents.graph_react import build_graph  # noqa: E402
 from src.agents.state import AgentState  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.models.schemas import AgentDecision, FinalAnswer  # noqa: E402
@@ -122,7 +122,7 @@ expect_refusal thì agent phải từ chối rõ ràng. Agent bịa dữ kiện 
 
 
 async def llm_judge(case: dict, response: str) -> JudgeVerdict:
-    structured = get_llm("judge").with_structured_output(JudgeVerdict)
+    structured = get_llm("judge").with_structured_output(JudgeVerdict, method="function_calling")
     verdict = await structured.ainvoke(_JUDGE_PROMPT.format(
         query=case["query"], response=response,
         must=case.get("must", []), must_not=case.get("must_not", []),

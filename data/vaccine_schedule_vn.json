@@ -1,0 +1,72 @@
+{
+  "_meta": {
+    "status": "KHUNG - chưa đối chiếu",
+    "note": "Khung để người phụ trách đối chiếu với Thông tư 10/2024/TT-BYT. Mỗi dòng có verified=false cho đến khi có người xác nhận. age_days là tuổi tối thiểu để tiêm (ước tính 1 tháng = 30 ngày), cần chỉnh theo văn bản. disease_short (nhãn hàng trong lưới) và protects_against (các bệnh được phòng) là trường mới, cũng cần đối chiếu.",
+    "source_default": "Thông tư 10/2024/TT-BYT (cần đối chiếu)"
+  },
+  "schedule": [
+    {
+      "vaccine": "BCG (lao)",
+      "dose": 1,
+      "age_days": 0,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "Lao",
+      "protects_against": "Bệnh lao"
+    },
+    {
+      "vaccine": "Viêm gan B sơ sinh",
+      "dose": 1,
+      "age_days": 0,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "Viêm gan B",
+      "protects_against": "Viêm gan B"
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 1,
+      "age_days": 60,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 2,
+      "age_days": 90,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 3,
+      "age_days": 120,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+    },
+    {
+      "vaccine": "Bại liệt uống (OPV)",
+      "dose": 1,
+      "age_days": 60,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "Bại liệt",
+      "protects_against": "Bại liệt"
+    },
+    {
+      "vaccine": "Sởi",
+      "dose": 1,
+      "age_days": 270,
+      "source": "TT 10/2024/TT-BYT",
+      "verified": false,
+      "disease_short": "Sởi",
+      "protects_against": "Sởi"
+    }
+  ]
+}

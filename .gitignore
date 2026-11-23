@@ -11,6 +11,9 @@ build/
 venv/
 .venv/
 env/
+# Stray venvs created by mistake
+Intel/
+/#/
 
 # Environment variables
 .env
@@ -29,7 +32,13 @@ env/
 Thumbs.db
 
 # Data (never commit large data)
-data/
+data/*
+!data/raw/
+data/raw/*
+!data/raw/who/
+!data/who_lms/
+!data/vaccine_schedule_vn.json
+!data/care_cards.yaml
 *.db
 *.sqlite3
 
@@ -58,3 +67,6 @@ out/
 # AI logs — tracked structure, ignored content
 .ai-log/*.jsonl
 .ai-log/archive/
+
+.venv*/
+*.bak

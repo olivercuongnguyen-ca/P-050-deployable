@@ -42,7 +42,7 @@ KHÔNG bịa tên tool ngoài danh sách. KHÔNG bịa dữ kiện không có tr
 
 async def llm_reason(state: AgentState) -> AgentDecision:
     """Default reason_fn — dùng model rẻ (classify tier) vì việc này là routing."""
-    llm = get_llm("classify").with_structured_output(AgentDecision)
+    llm = get_llm("classify").with_structured_output(AgentDecision, method="function_calling")
     trace = "\n".join(f"- {t['tool']}({t['args']}) -> {t['output']}" for t in state.get("tool_trace", []))
     prompt = _REASON_PROMPT.format(
         query=state.get("query", ""),
