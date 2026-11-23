@@ -144,7 +144,8 @@ def scenario_1(page: Page) -> None:
     last_x = page.locator('ol[aria-label="Mốc tiêm theo tuổi"] li').last.bounding_box()["x"]
     check("S1 chuông chỉ nhắc cho bé đang xem (Bé Chi: 1 quá hạn)", re.match(r"1 thông báo tiêm chủng cho Bé Chi: 1 quá hạn, 0 sắp đến hạn", bell_label(page)) is not None, bell_label(page))
     check("S1 bé 3 tuổi: 'Bé ở đây' nằm sau mốc cuối + ghi 'Đã qua N tháng/năm'", here_x > last_x, f"here={here_x:.0f} last={last_x:.0f}")
-    check("S1 tuổi hiển thị tự nhiên (không 'tháng ... ngày' khi trên 1 tuổi)", not re.search(r"\d+ tháng \d+ ngày", page.get_by_text(re.compile("Bé Chi · nữ")).first.inner_text()))
+    open_page(page, "/", "Xin chào ba mẹ")
+    check("S1 tuổi hiển thị tự nhiên (không 'tháng ... ngày' khi trên 1 tuổi)", not re.search(r"\d+ tháng \d+ ngày", page.get_by_text(re.compile("^nữ · ")).first.inner_text()))
 
 
 def scenario_2(page: Page) -> None:
@@ -324,7 +325,7 @@ def scenario_3(page: Page) -> None:
     open_page(page, "/", "Xin chào ba mẹ")  # sau khi bấm liên kết trong chat, đang ở trang Tiêm chủng
     check("S3 trang chủ điện thoại có thẻ lối tắt đúng 4 nút: Hỏi AI, Sổ tiêm, Tăng trưởng, Thêm chỉ số", page.locator('section[aria-label="Lối tắt"]').get_by_text(re.compile("^(Hỏi AI|Sổ tiêm|Tăng trưởng|Thêm chỉ số)$")).count() == 4)
     check("S3 không có nút 'Gọi cấp cứu 115' thừa ở trang chủ", page.get_by_text("Gọi cấp cứu 115").count() == 0)
-    check("S3 chân trang vẫn có liên kết gọi 115", page.locator('footer a[href="tel:115"]').count() == 1)
+    check("S3 không còn chân trang 'công cụ tham khảo'", page.get_by_text("công cụ tham khảo").count() == 0)
 
 
 def scenario_4(browser) -> None:
