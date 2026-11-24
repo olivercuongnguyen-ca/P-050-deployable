@@ -1,189 +1,207 @@
 # PediSafe AI (VMEC-14)
-**Hệ thống AI Agent Trợ lý Nhi khoa & Hỗ trợ Lâm sàng cho Phụ huynh**  
-*Chuẩn hóa bệnh án HL7 FHIR R4 • Tách biệt LLM & Quy tắc Y khoa Tất định • Human-in-the-Loop (HITL)*
+**Ứng dụng AI Trợ lý Sức khỏe Nhi khoa cho Phụ huynh Việt Nam**  
+*Tách biệt LLM & Quy tắc Y khoa Tất định • Cảnh báo Cờ đỏ 115 • Chặn Liều thuốc • Trang Bác sĩ Demo*
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.141+-009688.svg)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-1.x-orange.svg)](https://langchain-ai.github.io/langgraph/)
-[![Standard](https://img.shields.io/badge/Standard-HL7%20FHIR%20R4-firebrick.svg)](https://hl7.org/fhir/R4/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
 [![UI/UX](https://img.shields.io/badge/Figma-Wireframes%20%26%20UI%20Flow-purple.svg)](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)
 
 ---
 
 ## 1. Giới thiệu Dự án
 
-Khi trẻ nhỏ bị ốm, phụ huynh thường rơi vào trạng thái hoang mang, tra cứu thông tin thiếu kiểm chứng trên mạng xã hội hoặc tự ý cho trẻ dùng thuốc sai liều. Khi đưa trẻ đến bệnh viện hay phòng khám, việc phụ huynh quên các mốc diễn biến (thời điểm sốt, liều hạ sốt đã uống, số lần nôn trớ) khiến bác sĩ mất nhiều thời gian hỏi bệnh và tăng nguy cơ bỏ sót các dấu hiệu nguy kịch.
+Khi trẻ nhỏ bị ốm, phụ huynh thường lo lắng, tìm thông tin thiếu kiểm chứng trên mạng hoặc tự ước lượng liều thuốc theo kinh nghiệm. Khi đưa bé đi khám, việc thiếu ghi chép cân nặng, lịch tiêm và diễn biến triệu chứng cũng khiến việc đánh giá khó khăn hơn.
 
-**PediSafe AI (Mã đề tài: VMEC-14)** được xây dựng nhằm giải quyết triệt để bài toán này. Hệ thống đóng vai trò như một **Trợ lý y tế số thông minh**, đồng hành cùng cha mẹ từ việc theo dõi tăng trưởng, tiêm chủng thường nhật cho tới sàng lọc cờ đỏ cấp cứu và tóm tắt bệnh sử chuẩn hóa chuyển tiếp trực tiếp sang Bác sĩ Nhi khoa.
+**PediSafe AI (Mã đề tài: VMEC-14)** là MVP ứng dụng theo dõi sức khỏe trẻ em và hỏi đáp an toàn dành cho phụ huynh Việt Nam, gồm:
+- **Giao diện Phụ huynh** (`frontend/`, thiết kế responsive cho cả điện thoại và máy tính): quản lý hồ sơ bé, theo dõi cân nặng theo chuẩn WHO, lưu chiều cao, theo dõi sổ tiêm chủng và hỏi đáp với trợ lý AI an toàn.
+- **Trang Bác sĩ Demo** (`/doctor`): tiếp nhận tự động các ca có dấu hiệu nguy hiểm từ chat hoặc cảnh báo tăng trưởng từ cân nặng, cho phép bác sĩ đánh dấu đã xem và gửi lời nhắn phản hồi ngay về giao diện phụ huynh.
 
-### 📐 Wireframe & UI Flow Design
-> Toàn bộ luồng tương tác và giao diện chi tiết đã được thiết kế hoàn thiện tại:  
-> **👉 [Figma: PediSafe AI (VMEC-14) — Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)**
-
----
-
-## 2. Nguyên tắc Kiến trúc Cốt lõi: Two-Tier Architecture
-
-PediSafe AI tuân thủ nguyên tắc y đức và an toàn lâm sàng nghiêm ngặt: **Tách biệt hoàn toàn tầng ngôn ngữ xác suất (LLM) với tầng tính toán y khoa tất định (Deterministic Clinical Rules)**.
-
-```
-                             [Phụ huynh nhập liệu / Nhật ký triệu chứng]
-                                                  │
-                                                  ▼
-                         ┌──────────────────────────────────────────────────┐
-                         │   1. Clinical Entity Extractor & Input Guardrail │
-                         │      (Chuẩn hóa sang ICD-10/LOINC, phát hiện liều)│
-                         └────────────────────────┬─────────────────────────┘
-                                                  │
-                                                  ▼
-                         ┌──────────────────────────────────────────────────┐
-                         │     2. Deterministic Red-Flag Triage Node        │
-                         │        (Sàng lọc cờ đỏ cấp cứu tất định)         │
-                         └───────┬──────────────────────────────────┬───────┘
-                                 │ Có dấu hiệu Cờ đỏ                │ An toàn
-                                 ▼                                  ▼
-                   ┌───────────────────────────┐      ┌───────────────────────────┐
-                   │ Banner Cấp cứu Toàn màn   │      │ 3. Age-Aware Supervisor   │
-                   │ hình + Đẩy ticket Bác sĩ  │      │    Router (LangGraph)     │
-                   └───────────────────────────┘      └─────────────┬─────────────┘
-                                                                    │
-                         ┌──────────────────────────────────────────┴───────────────────────────────────────┐
-                         ▼                                          ▼                                       ▼
-           ┌──────────────────────────┐               ┌──────────────────────────┐            ┌──────────────────────────┐
-           │ Tool: Growth Calculator  │               │ Tool: Vaccine Scheduler  │            │ Node: Grounded RAG       │
-           │ (WHO LMS Z-score/Percent)│               │ (TT 10/2024/TT-BYT Catch)│            │ (WHO IMCI / BYT Guidelines)
-           └──────────────────────────┘               └──────────────────────────┘            └──────────────────────────┘
-                                                                    │
-                                                                    ▼
-                                              ┌──────────────────────────────────────────┐
-                                              │   4. Output Guardrail & FHIR Serializer  │
-                                              │   (Chặn liều mg/ml, xuất HL7 FHIR R4)    │
-                                              └──────────────────────────────────────────┘
-```
-
-1. **Tầng Xác suất (LLM Layer):**
-   - Lắng nghe, giao tiếp cảm thông và tiếp nhận mô tả đời thường từ phụ huynh.
-   - Trích xuất thực thể lâm sàng (Clinical Entity Extraction) sang mã chuẩn y tế (`ICD-10`, `LOINC`).
-   - Tổng hợp tri thức chăm sóc tại nhà từ kho tài liệu chính thống có trích dẫn nguồn (*Grounded RAG*).
-2. **Tầng Tất định (Deterministic Layer - Python Code):**
-   - **Tuyệt đối không để LLM tự suy luận** về liều thuốc, sàng lọc cấp cứu hay tính toán tăng trưởng.
-   - Mọi phép tính $Z\text{-score}$ tăng trưởng, tính bù mũi tiêm trễ, quét chống chỉ định thuốc và bộ lọc cờ đỏ cấp cứu đều thực thi qua các thuật toán logic cứng.
+### 📐 Thiết kế Wireframes & UI Flow
+> Toàn bộ luồng tương tác và giao diện thiết kế tham chiếu tại:  
+> **👉 [Figma: PediSafe AI (VMEC-14) — Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)**  
+> Xem nhanh bản mô phỏng di động tại [`Report/Mobile_Wireframes_Preview.html`](Report/Mobile_Wireframes_Preview.html) và hệ thống thiết kế hiện hành tại [`frontend/DESIGN.md`](frontend/DESIGN.md).
 
 ---
 
-## 3. Ba Trọng tâm MVP (Core Deliverables)
+## 2. Nguyên tắc Kiến trúc Cốt lõi (MVP hiện tại)
 
-| Trọng tâm MVP | Cơ chế Xử lý | Tiêu chuẩn An toàn & Đầu ra |
+PediSafe AI áp dụng nguyên tắc **tách biệt tầng LLM xác suất khỏi tầng quy tắc y khoa tất định (`src/pedisafe/`)**:
+- **Cờ đỏ cấp cứu, chặn liều thuốc, tính Z-score tăng trưởng WHO, tính lịch tiêm và tóm tắt tình hình của bé** đều là **code Python tất định có unit test** — không gọi LLM.
+- **LLM** chỉ hỗ trợ trích xuất bổ sung (tuổi/nhiệt độ/chủ đề) và diễn đạt lại tự nhiên các **thẻ chăm sóc đã soạn sẵn (`data/care_cards.yaml`)**. Khi không có API key hoặc LLM gặp lỗi, toàn bộ hệ thống vẫn hoạt động bình thường nhờ chế độ **mock-first** (từ khóa + thẻ chăm sóc nguyên văn).
+- **Cờ đỏ luôn chạy TRƯỚC chặn liều:** phát hiện bất kỳ dấu hiệu nguy hiểm nào là dừng ngay luồng thường, bật cảnh báo 115 và tự động tạo ca khẩn cấp cho bác sĩ.
+
+### Luồng Pipeline Chatbot (`src/agents/graph.py`)
+
+```text
+[Tin nhắn phụ huynh + ngữ cảnh bé]
+         │
+         ▼
+   1. extract (Từ khóa tất định + LLM bổ sung tuổi/nhiệt độ/chủ đề)
+         │
+         ▼
+   2. red_flag (7 nhóm cờ đỏ tất định — chạy TRƯỚC chặn liều)
+         ├──► Có cờ đỏ ───────────────────────────────► 6. output_guard ─► END  {type: emergency}
+         │                                               (tự tạo ca Khẩn cấp trên /doctor)
+         ▼ Không cờ đỏ
+   3. dosage (Chặn hỏi liều thuốc tất định)
+         ├──► Hỏi liều ───────────────────────────────► 6. output_guard ─► END  {type: dosage_blocked}
+         │                                               (kèm thẻ chăm sóc không dùng thuốc + nguồn)
+         ▼ Không hỏi liều
+   4. triage (Chào hỏi / thiếu thông tin / hỏi chỉ số của bé)
+         ├──► Chào hỏi hoặc thiếu thông tin ──────────► 6. output_guard ─► END  {type: clarify}
+         ├──► Hỏi cân nặng / chiều cao / tiêm chủng ──► 6. output_guard ─► END  {type: child_status}
+         ▼ Câu hỏi chăm sóc thông thường
+   5. answer (Diễn đạt lại thẻ chăm sóc từ data/care_cards.yaml có nguồn)
+         │
+         ▼
+   6. output_guard (Quét regex xóa mọi liều mg/ml/viên/gói/giọt còn sót + validate ChatResult) ─► END
+```
+
+> *(Ghi chú: ReAct graph gốc của AI20K template được giữ riêng ở [`src/agents/graph_react.py`](src/agents/graph_react.py) phục vụ `/api/v1` và bộ benchmark template. Kiến trúc mở rộng mục tiêu gồm PostgreSQL + `pgvector` và HL7 FHIR R4 được trình bày chi tiết tại [`ARCHITECTURE.md`](ARCHITECTURE.md).)*
+
+---
+
+## 3. Các Tính năng Chính trong MVP
+
+| Tính năng | Cài đặt thực tế trong MVP | Lưu ý phạm vi hiện tại |
 | :--- | :--- | :--- |
-| 🛡️ **1. Chặn hỏi liều thuốc (Dosage Guardrail & HITL)** | Kết hợp phân loại ý định ở đầu vào và quét Regex/LLM ở đầu ra chặn các định dạng liều ($\text{mg}$, $\text{ml}$, $\text{mg/kg}$). | • Đạt $100\%$ tỷ lệ chặn tư vấn liều thuốc tự động.<br>• Hướng dẫn chăm sóc ban đầu không dùng thuốc.<br>• Đẩy phiếu sang **Bác sĩ Nhi khoa (HITL Console)** để bác sĩ xem bệnh sử và phê duyệt liều an toàn. |
-| 📈 **2. Theo dõi tiêm chủng & Tăng trưởng** | • Động cơ **WHO LMS**: Tính $Z\text{-score}$ & Percentile cân nặng, chiều cao, vòng đầu.<br>• Động cơ **Catch-up Vaccine**: Tự động tính ngày tiêm bù mũi trễ dựa trên `min_interval_weeks`. | • Cảnh báo lệch chuẩn ($Z < -2$ hoặc $Z > +2$, chững cân).<br>• Không bắt trẻ tiêm lại từ đầu khi bị trễ mũi.<br>• Tự động nhắc lịch tiêm trước $7$ ngày và $1$ ngày. |
-| 🚨 **3. Cảnh báo cấp cứu (Red-Flag Triage)** | Bộ lọc cờ đỏ tất định quét liên tục các dấu hiệu sinh tồn nguy kịch (trẻ $< 3$ tháng sốt $\ge 38.0^\circ\text{C}$, co giật, li bì, thở rút lõm lồng ngực, mất nước nặng, ban xuất huyết). | • Độ nhạy (Recall) đạt $100\%$ đối với các ca cấp cứu.<br>• Bật ngay **Banner đỏ khẩn cấp** trên giao diện phụ huynh kèm nút gọi 115.<br>• Đẩy ticket `CRITICAL` lên vị trí số 1 trong Triage Queue của bác sĩ. |
+| 📈 **F1. Theo dõi Tăng trưởng, Lịch tiêm & Thông báo** | • **Cân nặng theo chuẩn WHO (0–1856 ngày):** Tính $Z\text{-score}$, bách phân vị, vẽ biểu đồ 2 vùng màu (P15–P85 & P3–P97) + đường trung vị P50 từ bảng LMS (`data/who_lms/`). Phát hiện 3 cờ: nhẹ cân ($Z < -2$), nặng cân ($Z > +2$), chững cân ($\Delta Z$ giảm $> 0{,}67$).<br>• **Chiều cao:** Lưu lịch sử đo và vẽ biểu đồ theo dõi.<br>• **Lịch tiêm chủng (`data/vaccine_schedule_vn.json`):** Lưới theo bệnh (5 trạng thái: Đã tiêm, Sắp đến hạn $\le 7$ ngày, Quá hạn, Sắp tới, Chưa đến lịch), đánh dấu / bỏ đánh dấu đã tiêm và chuông nhắc lịch (`/notifications`). | • Chiều cao hiện **chỉ lưu và theo dõi**, chưa đánh giá theo bảng chuẩn WHO.<br>• Lịch tiêm gồm 7 mũi cơ bản khung theo TT 10/2024/TT-BYT (`verified: false`, chờ đối chiếu đầy đủ và mở rộng logic tiêm bù). |
+| 🚨 **F2. Cảnh báo Cờ đỏ Cấp cứu (Red-Flag Triage)** | • Bộ lọc tiếng Việt không phân biệt dấu (`src/pedisafe/red_flags.py`), có xử lý phủ định trong cùng mệnh đề.<br>• Nhận diện **7 nhóm cờ đỏ**: trẻ $< 3$ tháng bị sốt ($\ge 38{,}0^\circ\text{C}$), co giật, li bì/khó đánh thức, không bú/uống được, khó thở/rút lõm/tím tái, mất nước nặng, ban xuất huyết.<br>• Hiển thị banner đỏ khẩn cấp + nút gọi **115**, đồng thời tự động tạo ca **Khẩn cấp** trên trang bác sĩ `/doctor`. | • Ngưỡng trẻ nhỏ bị sốt trong code dùng **$< 3$ tháng** (thận trọng hơn ngưỡng $< 2$ tháng của WHO IMCI). |
+| 🛡️ **F3. Chặn Hỏi Liều thuốc & Thẻ Chăm sóc có Nguồn** | • Chặn 2 lớp (`src/pedisafe/dosage_guard.py`): nhận diện câu hỏi xin liều ở đầu vào (`ml`, `mg`, `mg/kg`, `viên`, `gói`, `giọt`, `cách nhau mấy tiếng`, tên thuốc hạ sốt/kháng sinh…) và quét xóa (`scrub_output`) ở đầu ra.<br>• Trả về lời từ chối rõ ràng, khuyên hỏi bác sĩ/dược sĩ, kèm **thẻ chăm sóc tại nhà** trích nguồn WHO IMCI / QĐ 3312/QĐ-BYT (`data/care_cards.yaml`). | • Câu hỏi bị chặn liều trả thẻ chăm sóc ngay trong chat; hiện chưa tự tạo ca trên `/doctor`.<br>• 5 thẻ chăm sóc (`sot`, `ho`, `so_mui`, `tieu_chay`, `non`) đang đặt `verified: false` chờ người có chuyên môn y khoa duyệt. |
+| 🩺 **F4. Trang Bác sĩ Demo (`/doctor`)** | • 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh**), không đăng nhập.<br>• Tự nhận ca **Khẩn cấp** (cờ đỏ từ chat, chống trùng 10 phút) và ca **Cảnh báo** (cờ tăng trưởng cân nặng).<br>• Cập nhật định kỳ mỗi 4 giây (polling); bác sĩ đánh dấu **Đã xem** và gửi **Lời nhắn** (có 3 mẫu trả lời nhanh); phụ huynh thấy cập nhật trực tiếp trong chat và thẻ trang chủ. | • Là giao diện demo tách biệt để trình diễn luồng phản hồi 2 chiều; chưa tích hợp đăng nhập thật hoặc xuất HL7 FHIR R4 Bundle. |
 
 ---
 
 ## 4. Tài liệu Chi tiết trong Repository
 
-- 🏗️ **[Kiến trúc Hệ thống (Architecture Document)](ARCHITECTURE.md)** & **[Sơ đồ Kiến trúc & Luồng Dữ liệu](docs/architecture_diagram.md)**: Tổng quan thành phần, LangGraph routing, Sequence Flow và mô hình dữ liệu ER chuẩn HL7 FHIR R4.
-- 📖 **[Hướng dẫn sử dụng chi tiết (User Guide)](docs/USER_GUIDE.md)**: Hướng dẫn chi tiết từng bước cho 2 vai trò: **Phụ huynh (Parent Portal)** và **Bác sĩ Nhi khoa (HITL Console)**.
-- 📚 **[Nguồn tra cứu y khoa & Chuẩn lâm sàng](docs/MEDICAL_SOURCES.md)**: Tổng hợp cơ sở khoa học, phác đồ Bộ Y tế, chuẩn WHO LMS, bảng chống chỉ định thuốc DDInter và đặc tả tài nguyên HL7 FHIR R4.
-- 📊 **[Ma trận Nguồn Dữ liệu Lâm sàng (Google Sheets)](https://docs.google.com/spreadsheets/d/1gTcVr8zutNtUdpBeTMOS-gp9FDZ9PT2nHB1Bu3l8do8/edit?gid=0#gid=0)**: Bảng kiểm kê 22 nguồn văn bản quy phạm pháp luật, phác đồ điều trị Bộ Y tế và tài liệu chuẩn quốc tế (Bản lưu offline: [`docs/data_sources_catalog.csv`](docs/data_sources_catalog.csv)).
-- 📋 **[Báo cáo Tổng hợp & PRD Đề tài VMEC-14](Report/Gate01_Brief_PRD_WireframeUIFlow.md)**: Tài liệu đặc tả kỹ thuật, User Stories, bảng tham số và lộ trình 4 giai đoạn.
-- 🎨 **[Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)** & **[Mobile Wireframes HTML Preview](Report/Mobile_Wireframes_Preview.html)**: Bản thiết kế màn hình Desktop/Mobile và sơ đồ tương tác.
+- 📖 **[Hướng dẫn sử dụng chi tiết (User Guide)](docs/USER_GUIDE.md)**: Hướng dẫn thao tác đầy đủ theo giao diện thực tế (Phụ huynh trên điện thoại/máy tính, 3 bé demo, Chế độ ngày demo và Trang Bác sĩ `/doctor`).
+- 📚 **[Nguồn tra cứu y khoa & Chuẩn lâm sàng](docs/MEDICAL_SOURCES.md)**: Tổng hợp nguồn đã tích hợp vào `data/` (WHO LMS, TT 10/2024/TT-BYT, WHO IMCI, QĐ 3312/QĐ-BYT), trạng thái xác minh `verified`, bảng chuẩn mở rộng và ma trận 22 nguồn dữ liệu.
+- 📊 **[Ma trận Nguồn Dữ liệu Lâm sàng (Google Sheets)](https://docs.google.com/spreadsheets/d/1gTcVr8zutNtUdpBeTMOS-gp9FDZ9PT2nHB1Bu3l8do8/edit?gid=0#gid=0)**: Bảng kiểm kê 22 nguồn văn bản quy phạm và tài liệu y tế (bản offline: [`docs/data_sources_catalog.csv`](docs/data_sources_catalog.csv)).
+- 🏗️ **[Kiến trúc Mục tiêu (Architecture Document)](ARCHITECTURE.md)** & **[Sơ đồ Kiến trúc](docs/architecture_diagram.md)**: Kiến trúc tổng thể, sơ đồ luồng dữ liệu và mô hình mở rộng HL7 FHIR R4.
+- 📋 **[Báo cáo Tổng hợp & PRD Đề tài VMEC-14](Report/Gate01_Brief_PRD_WireframeUIFlow.md)**: Tài liệu Project Brief, PRD, User Stories và lộ trình phát triển.
+- 🎨 **[Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)**, **[Mobile Wireframes HTML Preview](Report/Mobile_Wireframes_Preview.html)** & **[Frontend Design System](frontend/DESIGN.md)**.
 
 ---
 
 ## 5. Cấu trúc Thư mục Dự án
 
-```
+```text
 P-050/
-├── ARCHITECTURE.md               # Tài liệu kiến trúc hệ thống & ADR
-├── PROJECT_CONTEXT.md            # Quick Rehydrate & Current Invariants
+├── AGENTS.md / PROJECT_CONTEXT.md   # Ngữ cảnh nhanh & bất biến kỹ thuật
+├── ARCHITECTURE.md                  # Tài liệu kiến trúc hệ thống mục tiêu & ADR
+├── data/
+│   ├── raw/who/                     # File bảng chuẩn WHO gốc (.xlsx)
+│   ├── who_lms/                     # wfa_boys.csv, wfa_girls.csv (age_days, L, M, S)
+│   ├── vaccine_schedule_vn.json     # Khung lịch tiêm chủng (TT 10/2024/TT-BYT, verified: false)
+│   ├── care_cards.yaml              # 5 thẻ chăm sóc tại nhà có nguồn (verified: false)
+│   └── pedisafe.db                  # SQLite DB tự sinh & seed 3 bé demo (gitignored)
 ├── docs/
-│   ├── USER_GUIDE.md             # Hướng dẫn sử dụng cho Phụ huynh & Bác sĩ
-│   ├── MEDICAL_SOURCES.md        # Nguồn tra cứu y khoa, phác đồ BYT & chuẩn FHIR R4
-│   ├── data_sources_catalog.csv  # Bảng kiểm kê 22 nguồn dữ liệu y tế (offline snapshot)
-│   └── architecture_diagram.md   # Sơ đồ kiến trúc hệ thống (Components, Data Flow, ER)
-├── Report/
-│   ├── Gate01_Brief_PRD_WireframeUIFlow.md # Hồ sơ PRD & đặc tả chi tiết VMEC-14
-│   ├── Mobile_Wireframes_Preview.html      # Bản xem trước giao diện Mobile
-│   └── Wireframes&UIFlow@.png              # Ảnh chụp tổng quan Wireframes
-├── prompts/                      # External Prompts (system_prompt.md, safeguards.md...)
-├── scripts/
-│   ├── setup_hooks.ps1 / .sh     # Cài AI usage logging hook bắt buộc của khóa học
-│   └── sync_google_sheet.py      # Đồng bộ Ma trận Nguồn Dữ liệu từ Google Sheets
+│   ├── USER_GUIDE.md                # Hướng dẫn sử dụng (Phụ huynh & Trang Bác sĩ /doctor)
+│   ├── MEDICAL_SOURCES.md           # Nguồn tra cứu y khoa, đối chiếu dữ liệu & ma trận 22 nguồn
+│   ├── data_sources_catalog.csv     # Bản lưu offline ma trận 22 nguồn dữ liệu y tế
+│   └── architecture_diagram.md      # Sơ đồ thành phần, luồng dữ liệu & ER
+├── frontend/                        # Next.js 16 + React 19 + Tailwind v4 + shadcn/ui + Recharts
+│   ├── DESIGN.md                    # Quy ước thiết kế, màu sắc, bố cục Mobile/Desktop & /doctor
+│   ├── app/(parent)/                # Các trang phụ huynh: /, /vaccines, /growth, /profile
+│   ├── app/doctor/                  # Trang bác sĩ demo: /doctor
+│   ├── components/                  # Header, bottom-nav, growth-panel, vaccine-grid, chat, doctor
+│   └── lib/                         # API client (api.ts), types, polling, format
 ├── src/
-│   ├── agents/                   # LangGraph Orchestration (ReAct + HITL + Guardrails)
-│   │   ├── graph.py              # StateGraph (guardrail -> reason -> act -> assess -> finalize)
-│   │   ├── state.py              # AgentState TypedDict
-│   │   ├── guardrails.py         # Bộ lọc Input/Output & Schema validation
-│   │   ├── nodes/                # reason, act, assess, human_review, finalize, safety...
-│   │   └── tools/                # @tool registry (knowledge, risky_tools, mcp_tool; MVP tools đang tích hợp từ feat/mvp-core)
+│   ├── main.py                      # FastAPI app, khởi tạo SQLite + seed 3 bé demo
+│   ├── config.py                    # Pydantic Settings (PEDISAFE_LLM_PROVIDER, DB path...)
+│   ├── pedisafe/                    # Lõi tất định (không gọi LLM)
+│   │   ├── growth.py                # WHO LMS Z-score, percentile, đường cong & cờ cảnh báo
+│   │   ├── vaccines.py              # Trạng thái mũi tiêm & nhắc lịch (<= 7 ngày / quá hạn)
+│   │   ├── red_flags.py             # 7 nhóm cờ đỏ tiếng Việt (không dấu, xử lý phủ định)
+│   │   ├── dosage_guard.py          # Chặn hỏi liều đầu vào + scrub_output đầu ra
+│   │   ├── care_cards.py            # Tải thẻ chăm sóc & nhận diện chủ đề
+│   │   ├── extract.py / intents.py  # Trích xuất tuổi/nhiệt độ, chào hỏi, ý định hỏi chỉ số
+│   │   ├── status.py                # Tóm tắt tình hình cân nặng/chiều cao/tiêm chủng từ DB
+│   │   ├── cases.py                 # Tạo & quản lý ca gửi bác sĩ (emergency / warning)
+│   │   └── db.py                    # Schema SQLite & seed 3 bé demo (Bé An, Bé Bảo, Bé Chi)
+│   ├── agents/
+│   │   ├── graph.py                 # LangGraph PediSafe: extract → red_flag → dosage → triage → answer → output_guard
+│   │   ├── graph_react.py           # ReAct graph của template (phục vụ /api/v1 & eval)
+│   │   └── state.py / nodes/ / tools/
 │   ├── api/
-│   │   └── routes.py             # FastAPI REST endpoints
-│   ├── models/
-│   │   └── schemas.py            # Pydantic schemas
-│   ├── services/
-│   │   └── llm.py                # Multi-provider LLM router (OpenAI, Gemini, Groq, Anthropic)
-│   ├── config.py                 # Pydantic Settings
-│   └── main.py                   # FastAPI Application Entrypoint
-├── eval/                         # Golden Dataset & Đánh giá an toàn lâm sàng
-│   └── run_eval.py               # Runner kiểm thử Benchmark (hỗ trợ chế độ offline & LLM thật)
-├── tests/                        # Pytest Unit & Integration tests
-├── .env.example                  # File mẫu cấu hình biến môi trường
-├── Makefile                      # Lệnh tắt chạy test, run, lint, eval
-└── requirements.txt              # Danh sách thư viện Python
+│   │   ├── pedisafe_routes.py       # API PediSafe: /children, /measurements, /growth-chart, /vaccines, /notifications, /chat
+│   │   ├── doctor_routes.py         # API trang bác sĩ: /doctor/profile, /cases, /cases/{id}/seen, /reply
+│   │   └── routes.py                # API template /api/v1
+│   ├── models/                      # pedisafe.py, schemas.py
+│   └── services/llm.py              # Router LLM (auto: Anthropic → OpenAI → mock; + Groq/Gemini cho template)
+├── prompts/                         # pedisafe_extract.md, pedisafe_answer.md, safeguards.md...
+├── eval/                            # Golden dataset (golden_sample.jsonl - 57 cases), run_eval.py, results/report.md
+├── scripts/                         # import_who_lms.py, sync_google_sheet.py, setup_hooks.ps1/.sh
+├── tests/                           # test_pedisafe/, test_api/, test_agents/, e2e/e2e_scenarios.py
+└── Report/                          # Gate01 PRD, Wireframes PNG & Mobile HTML Preview
 ```
 
 ---
 
-## 6. Hướng dẫn Cài đặt & Chạy Thực tế
+## 6. Hướng dẫn Cài đặt & Chạy Hệ thống
 
 ### 6.1. Yêu cầu hệ thống
-- Python 3.11 hoặc 3.12
-- Git
-- Docker & Docker Compose *(tùy chọn)*
+- **Backend:** Python 3.11 hoặc 3.12
+- **Frontend:** Node.js 20+ và `npm`
+- **Công cụ khác:** Git *(Docker & Docker Compose tùy chọn)*
 
-### 6.2. Cài đặt môi trường ảo
+### 6.2. Chạy Backend (FastAPI + SQLite)
 
 ```bash
-# 1. Clone repository (nếu chưa clone)
+# 1. Clone repo và vào thư mục dự án
 git clone <REPO_URL>
 cd P-050
 
-# 2. Tạo và kích hoạt môi trường ảo
+# 2. Tạo và kích hoạt môi trường ảo Python
 python -m venv .venv
-
-# Trên Windows (PowerShell):
+# Windows PowerShell:
 .venv\Scripts\Activate.ps1
-# Trên Linux / macOS:
+# Linux / macOS:
 source .venv/bin/activate
 
-# 3. Cài đặt dependencies
+# 3. Cài đặt thư viện
 pip install -r requirements.txt
-```
 
-### 6.3. Cấu hình biến môi trường
-Tạo file `.env` từ file mẫu `.env.example`:
-
-```bash
+# 4. Tạo file cấu hình .env
 cp .env.example .env
 ```
 
-Mở `.env` và thiết lập các thông số chính:
+Mở `.env` để cấu hình (không bắt buộc có API key — mặc định chạy **mock-first**):
 ```ini
-LLM_PROVIDER=openai           # Hoặc: gemini, google, groq, anthropic
-OPENAI_API_KEY=sk-...         # Không bắt buộc nếu chạy mock-first
-GOOGLE_API_KEY=...            # Nếu dùng Gemini / Google
-GROQ_API_KEY=...              # Nếu dùng Groq
-ANTHROPIC_API_KEY=...         # Nếu dùng Anthropic
-AI_LOG_API_KEY=...            # Key cá nhân lấy từ dashboard Phoenix để gửi AI usage log
+# Chọn nhà cung cấp LLM cho PediSafe: auto | anthropic | openai | mock
+# auto: ưu tiên ANTHROPIC_API_KEY -> OPENAI_API_KEY -> mock (không gọi mạng)
+PEDISAFE_LLM_PROVIDER=auto
+ANTHROPIC_API_KEY=            # Tùy chọn (Haiku trích xuất / Sonnet diễn đạt thẻ)
+OPENAI_API_KEY=               # Tùy chọn (gpt-4o-mini / gpt-4o)
+CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+AI_LOG_API_KEY=...            # Key cá nhân lấy từ dashboard Phoenix để ghi AI usage log
 ```
-*(Lưu ý: Hệ thống hỗ trợ chế độ **Mock-first**, cho phép khởi chạy và test toàn bộ logic quy tắc y tế ngay cả khi chưa có API key LLM).*
 
-### 6.4. Cài hook ghi log AI (bắt buộc cho chấm điểm khóa học)
+Khởi chạy server Backend:
+```bash
+uvicorn src.main:app --reload --port 8000
+```
+Khi khởi động lần đầu, hệ thống tự tạo `data/pedisafe.db`, seed sẵn **3 bé demo** (**Bé An**, **Bé Bảo**, **Bé Chi**) và tạo sẵn ca cảnh báo tăng trưởng cho trang bác sĩ.
+- **Swagger UI:** <http://localhost:8000/docs>
+- **Health check:** <http://localhost:8000/health>
 
-Chạy một lần sau khi clone để kích hoạt auto-logging vào `.ai-log/` và pre-push hook:
+### 6.3. Chạy Frontend (Next.js)
 
+Mở một cửa sổ terminal mới:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+*(Mặc định frontend gọi backend tại `http://localhost:8000`; có thể đổi qua biến môi trường `NEXT_PUBLIC_API_URL`.)*
+- **Cổng Phụ huynh:** <http://localhost:3000>
+- **Trang Bác sĩ Demo:** <http://localhost:3000/doctor>
+
+### 6.4. Cài hook ghi log AI (bắt buộc theo quy định khóa học)
+
+Chạy một lần sau khi clone để kích hoạt auto-logging vào `.ai-log/`:
 ```bash
 # Linux / macOS / Git Bash
 bash scripts/setup_hooks.sh
@@ -192,42 +210,58 @@ bash scripts/setup_hooks.sh
 powershell -ExecutionPolicy Bypass -File scripts\setup_hooks.ps1
 ```
 
-### 6.5. Chạy Ứng dụng Backend
+### 6.5. Chạy Kiểm thử, Lint, Eval & Tiện ích Dữ liệu
 
 ```bash
-# Khởi chạy server FastAPI (mặc định cổng 8000)
-uvicorn src.main:app --reload --port 8000
-```
-- **Swagger API Documentation:** [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
-### 6.6. Chạy Kiểm thử (Unit Test & Eval)
-
-```bash
-# Chạy toàn bộ test cases kiểm tra an toàn y khoa
+# Chạy toàn bộ unit test & API test (PediSafe + Agent + Doctor)
 pytest tests/ -v
 
-# Chạy đánh giá Golden Dataset (Red-flag recall, Dosage block rate)
+# Kiểm tra lint với Ruff
+ruff check src/ tests/
+
+# Chạy đánh giá Golden Dataset (57 cases trong eval/datasets/golden_sample.jsonl -> eval/results/report.md)
 python eval/run_eval.py
 
-# Kiểm tra định dạng code với Ruff
-ruff check src/ tests/
+# Sinh lại bảng WHO LMS CSV từ file Excel gốc trong data/raw/who/
+python scripts/import_who_lms.py
+
+# Đồng bộ lại ma trận nguồn dữ liệu từ Google Sheets về docs/data_sources_catalog.csv
+python scripts/sync_google_sheet.py
 ```
 
 ---
 
-## 7. Phân công Công việc Nhóm (Sprint Goal)
+## 7. Danh sách API Chính (FastAPI)
+
+| Nhóm | Endpoint | Mô tả |
+| :--- | :--- | :--- |
+| **Hệ thống** | `GET /health` | Kiểm tra trạng thái server |
+| **Hồ sơ & Tăng trưởng** | `GET /children` | Danh sách các bé (kèm tuổi tính theo ngày/tháng) |
+| | `GET /children/{id}/measurements`<br>`POST /children/{id}/measurements` | Xem / thêm số đo cân nặng và/hoặc chiều cao (nhập cùng ngày sẽ thay thế; cân nặng có cờ sẽ tự tạo ca cảnh báo cho bác sĩ) |
+| | `GET /children/{id}/growth-chart` | Dữ liệu đường cong WHO (P3, P15, P50, P85, P97), điểm cân nặng, cờ cảnh báo và lịch sử chiều cao |
+| **Tiêm chủng & Nhắc lịch** | `GET /children/{id}/vaccines` | Trạng thái các mũi tiêm (`done`, `due_soon`, `overdue`, `upcoming`) |
+| | `POST /children/{id}/vaccinations`<br>`DELETE /children/{id}/vaccinations` | Đánh dấu đã tiêm / bỏ đánh dấu khi bấm nhầm |
+| | `GET /notifications` | Danh sách mũi sắp đến hạn ($\le 7$ ngày) và quá hạn (lọc được theo `child_id` và `today`) |
+| **Chatbot An toàn** | `POST /chat` | Chạy pipeline `extract → red_flag → dosage → triage → answer → output_guard`; trả về 1 trong 5 loại: `emergency`, `dosage_blocked`, `clarify`, `child_status`, `answer` |
+| **Trang Bác sĩ Demo** | `GET /doctor/profile` | Thông tin hồ sơ bác sĩ demo cố định |
+| | `GET /cases`, `GET /cases/{id}` | Danh sách & chi tiết ca (kèm cân nặng mới nhất và số mũi quá hạn của bé) |
+| | `POST /cases/{id}/seen`<br>`POST /cases/{id}/reply` | Đánh dấu đã xem / gửi lời nhắn phản hồi cho phụ huynh |
+| | `GET /children/{id}/cases` | Phụ huynh xem trạng thái các ca đã báo bác sĩ và lời nhắn phản hồi |
+
+---
+
+## 8. Phân công Công việc Nhóm
 
 | Thành viên | Trách nhiệm chính (Deliverables) | Trọng tâm |
 | :--- | :--- | :--- |
-| **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Hoàn thiện `README.md` dự án.<br>• Biên soạn Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Bác sĩ HITL.<br>• Tổng hợp danh mục Nguồn tra cứu y khoa & Chuẩn lâm sàng (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`). | Chuẩn hóa tài liệu & ma trận nguồn dữ liệu y khoa. |
-| **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng 5 test case manual & Golden Dataset kiểm thử an toàn.<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & Bảng số liệu tăng trưởng (Việt Nam & WHO) định dạng `.csv`. | Kiểm thử an toàn & chuẩn hóa bộ dữ liệu eval/corpus. |
-| **Trung** | **Đặc tả Sản phẩm, Thiết kế & Kiến trúc (PRD, UX & Architecture Lead):**<br>• Cập nhật và chuẩn hóa Product Requirements Document (PRD) & tiêu chí nghiệm thu (Acceptance Criteria).<br>• Thiết kế Figma Wireframes, Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`).<br>• Hoàn thiện `ARCHITECTURE.md` & `docs/architecture_diagram.md`. | Đồng bộ PRD, Wireframes & kiến trúc hệ thống. |
-| **Cương** | **MVP Core (Backend & Frontend Implementation Lead):**<br>• Xây dựng lõi tất định: Chặn hỏi liều thuốc, theo dõi lịch tiêm/tăng trưởng WHO LMS, cảnh báo cờ đỏ cấp cứu.<br>• Phát triển backend/frontend MVP & luồng HITL Bác sĩ (`feat/mvp-core`). | Hoàn thiện sản phẩm MVP chạy được End-to-End. |
+| **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Cập nhật `README.md` đồng bộ với MVP thực tế.<br>• Biên soạn Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Trang Bác sĩ `/doctor`.<br>• Tổng hợp Nguồn tra cứu y khoa & đối chiếu dữ liệu (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`). | Chuẩn hóa tài liệu khớp code & ma trận nguồn y khoa. |
+| **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng bộ test case manual & Golden Dataset (`eval/datasets/golden_sample.jsonl` — 57 cases) và chạy benchmark (`eval/results/report.md`).<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & số liệu tăng trưởng. | Kiểm thử an toàn & chuẩn hóa bộ dữ liệu eval/corpus. |
+| **Trung** | **Đặc tả Sản phẩm, Thiết kế & Kiến trúc (PRD, UX & Architecture Lead):**<br>• Hoàn thiện PRD & tiêu chí nghiệm thu (`Report/Gate01_Brief_PRD_WireframeUIFlow.md`).<br>• Thiết kế Figma Wireframes & Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`).<br>• Hoàn thiện `ARCHITECTURE.md`, `docs/architecture_diagram.md` và rà soát PR. | Đồng bộ PRD, Wireframes & kiến trúc hệ thống. |
+| **Cương** | **MVP Core (Backend & Frontend Implementation Lead):**<br>• Xây dựng lõi tất định (`src/pedisafe/`), LangGraph pipeline (`src/agents/graph.py`), SQLite + 3 bé demo.<br>• Phát triển giao diện Next.js (`frontend/`) cho Phụ huynh (mobile/desktop) & Trang Bác sĩ `/doctor`. | Hoàn thiện sản phẩm MVP chạy End-to-End. |
 
 ---
 
-## 8. Tuyên bố Miễn trừ Trách nhiệm Y tế (Medical Disclaimer)
+## 9. Tuyên bố Miễn trừ Trách nhiệm Y tế (Medical Disclaimer)
 
 > **CẢNH BÁO QUAN TRỌNG:**  
-> PediSafe AI là hệ thống hỗ trợ thông tin y tế, ghi nhận bệnh sử và sàng lọc cờ đỏ cấp cứu; **hệ thống KHÔNG đưa ra chẩn đoán y khoa xác định và KHÔNG tự động kê đơn hay chỉ định liều lượng thuốc**. Trong mọi trường hợp xuất hiện dấu hiệu nguy kịch, phụ huynh phải lập tức đưa trẻ đến cơ sở y tế gần nhất hoặc gọi cấp cứu 115. Mọi hướng dẫn điều trị đặc hiệu phải được phê duyệt bởi Bác sĩ chuyên khoa Nhi có chứng chỉ hành nghề.
+> PediSafe AI là sản phẩm MVP hỗ trợ theo dõi thông tin sức khỏe, nhắc lịch tiêm và sàng lọc dấu hiệu nguy hiểm; **hệ thống KHÔNG chẩn đoán bệnh và KHÔNG kê đơn hay hướng dẫn liều lượng thuốc**. Các dữ liệu trong `data/vaccine_schedule_vn.json` và `data/care_cards.yaml` hiện đang ở trạng thái chờ thẩm định chuyên môn (`verified: false`); trang `/doctor` là màn hình demo hư cấu không thay thế quy trình cấp cứu hay khám chữa bệnh thật. Khi trẻ có dấu hiệu bất thường hoặc nguy hiểm, hãy gọi **115** hoặc đưa trẻ đến cơ sở y tế gần nhất ngay lập tức.
