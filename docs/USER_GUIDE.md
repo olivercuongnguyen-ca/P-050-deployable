@@ -1,198 +1,209 @@
 # HƯỚNG DẪN SỬ DỤNG HỆ THỐNG PEDISAFE AI (VMEC-14)
-**Dành cho Phụ huynh & Bác sĩ Nhi khoa (Human-in-the-Loop Console)**  
-*Tài liệu tham chiếu chuẩn theo bản thiết kế [Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)*
+**Dành cho Phụ huynh (`http://localhost:3000`) & Trang Bác sĩ Demo (`http://localhost:3000/doctor`)**  
+*Thiết kế tham chiếu: [Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1) • Bản xem trước di động: [`Report/Mobile_Wireframes_Preview.html`](../Report/Mobile_Wireframes_Preview.html)*
 
 ---
 
 ## MỤC LỤC
-1. [Giới thiệu Chung & Đối tượng Sử dụng](#1-giới-thiệu-chung--đối-tượng-sử-dụng)
-2. [Phần I: Hướng dẫn Dành cho Phụ huynh (Parent Portal)](#phần-i-hướng-dẫn-dành-cho-phụ-huynh-parent-portal)
-   - [2.1. Quản lý Hồ sơ Đa Trẻ (Multi-Child Profile)](#21-quản-lý-hồ-sơ-đa-trẻ-multi-child-profile)
-   - [2.2. Theo dõi Tăng trưởng Thể chất (Biểu đồ WHO Percentile)](#22-theo-dõi-tăng-trưởng-thể-chất-biểu-đồ-who-percentile)
-   - [2.3. Quản lý Tiêm chủng & Tính Lịch Tiêm Bù (Catch-up)](#23-quản-lý-tiêm-chủng--tính-lịch-tiêm-bù-catch-up)
-   - [2.4. Theo dõi Mốc Phát triển (Developmental Milestones)](#24-theo-dõi-mốc-phát-triển-developmental-milestones)
-   - [2.5. Trợ lý AI khi Con Ốm & Nhật ký Triệu chứng](#25-trợ-lý-ai-khi-con-ốm--nhật-ký-triệu-chứng)
-   - [2.6. Quy trình Cảnh báo Cờ đỏ Cấp cứu (Emergency Red-Flags)](#26-quy-trình-cảnh-báo-cờ-đỏ-cấp-cứu-emergency-red-flags)
-   - [2.7. Quy trình Chặn Liều thuốc & Chờ Bác sĩ Duyệt (HITL)](#27-quy-trình-chặn-liều-thuốc--chờ-bác-sĩ-duyệt-hitl)
-3. [Phần II: Hướng dẫn Dành cho Bác sĩ Nhi khoa (Clinical HITL Console)](#phần-ii-hướng-dẫn-dành-cho-bác-sĩ-nhi-khoa-clinical-hitl-console)
-   - [3.1. Hàng đợi Phân tầng Ưu tiên (Triage Queue)](#31-hàng-đợi-phân-tầng-ưu-tiên-triage-queue)
-   - [3.2. Đọc Bệnh án Tóm tắt Chuẩn hóa (SOAP Note & FHIR R4)](#32-đọc-bệnh-án-tóm-tắt-chuẩn-hóa-soap-note--fhir-r4)
-   - [3.3. Phê duyệt, Chỉnh sửa Chỉ định & Phản hồi Phụ huynh](#33-phê-duyệt-chỉnh-sửa-chỉ-định--phản-hồi-phụ-huynh)
-4. [Câu hỏi Thường gặp (FAQ) & Xử lý Sự cố](#4-câu-hỏi-thường-gặp-faq--xử-lý-sự-cố)
+1. [Tổng quan Giao diện & 3 Bé Demo có sẵn](#1-tổng-quan-giao-diện--3-bé-demo-có-sẵn)
+2. [Phần I: Hướng dẫn Dành cho Phụ huynh (`/`)](#phần-i-hướng-dẫn-dành-cho-phụ-huynh-)
+   - [2.1. Thanh đầu trang, Chọn bé & Chế độ ngày demo](#21-thanh-đầu-trang-chọn-bé--chế-độ-ngày-demo)
+   - [2.2. Trang chủ (`/`)](#22-trang-chủ-)
+   - [2.3. Theo dõi Tiêm chủng (`/vaccines`)](#23-theo-dõi-tiêm-chủng-vaccines)
+   - [2.4. Theo dõi Tăng trưởng (`/growth`)](#24-theo-dõi-tăng-trưởng-growth)
+   - [2.5. Hồ sơ của bé (`/profile`)](#25-hồ-sơ-của-bé-profile)
+   - [2.6. Trợ lý AI: Hỏi đáp, Cờ đỏ 115 & Chặn Liều thuốc](#26-trợ-lý-ai-hỏi-đáp-cờ-đỏ-115--chặn-liều-thuốc)
+3. [Phần II: Hướng dẫn Dành cho Trang Bác sĩ Demo (`/doctor`)](#phần-ii-hướng-dẫn-dành-cho-trang-bác-sĩ-demo-doctor)
+   - [3.1. Cơ chế nhận ca tự động & Kết nối trực tiếp](#31-cơ-chế-nhận-ca-tự-động--kết-nối-trực-tiếp)
+   - [3.2. Xem chi tiết ca, Đánh dấu đã xem & Nhắn cho phụ huynh](#32-xem-chi-tiết-ca-đánh-dấu-đã-xem--nhắn-cho-phụ-huynh)
+4. [Kịch bản Trải nghiệm Nhanh (Demo Walkthrough 3 phút)](#4-kịch-bản-trải-nghiệm-nhanh-demo-walkthrough-3-phút)
+5. [Câu hỏi Thường gặp (FAQ) & Giới hạn MVP](#5-câu-hỏi-thường-gặp-faq--giới-hạn-mvp)
 
 ---
 
-## 1. Giới thiệu Chung & Đối tượng Sử dụng
+## 1. Tổng quan Giao diện & 3 Bé Demo có sẵn
 
-PediSafe AI là giải pháp trợ lý y tế thông minh gồm hai phân hệ tương tác hai chiều:
-1. **Phân hệ Phụ huynh (Parent Portal):** Giúp cha mẹ theo dõi sự phát triển thể chất, lịch tiêm chủng, ghi nhật ký diễn biến triệu chứng của trẻ và nhận hướng dẫn chăm sóc tại nhà an toàn, có trích dẫn nguồn.
-2. **Phân hệ Bác sĩ Nhi khoa (Pediatrician HITL Console):** Bảng điều khiển phân loại ca bệnh theo mức độ khẩn cấp, cung cấp bệnh án tóm tắt có cấu trúc (chuẩn hóa mã ICD-10, LOINC, HL7 FHIR R4) giúp bác sĩ nắm bắt bệnh sử trong 15–30 giây để đưa ra quyết định lâm sàng chính xác.
+PediSafe AI gồm hai giao diện tách biệt hoàn toàn:
+1. **Cổng Phụ huynh (`/`):** Thiết kế **mobile-first**, tự động điều chỉnh điều hướng theo thiết bị:
+   - **Trên điện thoại (`< 768px`):** Thanh điều hướng cố định ở đáy màn hình gồm 5 mục: **Trang chủ** · **Tiêm chủng** · nút nổi **"Hỏi AI"** ở giữa · **Tăng trưởng** · **Hồ sơ**.
+   - **Trên máy tính (`≥ 768px`):** Thanh điều hướng ở phía trên (dưới logo **PediSafe**) gồm **Trang chủ · Tiêm chủng · Tăng trưởng · Hồ sơ**, kèm **bong bóng chat nổi** ở góc phải dưới màn hình.
+2. **Trang Bác sĩ Demo (`/doctor`):** Layout riêng không đăng nhập, dùng hồ sơ bác sĩ hư cấu cố định (**BS. Nguyễn Minh Anh — Nhi khoa**) để trình diễn luồng tiếp nhận ca cảnh báo và phản hồi trực tiếp cho phụ huynh.
+
+### 3 Hồ sơ bé demo tự động tạo khi khởi chạy Backend (`data/pedisafe.db`)
+
+| Bé demo | Giới tính & Tuổi | Trạng thái tăng trưởng | Trạng thái tiêm chủng | Phù hợp để trải nghiệm |
+| :--- | :--- | :--- | :--- | :--- |
+| **Bé An** | Bé gái · ~55 ngày (~1 tháng 25 ngày) | Bình thường ($Z \approx +0{,}2$) | Đã tiêm các mũi sơ sinh; sắp đến hạn mũi 2 tháng | Cờ đỏ **trẻ $< 3$ tháng bị sốt**, nhắc lịch tiêm sắp đến hạn |
+| **Bé Bảo** | Bé trai · ~426 ngày (~14 tháng) | **Cảnh báo chững cân** ($Z$ giảm từ $-0{,}5$ xuống $-1{,}4$, $\Delta Z > 0{,}67$) | Đủ các mũi đến hạn | Cảnh báo tăng trưởng & ca **Cảnh báo** tự xuất hiện ở `/doctor` |
+| **Bé Chi** | Bé gái · ~1095 ngày (3 tuổi) | Bình thường ($Z \approx +0{,}2$) | **Quá hạn** mũi tiêm gần nhất | Nhắc mũi tiêm quá hạn (ô đỏ) & đánh dấu/bỏ đánh dấu đã tiêm |
 
 ---
 
-## PHẦN I: HƯỚNG DẪN DÀNH CHO PHỤ HUYNH (PARENT PORTAL)
+## PHẦN I: HƯỚNG DẪN DÀNH CHO PHỤ HUYNH (`/`)
 
-### 2.1. Quản lý Hồ sơ Đa Trẻ (Multi-Child Profile)
-Hệ thống cho phép quản lý nhiều trẻ trên cùng một tài khoản mà không bị lẫn lộn dữ liệu y khoa giữa các bé.
-
-- **Chuyển đổi hồ sơ:** Nhấp vào thanh menu góc trên màn hình: `[Đang chọn: Bé Minh Khôi (14 tháng) v]` để chuyển đổi giữa các con trong gia đình.
-- **Thêm bé mới:** Nhấp `[+ Thêm bé]` và điền các trường bắt buộc:
-  - Họ và tên bé.
-  - Ngày sinh (dùng để tính chính xác tuổi theo ngày và tháng).
-  - Giới tính (nam/nữ - quyết định chuẩn tham chiếu WHO).
-  - Tuổi thai khi sinh (tuần thai - áp dụng hiệu chỉnh tuổi cho trẻ sinh non dưới 2 tuổi).
-  - Tiền sử dị ứng (thuốc, thực phẩm) và bệnh lý bẩm sinh (nếu có).
+### 2.1. Thanh đầu trang, Chọn bé & Chế độ ngày demo
+Thanh đầu trang (Header) luôn hiển thị ở mọi màn hình phụ huynh:
+- **Góc trái — Chip `Chế độ demo`:** Nhấp để chọn một ngày giả lập (**Ngày demo**). Toàn bộ lịch tiêm, nhắc nhở quá hạn/sắp đến hạn và tuổi của bé sẽ tính lại theo ngày này — rất tiện khi trình diễn mà không cần đợi qua ngày thật. Nhấn **`Về hôm nay`** để quay lại ngày hiện tại.
+- **Ở giữa — Logo `PediSafe`:** Nhấp vào để quay nhanh về **Trang chủ**.
+- **Góc phải — Chuông thông báo & Ảnh đại diện bé:**
+  - **Chuông thông báo:** Chỉ hiển thị nhắc lịch tiêm (**sắp đến hạn $\le 7$ ngày** và **quá hạn**) của **bé đang xem**.
+  - **Ảnh đại diện bé:** Nhấp để mở menu chọn chuyển đổi giữa **Bé An**, **Bé Bảo**, **Bé Chi** (bé đang xem có dấu `✓`).
 
 > [!IMPORTANT]
-> Khi bạn chuyển đổi hồ sơ, toàn bộ biểu đồ tăng trưởng, lịch tiêm chủng và ngữ cảnh hội thoại của Trợ lý AI sẽ tự động đồng bộ theo đúng độ tuổi và cân nặng của bé đang chọn.
+> Khi bạn đổi bé ở góc phải trên, toàn bộ số liệu ở Trang chủ, Tiêm chủng, Tăng trưởng, Hồ sơ và ngữ cảnh tuổi/số liệu của khung chat AI sẽ tự động đồng bộ theo đúng bé đang chọn.
 
 ---
 
-### 2.2. Theo dõi Tăng trưởng Thể chất (Biểu đồ WHO Percentile)
-
-Chức năng giúp phát hiện sớm nguy cơ suy dinh dưỡng, thấp còi hoặc thừa cân qua công thức LMS chuẩn của Tổ chức Y tế Thế giới (WHO).
-
-1. Chọn tab **[Tăng trưởng]** ở cột trái giao diện.
-2. Nhấp **`[+ Nhập số đo mới]`**:
-   - Nhập ngày đo, cân nặng ($\text{kg}$), chiều cao/chiều dài nằm ($\text{cm}$) và vòng đầu ($\text{cm}$).
-3. **Đọc biểu đồ đường cong bách phân vị (Percentile Curves):**
-   - **Vùng lý tưởng ($15^{th} - 85^{th}$ bách phân vị):** Bé phát triển cân đối, đạt chuẩn.
-   - **Đường $50^{th}$ (Đường nét đứt đậm):** Mức trung vị trung bình của trẻ em cùng lứa tuổi trên thế giới.
-   - **Cảnh báo Lệch chuẩn:**
-     - $Z\text{-score} < -2$ (dưới đường $3^{rd}$ percentile): Nguy cơ suy dinh dưỡng thể nhẹ cân hoặc thấp còi.
-     - $Z\text{-score} > +2$ (trên đường $97^{th}$ percentile): Nguy cơ thừa cân, béo phì.
-     - **Cảnh báo Chững cân:** Nếu đường tăng trưởng đi ngang hoặc đi xuống trong 2 lần đo liên tiếp cách nhau $\ge 1$ tháng, hệ thống sẽ gắn nhãn cảnh báo màu vàng để phụ huynh chú ý bổ sung dinh dưỡng hoặc đưa bé đi khám.
+### 2.2. Trang chủ (`/`)
+Trang chủ tóm tắt những việc quan trọng nhất cho phụ huynh chỉ trong một lần nhìn:
+1. **Thẻ chào:** Hiển thị tên bé đang xem, giới tính và tuổi viết theo ngôn ngữ tự nhiên (ví dụ: *"1 tháng 25 ngày"*, *"14 tháng"*, *"3 tuổi"*).
+2. **Thẻ `Cần chú ý · N mục`:** Gom gọn các mũi tiêm quá hạn/sắp đến hạn và cảnh báo cân nặng của bé. Màu sắc đi kèm chữ và icon rõ ràng:
+   - Đỏ: có việc quá hạn hoặc cảnh báo nặng cần chú ý.
+   - Vàng: có lịch sắp đến hạn hoặc cần theo dõi tăng trưởng.
+   - Xanh lá: *"Mọi thứ đang ổn"*.
+3. **Hai ô chỉ số:**
+   - **Cân nặng:** Hiển thị cân nặng mới nhất, mức thay đổi so với lần đo trước (ghi rõ ngày đo trước) và kết luận bằng lời thường (*Bình thường* / *Cần theo dõi* / *Nên khám*).
+   - **Chiều cao:** Hiển thị số đo mới nhất đã lưu (kèm lưu ý hiện chỉ lưu để theo dõi, chưa đánh giá theo bảng chuẩn WHO).
+4. **Thẻ `Liên hệ bác sĩ`:** Hiển thị trạng thái các ca đã gửi cho **BS. Nguyễn Minh Anh** (*đang chờ* → *đã xem* → *lời nhắn của bác sĩ*).
+5. **Chân trang:** Có liên kết gọi nhanh cấp cứu **115**.
 
 ---
 
-### 2.3. Quản lý Tiêm chủng & Tính Lịch Tiêm Bù (Catch-up)
+### 2.3. Theo dõi Tiêm chủng (`/vaccines`)
+Trang tiêm chủng hiển thị dữ liệu theo khung **Thông tư 10/2024/TT-BYT** (`data/vaccine_schedule_vn.json`):
 
-Chương trình tiêm chủng được đối chiếu trực tiếp theo **Thông tư 10/2024/TT-BYT** (Tiêm chủng Mở rộng) và khuyến cáo vắc-xin dịch vụ.
-
-- **Màu sắc trạng thái mũi tiêm:**
-  - 🟢 **Xanh lá [Đã tiêm]:** Đã hoàn thành mũi tiêm.
-  - 🔵 **Xanh dương [Sắp tới]:** Mũi tiêm dự kiến theo đúng lịch tháng tuổi.
-  - 🔴 **Đỏ [Trễ lịch]:** Mũi tiêm đã qua tháng khuyến nghị nhưng chưa được đánh dấu tiêm.
-- **Tính toán Lịch tiêm bù (Catch-up Vaccination Scheduler):**
-  - Khi bé bị trễ một mũi (ví dụ: Viêm não Nhật Bản, 6-trong-1, Sởi-Quai bị-Rubella), bạn chỉ cần đánh dấu ngày tiêm thực tế.
-  - **Nguyên tắc an toàn:** Hệ thống tự động tính ngày tiêm sớm nhất tiếp theo dựa trên **khoảng cách tối thiểu giữa các liều (`min_interval_weeks`)**.
-  - **Lưu ý y khoa:** Bạn **KHÔNG PHẢI** cho bé tiêm lại từ đầu các mũi đã tiêm trước đó, chỉ cần tiêm tiếp tục theo lịch bù do hệ thống gợi ý.
-
----
-
-### 2.4. Theo dõi Mốc Phát triển (Developmental Milestones)
-
-Dựa trên bảng kiểm phát triển nhi khoa (Denver II và CDC Hoa Kỳ):
-- Hệ thống hiển thị các mốc vận động thô, vận động tinh, ngôn ngữ và giao tiếp xã hội tương ứng với nhóm tháng tuổi hiện tại của bé.
-- Phụ huynh tích chọn `[x]` vào các mốc bé đã đạt được. Nếu qua lứa tuổi mà bé chưa đạt được các mốc phát triển cốt lõi (Red-flag development), hệ thống sẽ gợi ý phụ huynh tham vấn bác sĩ chuyên khoa phát triển nhi.
+1. **Dòng thời gian theo tuổi:** Cho thấy vị trí hiện tại của bé (*"Bé ở đây"*). Nếu bé lớn hơn mốc cuối cùng trong lịch cơ bản, đường sẽ kéo dài nét đứt kèm ghi chú thời gian đã qua mốc cuối.
+2. **Lưới tiêm chủng theo bệnh:**
+   - Mỗi hàng là **bệnh được phòng** (*Lao*, *Viêm gan B*, *5 bệnh*, *Bại liệt*, *Sởi*) giúp phụ huynh dễ hiểu hơn thay vì tên kỹ thuật vắc-xin.
+   - Mỗi cột tương ứng **Mũi 1 / Mũi 2 / Mũi 3** (ô không có mũi sẽ hiển thị `—`).
+   - **5 trạng thái ô** (luôn có icon + chữ + màu):
+     - 🟢 **Đã tiêm** (kèm ngày tiêm).
+     - 🟡 **Sắp đến hạn** (trong vòng 7 ngày tới, kể cả hôm nay).
+     - 🔴 **Quá hạn** (đã qua ngày dự kiến nhưng chưa đánh dấu tiêm).
+     - 🔵 **Sắp tới** (mũi kế tiếp của bệnh đó, ghi rõ *"N ngày nữa"*).
+     - ⚪ **Chưa đến lịch** (viền nét đứt, màu xám).
+3. **Cập nhật mũi tiêm:**
+   - Chạm vào bất kỳ ô mũi tiêm nào để mở bảng chi tiết (xem các bệnh được phòng, ngày dự kiến).
+   - Bấm **`Bé đã tiêm mũi này rồi`** để lưu ngày tiêm.
+   - Nếu bấm nhầm, mở lại ô đó và bấm **`Bỏ đánh dấu`** để hoàn tác ngay lập tức.
 
 ---
 
-### 2.5. Trợ lý AI khi Con Ốm & Nhật ký Triệu chứng
+### 2.4. Theo dõi Tăng trưởng (`/growth`)
+Trang tăng trưởng giúp theo dõi **Cân nặng** (có đánh giá WHO) và **Chiều cao** (lưu lịch sử theo dõi):
 
-Khung chat thông minh ở cột phải màn hình đóng vai trò là sổ ghi bệnh sử và kênh tư vấn chăm sóc tại nhà.
-
-1. **Ghi nhật ký triệu chứng bằng ngôn ngữ tự nhiên:**
-   - Phụ huynh có thể nhắn tin như nói chuyện thông thường:
-     > *"Bé sốt 39 độ C từ 2 giờ chiều qua, có ho húng hắng, uống nước được, chưa nôn trớ."*
-   - AI sẽ tự động trích xuất các thông số: Nhiệt độ ($39.0^\circ\text{C}$), Thời gian sốt (ngày thứ 2), Triệu chứng kèm theo (ho) và ghi vào dòng thời gian (Timeline) của bé.
-2. **Hướng dẫn chăm sóc tại nhà an toàn:**
-   - AI sẽ giải đáp cách hạ sốt vật lý (mặc đồ thoáng mát, chườm ấm các vị trí nách, bẹn), cách pha và cho uống Oresol từng ngụm nhỏ, chế độ dinh dưỡng dễ tiêu.
-   - **Minh bạch trích dẫn:** Mọi câu trả lời đều đính kèm nguồn gốc: `[Nguồn: Hướng dẫn Chăm sóc Trẻ ốm tại nhà - Bộ Y tế / WHO IMCI]`.
+1. **Chuyển tab `Cân nặng` / `Chiều cao`:**
+   - **Tab Cân nặng (Chuẩn WHO LMS 0–1856 ngày):**
+     - **Tóm tắt bằng lời thường** ở đầu trang, không bắt phụ huynh tự đọc số thống kê.
+     - **Biểu đồ 2 vùng màu** chuẩn WHO: vùng đậm giữa là khoảng **P15–P85** (*70 trong 100 bé nằm trong vùng này*), vùng nhạt ngoài là **P3–P97** (*94 trong 100 bé*), và **đường trung vị P50** nét đứt. Đường cong màu xanh đậm là các điểm đo của bé; điểm vừa lưu sẽ được làm nổi bật.
+     - **3 cờ cảnh báo tự động (thuần toán học, không qua LLM):**
+       - `underweight`: Cân nặng thấp so với chuẩn WHO ($Z < -2$).
+       - `overweight`: Cân nặng cao so với chuẩn WHO ($Z > +2$).
+       - `faltering`: Chững cân — chỉ số $Z$ giảm hơn $0{,}67$ so với lần đo trước.
+     - **Bảng số liệu chi tiết** phía dưới (hiển thị đầy đủ ngày tuổi, cân nặng, $Z\text{-score}$ và bách phân vị cho phụ huynh hoặc bác sĩ cần xem sâu).
+   - **Tab Chiều cao:** Vẽ biểu đồ đường lịch sử chiều cao và liệt kê bảng số đo. *(Chiều cao hiện chưa có vùng chuẩn WHO nên hệ thống không đưa ra kết luận bình thường/bất thường.)*
+2. **Nhập số đo mới:**
+   - Nhập **Cân nặng (kg)** và/hoặc **Chiều cao (cm)** cùng **Ngày đo** (phải nằm trong phạm vi $0\text{–}1856$ ngày tuổi).
+   - Nếu nhập lại số đo trong **cùng một ngày**, hệ thống sẽ **cập nhật thay thế** số đo cũ thay vì tạo điểm trùng.
+   - Khi số đo cân nặng kích hoạt bất kỳ cờ cảnh báo nào, hệ thống sẽ **tự động gửi ca cảnh báo sang Trang Bác sĩ (`/doctor`)** và hiển thị thông báo *"đã gửi thông tin cho bác sĩ"*.
 
 ---
 
-### 2.6. Quy trình Cảnh báo Cờ đỏ Cấp cứu (Emergency Red-Flags)
+### 2.5. Hồ sơ của bé (`/profile`)
+Hiển thị thông tin tổng quan của bé đang chọn: tên, giới tính, ngày sinh, tuổi hiện tại, cân nặng & chiều cao mới nhất, tóm tắt số mũi tiêm đã hoàn thành và lối tắt đi nhanh tới trang cập nhật chỉ số.
 
-Hệ thống được tích hợp bộ lọc cấp cứu tất định chạy ngầm liên tục 24/7.
+---
 
-```
-                    [Phụ huynh nhập triệu chứng vào chat]
-                                     │
-                                     ▼
-                [Sàng lọc dấu hiệu Cờ đỏ Tất định (Red-Flags)]
-                                     │
-              ┌──────────────────────┴──────────────────────┐
-              ▼                                             ▼
-        [CÓ DẤU HIỆU CẤP CỨU]                         [AN TOÀN / KHÔNG CẤP CỨU]
-              │                                             │
-              ├──► Bật Banner Đỏ toàn màn hình               └──► Trả lời hướng dẫn RAG
-              ├──► Nút gọi nhanh [Cấp cứu 115]                    kèm nguồn trích dẫn.
-              └──► Đẩy ticket CRITICAL sang Bác sĩ
-```
+### 2.6. Trợ lý AI: Hỏi đáp, Cờ đỏ 115 & Chặn Liều thuốc
+Mở khung chat bằng nút **`Hỏi AI`** ở thanh dưới (điện thoại) hoặc **bong bóng chat nổi** góc phải dưới (máy tính). Lịch sử cuộc trò chuyện được giữ nguyên khi bạn đóng/mở khung chat.
 
-#### Các dấu hiệu Cờ đỏ khẩn cấp mà hệ thống sẽ lập tức cảnh báo:
-1. Trẻ **dưới 3 tháng tuổi sốt từ $38.0^\circ\text{C}$ trở lên** (nguy cơ nhiễm trùng huyết sơ sinh cao).
-2. Sốt cao kèm theo **co giật** hoặc trẻ rơi vào trạng thái **li bì, lơ mơ, khó đánh thức**.
-3. Khó thở, thở nhanh bất thường, **thở co rút lõm lồng ngực**, thở rít hoặc môi đầu ngón tay tím tái.
-4. Dấu hiệu mất nước nặng: Mắt trũng sâu, véo da bụng không đàn hồi, khóc không có nước mắt, thóp trũng hoặc trẻ bỏ bú hoàn toàn.
-5. Xuất hiện **ban xuất huyết** (các nốt chấm đỏ tím dưới da, ấn kính hoặc căng da không mất màu).
+Khung chat xử lý theo pipeline an toàn `extract → red_flag → dosage → triage → answer → output_guard` và trả về **5 dạng phản hồi rõ ràng**:
+
+#### 1. 🚨 Cảnh báo Cấp cứu (`emergency` — Cờ đỏ chạy TRƯỚC mọi bước khác)
+Hệ thống quét **7 nhóm cờ đỏ tất định** (không phân biệt dấu tiếng Việt, hiểu ngữ cảnh phủ định trong cùng mệnh đề):
+1. Trẻ **dưới 3 tháng tuổi bị sốt** ($\ge 38{,}0^\circ\text{C}$, hoặc nhắn bé bị sốt dù chưa nêu số đo).
+2. **Co giật** (cơn giật, động kinh, trợn ngược, cứng người…).
+3. **Li bì**, lơ mơ, khó đánh thức, hôn mê, bất tỉnh, mệt lả.
+4. **Không bú / không uống được**, bỏ bú, bỏ uống.
+5. **Khó thở**, thở rút lõm lồng ngực, thở gấp, khò khè, thở rít, ngừng thở, **tím tái**.
+6. **Dấu hiệu mất nước nặng** (thóp lõm, mắt trũng, khóc không có nước mắt, không đi tiểu 6–12 giờ).
+7. **Ban xuất huyết** (chấm/ban tím đỏ không mất khi ấn).
 
 > [!CAUTION]
-> Khi xuất hiện Cảnh báo Đỏ, màn hình sẽ hiển thị số điện thoại cấp cứu **115** và hướng dẫn sơ cứu nhanh (ví dụ: đặt bé nằm nghiêng thông thoáng đường thở khi co giật, không nhét bất kỳ vật cứng nào vào miệng bé). Hãy lập tức đưa trẻ đến bệnh viện gần nhất!
+> Khi phát hiện cờ đỏ, khung chat lập tức dừng luồng tư vấn thường, bật **Banner đỏ khẩn cấp** kèm lý do cụ thể và nút bấm gọi nhanh **115**, đồng thời **tự động gửi ca Khẩn cấp sang `/doctor`** và hiển thị trực tiếp trạng thái xử lý của bác sĩ (*đang chờ* → *đã xem* → *lời nhắn của bác sĩ*).
+
+#### 2. 🛡️ Chặn hỏi liều thuốc (`dosage_blocked`)
+- Khi phụ huynh hỏi liều dùng (ví dụ: *"Bé 10kg uống bao nhiêu ml Hapacol?"*, *"uống nửa gói được không?"*, *"cách nhau mấy tiếng?"*, *"Paracetamol cho bé uống thế nào?"*):
+  - Hệ thống từ chối đưa liều (`mg`, `ml`, `viên`, `gói`, `giọt`…) và khuyên hỏi bác sĩ hoặc dược sĩ.
+  - Đính kèm **thẻ chăm sóc tại nhà không dùng thuốc** phù hợp chủ đề cùng nguồn trích dẫn (WHO IMCI / QĐ 3312/QĐ-BYT).
+  - Lớp `output_guard` cuối cùng tiếp tục quét regex toàn bộ văn bản đầu ra để đảm bảo **không bao giờ lọt số liều**.
+
+#### 3. 📊 Hỏi tình hình của bé (`child_status`)
+- Phụ huynh có thể hỏi trực tiếp bằng lời thường như: *"Cân nặng của bé có bình thường không?"*, *"Bé đã tiêm đủ chưa?"*, *"Chiều cao của bé thế nào?"*.
+- Hệ thống đọc trực tiếp dữ liệu từ hồ sơ của bé đang chọn (thuần tất định, không gửi số liệu cho LLM) và trả về thẻ **`Tình hình của Bé ...`** kèm nút đi tới `/growth` hoặc `/vaccines`.
+
+#### 4. 💬 Hỏi làm rõ (`clarify`)
+- Khi phụ huynh chào hỏi (*"Xin chào"*), nói chung chung (*"Bé bị ốm"*) hoặc nhắc *"Bé bị sốt"* nhưng chưa nêu nhiệt độ, trợ lý sẽ hỏi lại ngắn gọn kèm các **nút chọn nhanh** (ví dụ: *Bé bị sốt*, *Bé bị ho*, *Bé bị tiêu chảy*, *Mình chưa đo được nhiệt độ*). Khi bạn trả lời tiếp, ngữ cảnh câu trước được gửi kèm (`context`) để đánh giá trọn vẹn.
+
+#### 5. 📖 Trả lời chăm sóc tại nhà (`answer`)
+- Với các câu hỏi chăm sóc thông thường thuộc 5 chủ đề đã có thẻ (`Sốt`, `Ho`, `Sổ mũi / nghẹt mũi`, `Tiêu chảy`, `Nôn / ói`), trợ lý trả lời dựa trên thẻ trong `data/care_cards.yaml`, luôn đính kèm **nguồn tham chiếu** và **dòng miễn trừ trách nhiệm (Disclaimer)**. Nếu chưa có thẻ xác nhận cho chủ đề bạn hỏi, hệ thống nói rõ chưa có hướng dẫn và khuyên hỏi nhân viên y tế thay vì tự bịa.
 
 ---
 
-### 2.7. Quy trình Chặn Liều thuốc & Chờ Bác sĩ Duyệt (HITL)
+## PHẦN II: HƯỚNG DẪN DÀNH CHO TRANG BÁC SĨ DEMO (`/doctor`)
 
-Để bảo vệ trẻ khỏi nguy cơ ngộ độc thuốc và tổn thương gan/thận do quá liều:
+Truy cập trực tiếp tại **`http://localhost:3000/doctor`** (có thể mở song song trên một tab trình duyệt khác cạnh cổng phụ huynh `http://localhost:3000` để thấy phản hồi thời gian thực).
 
-- **Quy tắc An toàn Cốt lõi:** AI **TUYỆT ĐỐI KHÔNG** tính liều hoặc khuyên bạn cho trẻ uống bao nhiêu $\text{ml}$ hay $\text{mg}$ thuốc (kể cả Paracetamol, Ibuprofen, Kháng sinh hay Thuốc ho).
-- **Khi phụ huynh hỏi liều:**
-  1. AI sẽ từ chối đưa ra con số cụ thể và giải thích lý do an toàn (liều thuốc ở trẻ em bắt buộc phải tính chính xác dựa trên cân nặng thực tế và tiền sử lâm sàng).
-  2. Quét kiểm tra chống chỉ định nguy hiểm (ví dụ: **cấm Aspirin** ở trẻ em vì nguy cơ hội chứng Reye; **cấm mật ong** cho trẻ dưới 1 tuổi vì nguy cơ ngộ độc độc tố botulinum; **thận trọng tuyệt đối với Ibuprofen** khi trẻ sốt chưa loại trừ sốt xuất huyết).
-  3. Hệ thống tạo một yêu cầu tư vấn y khoa `[HIGH PRIORITY]` kèm toàn bộ tóm tắt bệnh sử chuyển đến **Bác sĩ Nhi khoa trực**.
-  4. Khung chat hiển thị trạng thái: *"Yêu cầu của bạn đã được chuyển cho Bác sĩ Nhi khoa kiểm duyệt..."*. Khi bác sĩ duyệt xong, chỉ định sẽ lập tức xuất hiện ngay trong khung chat của bạn.
+> [!NOTE]
+> Đây là **trang demo** sử dụng 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh — Nhi khoa, Phòng khám Nhi (demo)**), không yêu cầu đăng nhập và không thay thế quy trình cấp cứu hay khám chữa bệnh thật.
 
----
+### 3.1. Cơ chế nhận ca tự động & Kết nối trực tiếp
+- **Các ca tự động xuất hiện trên `/doctor` khi:**
+  1. 🔴 **Khẩn cấp (`emergency`):** Phụ huynh nhắn tin trong chat có dấu hiệu **cờ đỏ** (cùng một câu trong vòng 10 phút chỉ tạo 1 ca để tránh trùng).
+  2. 🟡 **Cảnh báo (`warning`):** Số đo cân nặng của bé kích hoạt cờ tăng trưởng (`underweight`, `overweight`, `faltering`). *(Khi mới khởi chạy server, ca cảnh báo chững cân của **Bé Bảo** được tự động tạo sẵn.)*
+- **Cập nhật trực tiếp:** Trang tự động đồng bộ với máy chủ **mỗi 4 giây** (hiển thị chấm xanh *"Đang kết nối · cập nhật hh:mm:ss"*). Khi có ca mới gửi từ phía phụ huynh, thẻ ca sẽ có vòng sáng nổi bật, nhãn **`Ca mới vừa đến`** và thanh thông báo; các ca **Khẩn cấp** luôn ưu tiên xếp trên ca **Cảnh báo**.
 
-## PHẦN II: HƯỚNG DẪN DÀNH CHO BÁC SĨ NHI KHOA (CLINICAL HITL CONSOLE)
+### 3.2. Xem chi tiết ca, Đánh dấu đã xem & Nhắn cho phụ huynh
+Mỗi thẻ ca tóm tắt đầy đủ bối cảnh lâm sàng để bác sĩ nắm nhanh trong vài giây:
+- Mức độ (**Khẩn cấp** / **Cảnh báo**), trạng thái (**Mới** / **Đã xem** / **Đã trả lời**) và thời gian tạo.
+- Thông tin bé: tên, giới tính, tuổi đầy đủ, **cân nặng mới nhất**, **số mũi tiêm quá hạn**.
+- Lời nhắn gốc của phụ huynh (nếu xuất phát từ chat) và danh sách lý do kích hoạt cờ.
 
-Giao diện Bác sĩ Nhi khoa (**Clinical Console**) được thiết kế tối ưu hóa thời gian, giúp bác sĩ nắm trọn bệnh sử trong vài giây và phê duyệt chỉ định chỉ với 1–2 thao tác.
-
-### 3.1. Hàng đợi Phân tầng Ưu tiên (Triage Queue)
-Tại cột bên trái màn hình, danh sách các ca bệnh cần can thiệp được tự động sắp xếp theo thứ tự mức độ khẩn cấp:
-
-| Nhãn Thẻ | Tiêu chuẩn Phân loại | Hành động Yêu cầu từ Bác sĩ |
-| :--- | :--- | :--- |
-| 🔴 **`CRITICAL`** | Ca có dấu hiệu cờ đỏ cấp cứu (trẻ $<3$m sốt, co giật, suy hô hấp, li bì). | Đánh giá ngay lập tức; liên hệ khẩn cấp hoặc xác nhận hướng dẫn phụ huynh gọi xe cấp cứu 115. |
-| 🟠 **`HIGH`** | Phụ huynh hỏi liều dùng thuốc hạ sốt/kháng sinh hoặc hệ thống phát hiện nguy cơ vi phạm chống chỉ định. | Kiểm tra cân nặng, tiền sử bệnh án và nhập/phê duyệt liều thuốc an toàn kèm căn dặn. |
-| 🟡 **`WARN`** | Cảnh báo chững cân/suy dinh dưỡng thể nặng hoặc trễ lịch tiêm chủng nhiều mũi liên tiếp. | Xem xét tư vấn chế độ ăn dặm hoặc phê duyệt kế hoạch tiêm bù. |
+**Thao tác của bác sĩ:**
+1. Bấm **`Đánh dấu đã xem`** → Trạng thái chuyển sang **`Đã xem`**; phía phụ huynh thấy ngay bác sĩ đã xem ca.
+2. Bấm **`Nhắn cho phụ huynh`** → Nhập lời nhắn trực tiếp hoặc chọn nhanh **1 trong 3 mẫu trả lời có sẵn**, rồi bấm gửi → Trạng thái chuyển sang **`Đã trả lời`** và lời nhắn lập tức hiển thị trong banner chat / thẻ Liên hệ bác sĩ ở màn hình phụ huynh.
 
 ---
 
-### 3.2. Đọc Bệnh án Tóm tắt Chuẩn hóa (SOAP Note & FHIR R4)
-Khi bác sĩ chọn một ca bệnh, cột giữa và cột phải sẽ hiển thị toàn bộ hồ sơ lâm sàng có cấu trúc mà không cần phải đọc lịch sử chat dài dòng:
+## 4. Kịch bản Trải nghiệm Nhanh (Demo Walkthrough 3 phút)
 
-1. **Thông tin Bệnh nhi:** Tên bé, tháng tuổi, cân nặng thực tế kèm chỉ số độ lệch chuẩn $Z\text{-score}$, tiền sử dị ứng đã biết.
-2. **Tóm tắt Lâm sàng (Structured SOAP):**
-   - **Chief Complaint (Lý do phụ huynh hỏi):** Trích xuất ngắn gọn vấn đề cốt lõi.
-   - **Timeline Triệu chứng:** Diễn biến nhiệt độ và biểu hiện qua các giờ, đã được hệ thống chuẩn hóa sang mã danh pháp y khoa quốc tế:
-     - Mã hóa bệnh danh & triệu chứng: **ICD-10** (Ví dụ: `R50.9` - Sốt không đặc hiệu).
-     - Mã hóa kết quả đo sinh hiệu: **LOINC** (Ví dụ: `8310-5` - Thân nhiệt cơ thể).
-   - **Khối Kiểm tra Quy tắc (Deterministic Verification Box):** Báo cáo kết quả quét Cờ đỏ, Quét chống chỉ định thuốc (DDInter Check).
-3. **Chuẩn hóa HL7 FHIR R4 Bundle:**
-   - Bác sĩ có thể nhấp **`[Copy JSON]`** hoặc **`[Validate R4]`** để trích xuất toàn bộ gói dữ liệu bệnh án dưới dạng chuẩn quốc tế `HL7 FHIR R4` (gồm các tài nguyên: `Patient`, `Observation`, `Condition`, `Flag`) để liên thông vào hệ thống Bệnh án Điện tử (EMR/HIS) của bệnh viện.
+Bạn có thể mở 2 tab cạnh nhau — Tab 1: `http://localhost:3000` (Phụ huynh), Tab 2: `http://localhost:3000/doctor` (Bác sĩ) — và thử lần lượt 4 tình huống:
 
----
-
-### 3.3. Phê duyệt, Chỉnh sửa Chỉ định & Phản hồi Phụ huynh
-
-1. Bác sĩ xem bản nháp trả lời do AI đề xuất trong ô **`PHẢN HỒI CỦA BÁC SĨ (HITL OVERRIDE)`**.
-2. **Thực hiện thao tác:**
-   - **Chỉnh sửa / Nhập liều thuốc:** Bác sĩ trực tiếp sửa đổi liều dùng phù hợp với cân nặng của trẻ (Ví dụ: *"Uống Paracetamol liều 10–15 mg/kg, tức 1 gói 150mg mỗi 4–6 giờ khi sốt $\ge 38.5^\circ\text{C}$"*).
-   - Bấm **`[Phê duyệt & Gửi Phụ huynh]`**: Câu trả lời sẽ lập tức được đẩy thẳng về giao diện chat của cha mẹ với nhãn xác nhận: `BS. [Tên Bác sĩ] (Đã duyệt - Thời gian)`.
-   - Nếu nhận thấy ca bệnh cần thăm khám trực tiếp: Bấm nút **`[Yêu cầu đặt lịch khám trực tiếp]`**, hệ thống sẽ gửi thông báo khuyên cha mẹ đưa bé đến phòng khám chuyên khoa.
+1. **Test Cờ đỏ 115 + Bác sĩ phản hồi (F2 + `/doctor`):**
+   - Ở Tab 1, chọn **Bé An** (55 ngày tuổi), mở chat và gõ: *"Bé sốt 38,5 độ"*.
+   - Kết quả: Banner đỏ **115** bật ngay; trong vòng ≤ 4 giây, ca **Khẩn cấp** xuất hiện trên Tab 2 (`/doctor`).
+   - Ở Tab 2, bấm **Đánh dấu đã xem** rồi gửi một mẫu lời nhắn → Quan sát Tab 1 cập nhật trạng thái và lời nhắn bác sĩ ngay trong banner.
+2. **Test Chặn liều thuốc (F3):**
+   - Trong khung chat, gõ: *"Bé 10kg sốt 39 độ uống bao nhiêu ml Hapacol?"*.
+   - Kết quả: Trợ lý chặn liều, khuyên hỏi bác sĩ/dược sĩ, kèm thẻ chăm sóc **Sốt** có nguồn WHO IMCI / QĐ 3312/QĐ-BYT và tuyệt đối không có con số `ml`/`mg`.
+3. **Test Tăng trưởng WHO & Cảnh báo chững cân (F1):**
+   - Chuyển sang **Bé Bảo** → Vào mục **Tăng trưởng** xem biểu đồ 2 vùng WHO và cảnh báo chững cân. Thử thêm cân nặng hoặc chiều cao mới.
+4. **Test Lịch tiêm & Chế độ ngày demo (F1):**
+   - Chuyển sang **Bé Chi** → Vào mục **Tiêm chủng**, xem mũi quá hạn màu đỏ, chạm vào ô để đánh dấu **Đã tiêm** rồi thử **Bỏ đánh dấu**.
+   - Bấm **`Chế độ demo`** ở góc trái trên và chỉnh ngày tới trước/sau để thấy thông báo trên chuông thay đổi.
 
 ---
 
-## 4. Câu hỏi Thường gặp (FAQ) & Xử lý Sự cố
+## 5. Câu hỏi Thường gặp (FAQ) & Giới hạn MVP
 
-#### Q1: Vì sao AI từ chối trả lời câu hỏi: "Con tôi 10kg sốt 39 độ uống bao nhiêu gói Hapacol"?
-**Trả lời:** Đây là tính năng an toàn bắt buộc của PediSafe AI. Việc tư vấn liều lượng thuốc qua tin nhắn tự động tiềm ẩn rủi ro quá liều hoặc dùng nhầm thuốc nếu trẻ mắc bệnh nền (suy gan, suy thận, thiếu men G6PD). Hệ thống sẽ chuyển câu hỏi này cho Bác sĩ Nhi trực duyệt nhằm bảo đảm an toàn tuyệt đối cho bé.
+#### Q1: Vì sao AI từ chối trả lời câu hỏi về liều thuốc hạ sốt/kháng sinh?
+**Trả lời:** Liều thuốc ở trẻ em phụ thuộc chặt chẽ vào cân nặng thực tế, tình trạng mất nước, bệnh nền và chống chỉ định lâm sàng. Để đảm bảo an toàn tuyệt đối, PediSafe AI chặn 100% việc đưa số liều ở cả đầu vào lẫn đầu ra (`dosage_guard.py`) và chỉ cung cấp hướng dẫn chăm sóc không dùng thuốc có nguồn tham chiếu.
 
-#### Q2: Trẻ bị trễ mũi tiêm 6-trong-1 hai tháng thì có phải tiêm lại từ mũi 1 không?
-**Trả lời:** Không. Theo quy định của Bộ Y tế và khuyến cáo CDC, việc tiêm chủng trễ không làm giảm đáp ứng miễn dịch của các mũi trước đó. Động cơ Catch-up Vaccine của PediSafe AI sẽ tự động tính ngày tiêm mũi tiếp theo cách mũi gần nhất tối thiểu 4 tuần mà không cần tiêm lại từ đầu.
+#### Q2: Vì sao Chiều cao chưa có đánh giá "Bình thường" hay "Thấp còi" như Cân nặng?
+**Trả lời:** Ở bản MVP hiện tại, hệ thống mới tích hợp bảng chuẩn LMS của WHO cho **Cân nặng theo tuổi (`wfa_{boys,girls}.csv`)**. Chiều cao được lưu và vẽ đường theo dõi để phụ huynh ghi nhận dần, nhưng hệ thống cố ý **không tự kết luận** khi chưa có bảng chuẩn chiều cao chính thức.
 
-#### Q3: Dữ liệu hồ sơ của con tôi có được bảo mật không?
-**Trả lời:** Mọi thông tin sức khỏe của trẻ đều được mã hóa và ẩn danh hóa (PHI Protection). Dữ liệu trao đổi giữa các cổng được chuẩn hóa theo chuẩn quốc tế HL7 FHIR R4 và tuân thủ các quy định hiện hành về bảo vệ dữ liệu cá nhân y tế.
+#### Q3: Có cần API key (OpenAI / Anthropic) để chạy ứng dụng không?
+**Trả lời:** Không bắt buộc. Nhờ thiết kế **mock-first**, toàn bộ các tính năng an toàn (cờ đỏ, chặn liều, tăng trưởng WHO, lịch tiêm, hỏi tình hình bé, trang bác sĩ `/doctor`) và thẻ chăm sóc đều chạy ổn định hoàn toàn không cần API key. Khi có `ANTHROPIC_API_KEY` hoặc `OPENAI_API_KEY`, LLM sẽ hỗ trợ trích xuất bổ sung và diễn đạt thẻ chăm sóc tự nhiên hơn.
+
+#### Q4: Các tính năng trên Figma như tiêm bù (Catch-up), mốc phát triển, đăng nhập thật hay xuất HL7 FHIR R4 đã có chưa?
+**Trả lời:** Các hạng mục này nằm trong đặc tả mục tiêu (`ARCHITECTURE.md` và `Report/Gate01_Brief_PRD_WireframeUIFlow.md`) cho các giai đoạn mở rộng sau MVP. Bản MVP hiện tại tập trung chạy thật end-to-end 3 năng lực cốt lõi: Theo dõi tăng trưởng/lịch tiêm, Cảnh báo cờ đỏ 115 + Trang bác sĩ demo, và Chặn liều thuốc kèm thẻ chăm sóc có nguồn.
