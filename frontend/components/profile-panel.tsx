@@ -66,6 +66,9 @@ export function ProfilePanel() {
         <Button asChild variant="outline">
           <Link href="/vaccines">Xem sổ tiêm chủng</Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link href="/profile/new">Thêm bé</Link>
+        </Button>
       </div>
 
       <p className="text-sm text-muted-foreground">Thông tin sức khỏe khác (dị ứng, tiền sử bệnh…) sẽ được thêm vào hồ sơ này sau.</p>

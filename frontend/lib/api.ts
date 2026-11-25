@@ -69,6 +69,11 @@ async function request<T>(path: string, init?: RequestInit, auth: Auth = "parent
 const q = (today: string) => `?today=${encodeURIComponent(today)}`
 
 export const getChildren = (today: string) => request<Child[]>(`/children${q(today)}`)
+export const addChild = (values: { name: string; sex: "boys" | "girls"; birthDate: string }, today: string) =>
+  request<Child>(`/children${q(today)}`, {
+    method: "POST",
+    body: JSON.stringify({ name: values.name, sex: values.sex, birth_date: values.birthDate }),
+  })
 export const getNotifications = (today: string, childId?: number) =>
   request<Notifications>(`/notifications${q(today)}${childId ? `&child_id=${childId}` : ""}`)
 export const getVaccines = (id: number, today: string) =>

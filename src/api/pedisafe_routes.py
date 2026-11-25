@@ -5,6 +5,7 @@ Mọi endpoint ở đây cần token phụ huynh (src/api/auth.py) và chỉ th�
 import re
 import sqlite3
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
@@ -94,6 +95,35 @@ def list_children(today: date | None = None, conn: sqlite3.Connection = Depends(
                   family: str = Depends(require_parent)):
     today = today or date.today()
     return [_child_out(r, today) for r in conn.execute("SELECT * FROM children WHERE family = ? ORDER BY id", (family,))]
+
+
+class ChildIn(BaseModel):
+    """Hồ sơ bé mới: tên, giới tính (theo bảng WHO), ngày sinh."""
+
+    name: str = Field(min_length=1, max_length=60)
+    sex: Literal["boys", "girls"]
+    birth_date: date
+
+    @model_validator(mode="after")
+    def _clean(self) -> "ChildIn":
+        self.name = " ".join(self.name.split())
+        if not self.name:
+            raise ValueError("Tên không được để trống")
+        return self
+
+
+@router.post("/children", status_code=201)
+def add_child(body: ChildIn, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+    today = today or date.today()
+    age_days = (today - body.birth_date).days
+    if age_days < 0:
+        raise HTTPException(status_code=422, detail="Ngày sinh không được ở tương lai")
+    if age_days > growth.MAX_AGE_DAYS:
+        raise HTTPException(status_code=422, detail="PediSafe hiện hỗ trợ bé từ 0 đến 5 tuổi")
+    cur = conn.execute("INSERT INTO children (name, sex, birth_date) VALUES (?, ?, ?)",
+                       (body.name, body.sex, body.birth_date.isoformat()))
+    conn.commit()
+    return _child_out(_child(conn, cur.lastrowid), today)
 
 
 class MeasurementIn(BaseModel):

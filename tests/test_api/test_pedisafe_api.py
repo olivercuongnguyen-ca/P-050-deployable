@@ -272,3 +272,23 @@ async def test_optional_and_pending_vaccines_endpoint_and_not_in_notifications(a
     blob = " ".join(i["vaccine"] for i in n["items"])
     assert "HPV" not in blob and not any(o["name"] in blob for o in body["optional"])
     assert (await api.get("/vaccines/optional", headers={"Authorization": "Bearer sai"})).status_code in (401, 403)
+
+
+async def test_add_child_persists_and_appears_in_list(api):
+    r = await api.post("/children", params=T, json={"name": "  Bé   Dũng ", "sex": "boys", "birth_date": "2026-05-21"})
+    assert r.status_code == 201
+    body = r.json()
+    assert body["name"] == "Bé Dũng" and body["sex"] == "boys" and body["age_days"] == 184
+    kids = (await api.get("/children", params=T)).json()
+    assert len(kids) == 4 and kids[-1]["id"] == body["id"]
+    assert (await api.get(f"/children/{body['id']}/vaccines", params=T)).status_code == 200
+    assert (await api.get(f"/children/{body['id']}/growth-chart", params=T)).status_code == 200
+
+
+async def test_add_child_validation(api):
+    ok = {"name": "Bé X", "sex": "girls", "birth_date": "2026-01-01"}
+    assert (await api.post("/children", params=T, json={**ok, "birth_date": "2026-12-01"})).status_code == 422  # tương lai
+    assert (await api.post("/children", params=T, json={**ok, "birth_date": "2018-01-01"})).status_code == 422  # > 5 tuổi
+    assert (await api.post("/children", params=T, json={**ok, "name": "   "})).status_code == 422
+    assert (await api.post("/children", params=T, json={**ok, "sex": "other"})).status_code == 422
+    assert len((await api.get("/children", params=T)).json()) == 3
