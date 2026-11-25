@@ -1,6 +1,7 @@
 "use client"
 
-import { Check } from "lucide-react"
+import { Check, Plus } from "lucide-react"
+import Link from "next/link"
 import { useState } from "react"
 
 import { useApp } from "@/components/app-provider"
@@ -66,6 +67,14 @@ export function ProfileMenu({ onTeal = false }: { onTeal?: boolean }) {
             )
           })}
         </div>
+        <Link
+          href="/profile/new"
+          onClick={() => setOpen(false)}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed font-semibold text-primary hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Plus className="size-5" aria-hidden="true" />
+          Thêm bé
+        </Link>
       </PopoverContent>
     </Popover>
   )
