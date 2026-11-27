@@ -43,7 +43,7 @@ export function NotificationBell({ onTeal = false }: { onTeal?: boolean }) {
                 <span className="font-medium">
                   {n.disease_short} · mũi {n.dose}
                 </span>
-                <span className="text-muted-foreground">Dự kiến {formatDate(n.due_date)}</span>
+                <span className="text-muted-foreground">Dự kiến {formatDate(n.due_date!)}</span>
                 <span>
                   <StatusBadge status={n.status} daysUntil={n.days_until} />
                 </span>

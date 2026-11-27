@@ -83,7 +83,8 @@ def vaccine_section(ctx: dict) -> dict:
     label = lambda v: f"{v['disease_short']} (mũi {v['dose']})"  # noqa: E731
     overdue = sorted((v for v in items if v["status"] == "overdue"), key=lambda v: v["days_until"])
     soon = sorted((v for v in items if v["status"] == "due_soon"), key=lambda v: v["days_until"])
-    done = sum(v["status"] == "done" for v in items)
+    required = [v for v in items if not v.get("optional") and v["status"] != "not_needed"]
+    done = sum(v["status"] == "done" for v in required)
     lines: list[str] = []
     if overdue:
         tone, headline = "alert", f"{name} đã quá hạn {len(overdue)} mũi tiêm"
@@ -97,8 +98,8 @@ def vaccine_section(ctx: dict) -> dict:
         group = [v for v in soon if v["days_until"] == nearest]
         when = "Hôm nay" if nearest == 0 else f"Còn {nearest} ngày nữa ({_dm(date.fromisoformat(group[0]['due_date']))})"
         lines.append(f"{when} đến lịch tiêm: " + ", ".join(label(v) for v in group) + ".")
-    lines.append(f"{name} đã tiêm {done}/{len(items)} mũi trong lịch của PediSafe.")
-    lines.append("Lịch này chỉ gồm một số mũi chính, hãy hỏi cơ sở tiêm chủng về các mũi khác.")
+    lines.append(f"{name} đã tiêm {done}/{len(required)} mũi trong lịch miễn phí (tiêm chủng mở rộng).")
+    lines.append("Các vắc xin dịch vụ là tự chọn, hãy hỏi bác sĩ hoặc cơ sở tiêm chủng để chọn mũi phù hợp.")
     return {"heading": "Tiêm chủng", "headline": headline, "tone": tone, "link": link, "lines": lines}
 
 

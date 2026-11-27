@@ -18,7 +18,8 @@ export function ProfilePanel() {
 
   const weight = growth?.points.at(-1)
   const height = growth?.height_points.at(-1)
-  const done = vaccines?.filter((v) => v.status === "done").length ?? 0
+  const required = vaccines?.filter((v) => !v.optional && v.status !== "not_needed") ?? []
+  const done = required.filter((v) => v.status === "done").length
   const overdue = vaccines?.filter((v) => v.status === "overdue").length ?? 0
 
   const row = (label: string, value: React.ReactNode) => (
@@ -55,7 +56,7 @@ export function ProfilePanel() {
             "Chiều cao mới nhất",
             height ? `${formatKg(height.height_cm)} cm · ${formatDate(addDays(child.birth_date, height.age_days))}` : "Chưa có số đo",
           )}
-          {row("Tiêm chủng", vaccines ? `${done}/${vaccines.length} mũi${overdue ? ` · ${overdue} quá hạn` : ""}` : "Đang tải…")}
+          {row("Tiêm chủng", vaccines ? `${done}/${required.length} mũi miễn phí${overdue ? ` · ${overdue} quá hạn` : ""}` : "Đang tải…")}
         </dl>
       </section>
 

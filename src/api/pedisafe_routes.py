@@ -80,7 +80,7 @@ def _vaccine_status(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -
         for r in conn.execute("SELECT vaccine, dose, given_on FROM vaccinations WHERE child_id = ?", (child["id"],))
     }
     return [
-        {**s, "due_date": s["due_date"].isoformat(), "given_on": given_on.get((s["vaccine"], s["dose"]))}
+        {**s, "due_date": s["due_date"].isoformat() if s["due_date"] else None, "given_on": given_on.get((s["vaccine"], s["dose"]))}
         for s in vaccines.schedule_status(birth, set(given_on), today)
     ]
 

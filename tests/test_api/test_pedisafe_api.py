@@ -154,8 +154,11 @@ async def test_same_day_measurement_replaces_instead_of_duplicating(api):
 
 async def test_vaccine_rows_carry_disease_labels_and_given_on(api):
     v = (await api.get("/children/1/vaccines", params=T)).json()
-    row = next(x for x in v if x["vaccine"].startswith("DPT-VGB-Hib") and x["dose"] == 1)
-    assert row["disease_short"] == "5 bệnh" and "bạch hầu" in row["protects_against"].lower()
+    row = next(x for x in v if x["vaccine"] == "DPT-VGB-Hib (5 trong 1)" and x["dose"] == 1)
+    assert row["disease_short"] == "5 trong 1" and "bạch hầu" in row["protects_against"].lower()
+    assert row["program"] == "tcmr" and row["optional"] is False
+    rabies = next(x for x in v if x["vaccine"] == "Dại")
+    assert rabies["due_date"] is None and rabies["status"] == "available" and rabies["optional"] is True
     assert row["given_on"] is None and "age_days" in row
     done = next(x for x in v if x["status"] == "done")
     assert done["given_on"]  # ngày đã tiêm có trong dữ liệu

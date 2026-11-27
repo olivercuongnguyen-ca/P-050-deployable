@@ -7,18 +7,24 @@ export type Child = {
   age_months: number
 }
 
-export type VaccineStatusName = "done" | "due_soon" | "overdue" | "upcoming"
+/** available: mũi dịch vụ đã đến tuổi hoặc mũi "tiêm khi cần"; not_needed: bé đã chọn phương án khác cùng nhóm. */
+export type VaccineStatusName = "done" | "due_soon" | "overdue" | "upcoming" | "available" | "not_needed"
 
 export type VaccineStatus = {
   vaccine: string
   dose: number
-  due_date: string
-  days_until: number
+  /** null: tiêm khi cần (theo nguy cơ), không có ngày dự kiến */
+  due_date: string | null
+  days_until: number | null
   status: VaccineStatusName
   disease_short: string
   protects_against: string
-  age_days: number
+  age_days: number | null
   given_on: string | null
+  /** tcmr: miễn phí (Tiêm chủng mở rộng); dich_vu: tự chọn, có phí */
+  program: "tcmr" | "dich_vu"
+  optional: boolean
+  note: string
 }
 
 export type NotificationItem = VaccineStatus & { child_id: number; child_name: string }

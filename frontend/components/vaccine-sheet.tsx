@@ -57,8 +57,10 @@ function Body({ item, onClose, onChanged }: { item: VaccineStatus; onClose: () =
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         <dt className="text-muted-foreground">Phòng bệnh</dt>
         <dd className="font-medium">{item.protects_against || item.disease_short}</dd>
+        <dt className="text-muted-foreground">Chương trình</dt>
+        <dd className="font-medium">{item.program === "tcmr" ? "Miễn phí (tiêm chủng mở rộng)" : "Dịch vụ (tự chọn, có phí)"}</dd>
         <dt className="text-muted-foreground">Dự kiến tiêm</dt>
-        <dd className="font-medium tabular-nums">{formatDate(item.due_date)}</dd>
+        <dd className="font-medium tabular-nums">{item.due_date ? formatDate(item.due_date) : "Khi cần"}</dd>
         <dt className="text-muted-foreground">Trạng thái</dt>
         <dd>
           <StatusBadge status={item.status} daysUntil={item.days_until} />
@@ -70,6 +72,7 @@ function Body({ item, onClose, onChanged }: { item: VaccineStatus; onClose: () =
           </>
         )}
       </dl>
+      {item.note && <p className="rounded-lg bg-muted p-3 text-sm">{item.note}</p>}
       {error && (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
           {error}

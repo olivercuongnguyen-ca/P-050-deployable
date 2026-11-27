@@ -4,8 +4,10 @@ import type { VaccineStatus } from "@/lib/types"
 
 const L = 9 // lề trái/phải của đường thời gian (%)
 
-export function AgeTimeline({ items, ageDays }: { items: VaccineStatus[]; ageDays: number }) {
-  const ages = [...new Set(items.map((v) => v.age_days))].sort((a, b) => a - b)
+export function AgeTimeline({ items: all, ageDays }: { items: VaccineStatus[]; ageDays: number }) {
+  // Dòng thời gian theo lịch miễn phí (bắt buộc); mũi dịch vụ / tiêm khi cần nằm ở bảng bên trên.
+  const items = all.filter((v) => !v.optional && v.age_days !== null)
+  const ages = [...new Set(items.map((v) => v.age_days!))].sort((a, b) => a - b)
   if (ages.length === 0) return null
   const last = ages[ages.length - 1]
   const pastLast = ageDays > last

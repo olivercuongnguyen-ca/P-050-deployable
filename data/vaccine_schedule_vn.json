@@ -1,15 +1,20 @@
 {
   "_meta": {
-    "status": "KHUNG - chưa đối chiếu",
-    "note": "Khung để người phụ trách đối chiếu với Thông tư 10/2024/TT-BYT. Mỗi dòng có verified=false cho đến khi có người xác nhận. age_days là tuổi tối thiểu để tiêm (ước tính 1 tháng = 30 ngày), cần chỉnh theo văn bản. disease_short (nhãn hàng trong lưới) và protects_against (các bệnh được phòng) là trường mới, cũng cần đối chiếu.",
-    "source_default": "Thông tư 10/2024/TT-BYT (cần đối chiếu)"
+    "status": "Theo Long Châu (miễn phí) + bảng VNVC (dịch vụ) - chưa đối chiếu với Bộ Y tế",
+    "sources": {
+      "tcmr": "https://nhathuoclongchau.com.vn/bai-viet/nhung-mui-tiem-chung-mo-rong-mien-phi-hien-nay.html",
+      "dich_vu": "https://vnvc.vn/lich-tiem-chung-day-du-nhat-cho-tre-theo-tung-thang-tuoi/",
+      "doi_chieu": "https://hongngochospital.vn/vi/lich-tiem-vac-xin-cho-tre"
+    },
+    "note": "program: tcmr = miễn phí (bắt buộc, có thể quá hạn); dich_vu = tự chọn, không bao giờ quá hạn. age_days là tuổi tối thiểu (1 tháng = 30 ngày); null = tiêm khi cần (theo nguy cơ), không có ngày dự kiến. alternatives: {nhóm: phương án}. Khi bé đã tiêm một mũi của một phương án, các phương án khác trong cùng nhóm thành 'not_needed'. Mọi dòng verified=false cho đến khi người phụ trách đối chiếu với TT 10/2024/TT-BYT."
   },
   "schedule": [
     {
       "vaccine": "BCG (lao)",
       "dose": 1,
       "age_days": 0,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
       "disease_short": "Lao",
       "protects_against": "Bệnh lao"
@@ -18,55 +23,906 @@
       "vaccine": "Viêm gan B sơ sinh",
       "dose": 1,
       "age_days": 0,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
-      "disease_short": "Viêm gan B",
-      "protects_against": "Viêm gan B"
+      "disease_short": "Viêm gan B sơ sinh",
+      "protects_against": "Viêm gan B",
+      "note": "Tiêm trong vòng 24 giờ đầu sau sinh."
     },
     {
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 1,
       "age_days": 60,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+      "disease_short": "5 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, viêm phổi/viêm màng não mủ do Hib",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
     },
     {
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 2,
       "age_days": 90,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+      "disease_short": "5 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, viêm phổi/viêm màng não mủ do Hib",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
     },
     {
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 3,
       "age_days": 120,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+      "disease_short": "5 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, viêm phổi/viêm màng não mủ do Hib",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
     },
     {
       "vaccine": "Bại liệt uống (OPV)",
       "dose": 1,
       "age_days": 60,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
-      "disease_short": "Bại liệt",
-      "protects_against": "Bại liệt"
+      "disease_short": "Bại liệt uống",
+      "protects_against": "Bại liệt",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
+    },
+    {
+      "vaccine": "Bại liệt uống (OPV)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Bại liệt uống",
+      "protects_against": "Bại liệt",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
+    },
+    {
+      "vaccine": "Bại liệt uống (OPV)",
+      "dose": 3,
+      "age_days": 120,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Bại liệt uống",
+      "protects_against": "Bại liệt",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
+    },
+    {
+      "vaccine": "Bại liệt tiêm (IPV)",
+      "dose": 1,
+      "age_days": 150,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Bại liệt tiêm",
+      "protects_against": "Bại liệt",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
     },
     {
       "vaccine": "Sởi",
       "dose": 1,
       "age_days": 270,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
       "verified": false,
       "disease_short": "Sởi",
-      "protects_against": "Sởi"
+      "protects_against": "Sởi",
+      "alternatives": {
+        "mmr": "tcmr"
+      }
+    },
+    {
+      "vaccine": "DPT nhắc lại",
+      "dose": 1,
+      "age_days": 540,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Bạch hầu - ho gà - uốn ván",
+      "protects_against": "Bạch hầu, ho gà, uốn ván",
+      "alternatives": {
+        "6in1": "tcmr"
+      }
+    },
+    {
+      "vaccine": "Sởi - Rubella (MR)",
+      "dose": 1,
+      "age_days": 540,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Sởi - Rubella",
+      "protects_against": "Sởi, rubella",
+      "alternatives": {
+        "mmr": "tcmr"
+      }
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản (bất hoạt)",
+      "dose": 1,
+      "age_days": 365,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "alternatives": {
+        "je": "tcmr"
+      },
+      "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản (bất hoạt)",
+      "dose": 2,
+      "age_days": 372,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "alternatives": {
+        "je": "tcmr"
+      },
+      "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản (bất hoạt)",
+      "dose": 3,
+      "age_days": 737,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "alternatives": {
+        "je": "tcmr"
+      },
+      "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
+    },
+    {
+      "vaccine": "Tả",
+      "dose": 1,
+      "age_days": null,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Tả",
+      "protects_against": "Bệnh tả",
+      "note": "Miễn phí ở vùng có nguy cơ cao. Uống 2 liều cách nhau tối thiểu 2 tuần, từ 2 tuổi."
+    },
+    {
+      "vaccine": "Tả",
+      "dose": 2,
+      "age_days": null,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Tả",
+      "protects_against": "Bệnh tả",
+      "note": "Miễn phí ở vùng có nguy cơ cao. Uống 2 liều cách nhau tối thiểu 2 tuần, từ 2 tuổi."
+    },
+    {
+      "vaccine": "Thương hàn",
+      "dose": 1,
+      "age_days": null,
+      "program": "tcmr",
+      "source": "Long Châu - Những mũi tiêm chủng mở rộng miễn phí (14/07/2026)",
+      "verified": false,
+      "disease_short": "Thương hàn",
+      "protects_against": "Thương hàn",
+      "note": "Miễn phí ở vùng có nguy cơ cao (VNVC có dịch vụ). 1 mũi từ 2 tuổi, nhắc lại mỗi 3 năm."
+    },
+    {
+      "vaccine": "Kháng thể đơn dòng RSV",
+      "dose": 1,
+      "age_days": 0,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "RSV",
+      "protects_against": "Virus hợp bào hô hấp (RSV)"
+    },
+    {
+      "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "6 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt, viêm gan B, Hib",
+      "alternatives": {
+        "6in1": "6in1"
+      },
+      "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
+    },
+    {
+      "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "6 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt, viêm gan B, Hib",
+      "alternatives": {
+        "6in1": "6in1"
+      },
+      "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
+    },
+    {
+      "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
+      "dose": 3,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "6 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt, viêm gan B, Hib",
+      "alternatives": {
+        "6in1": "6in1"
+      },
+      "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
+    },
+    {
+      "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
+      "dose": 4,
+      "age_days": 540,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "6 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt, viêm gan B, Hib",
+      "alternatives": {
+        "6in1": "6in1"
+      },
+      "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
+    },
+    {
+      "vaccine": "Viêm gan B (vắc xin đơn)",
+      "dose": 1,
+      "age_days": 30,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan B",
+      "protects_against": "Viêm gan B",
+      "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
+    },
+    {
+      "vaccine": "Viêm gan B (vắc xin đơn)",
+      "dose": 2,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan B",
+      "protects_against": "Viêm gan B",
+      "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
+    },
+    {
+      "vaccine": "Viêm gan B (vắc xin đơn)",
+      "dose": 3,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan B",
+      "protects_against": "Viêm gan B",
+      "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
+    },
+    {
+      "vaccine": "Bạch hầu - ho gà - uốn ván - bại liệt (nhắc)",
+      "dose": 1,
+      "age_days": 1460,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Nhắc DPT - bại liệt",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt",
+      "note": "Mũi 5, tiêm từ 4–8 tuổi."
+    },
+    {
+      "vaccine": "Rotavirus (uống)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tiêu chảy Rota",
+      "protects_against": "Tiêu chảy do virus Rota",
+      "note": "Liều 3 chỉ với vắc xin Rotateq."
+    },
+    {
+      "vaccine": "Rotavirus (uống)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tiêu chảy Rota",
+      "protects_against": "Tiêu chảy do virus Rota",
+      "note": "Liều 3 chỉ với vắc xin Rotateq."
+    },
+    {
+      "vaccine": "Rotavirus (uống)",
+      "dose": 3,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tiêu chảy Rota",
+      "protects_against": "Tiêu chảy do virus Rota",
+      "note": "Liều 3 chỉ với vắc xin Rotateq."
+    },
+    {
+      "vaccine": "Tay chân miệng",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tay chân miệng",
+      "protects_against": "Tay chân miệng do EV71"
+    },
+    {
+      "vaccine": "Tay chân miệng",
+      "dose": 2,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tay chân miệng",
+      "protects_against": "Tay chân miệng do EV71"
+    },
+    {
+      "vaccine": "Tay chân miệng",
+      "dose": 3,
+      "age_days": 450,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Tay chân miệng",
+      "protects_against": "Tay chân miệng do EV71"
+    },
+    {
+      "vaccine": "Phế cầu",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
+    },
+    {
+      "vaccine": "Phế cầu",
+      "dose": 2,
+      "age_days": 90,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
+    },
+    {
+      "vaccine": "Phế cầu",
+      "dose": 3,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
+    },
+    {
+      "vaccine": "Phế cầu",
+      "dose": 4,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Pfizer)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "pfizer"
+      }
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
+      "dose": 2,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Pfizer)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "pfizer"
+      }
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
+      "dose": 3,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Pfizer)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "pfizer"
+      }
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Sanofi)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "sanofi"
+      },
+      "note": "Mũi 4 là mũi nhắc."
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
+      "dose": 2,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Sanofi)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "sanofi"
+      },
+      "note": "Mũi 4 là mũi nhắc."
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
+      "dose": 3,
+      "age_days": 180,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Sanofi)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "sanofi"
+      },
+      "note": "Mũi 4 là mũi nhắc."
+    },
+    {
+      "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
+      "dose": 4,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu ACYW (Sanofi)",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu A, C, Y, W-135",
+      "alternatives": {
+        "acyw": "sanofi"
+      },
+      "note": "Mũi 4 là mũi nhắc."
+    },
+    {
+      "vaccine": "Não mô cầu B",
+      "dose": 1,
+      "age_days": 60,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu B",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu nhóm B",
+      "alternatives": {
+        "menb": "b"
+      },
+      "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
+    },
+    {
+      "vaccine": "Não mô cầu B",
+      "dose": 2,
+      "age_days": 120,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu B",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu nhóm B",
+      "alternatives": {
+        "menb": "b"
+      },
+      "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
+    },
+    {
+      "vaccine": "Não mô cầu B",
+      "dose": 3,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu B",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu nhóm B",
+      "alternatives": {
+        "menb": "b"
+      },
+      "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
+    },
+    {
+      "vaccine": "Não mô cầu B, C",
+      "dose": 1,
+      "age_days": 180,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu B, C",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu nhóm B, C",
+      "alternatives": {
+        "menb": "bc"
+      }
+    },
+    {
+      "vaccine": "Não mô cầu B, C",
+      "dose": 2,
+      "age_days": 240,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Não mô cầu B, C",
+      "protects_against": "Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu nhóm B, C",
+      "alternatives": {
+        "menb": "bc"
+      }
+    },
+    {
+      "vaccine": "Cúm mùa (tiêm)",
+      "dose": 1,
+      "age_days": 180,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Cúm (tiêm)",
+      "protects_against": "Cúm mùa",
+      "alternatives": {
+        "flu": "injection"
+      },
+      "note": "Sau đó nhắc 1 mũi mỗi năm."
+    },
+    {
+      "vaccine": "Cúm mùa (tiêm)",
+      "dose": 2,
+      "age_days": 210,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Cúm (tiêm)",
+      "protects_against": "Cúm mùa",
+      "alternatives": {
+        "flu": "injection"
+      },
+      "note": "Sau đó nhắc 1 mũi mỗi năm."
+    },
+    {
+      "vaccine": "Cúm (xịt mũi)",
+      "dose": 1,
+      "age_days": 730,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Cúm (xịt mũi)",
+      "protects_against": "Cúm mùa",
+      "alternatives": {
+        "flu": "nasal"
+      },
+      "note": "Từ 2 tuổi, 2 liều cách nhau ít nhất 4 tuần, nhắc lại mỗi năm."
+    },
+    {
+      "vaccine": "Cúm (xịt mũi)",
+      "dose": 2,
+      "age_days": 758,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Cúm (xịt mũi)",
+      "protects_against": "Cúm mùa",
+      "alternatives": {
+        "flu": "nasal"
+      },
+      "note": "Từ 2 tuổi, 2 liều cách nhau ít nhất 4 tuần, nhắc lại mỗi năm."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản (sống, tái tổ hợp)",
+      "dose": 1,
+      "age_days": 270,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản (sống)",
+      "protects_against": "Viêm não Nhật Bản",
+      "alternatives": {
+        "je": "live"
+      }
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản (sống, tái tổ hợp)",
+      "dose": 2,
+      "age_days": 730,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản (sống)",
+      "protects_against": "Viêm não Nhật Bản",
+      "alternatives": {
+        "je": "live"
+      }
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella (Priorix)",
+      "dose": 1,
+      "age_days": 270,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella (Priorix)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "alternatives": {
+        "mmr": "priorix"
+      },
+      "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella (Priorix)",
+      "dose": 2,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella (Priorix)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "alternatives": {
+        "mmr": "priorix"
+      },
+      "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella (Priorix)",
+      "dose": 3,
+      "age_days": 1460,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella (Priorix)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "alternatives": {
+        "mmr": "priorix"
+      },
+      "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella (MMR II)",
+      "dose": 1,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella (MMR II)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "alternatives": {
+        "mmr": "mmr2"
+      },
+      "note": "Có thể tiêm thêm mũi 0 lúc 6–8 tháng khi có dịch."
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella (MMR II)",
+      "dose": 2,
+      "age_days": 450,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella (MMR II)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "alternatives": {
+        "mmr": "mmr2"
+      },
+      "note": "Có thể tiêm thêm mũi 0 lúc 6–8 tháng khi có dịch."
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella - thủy đậu (ProQuad)",
+      "dose": 1,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella - thủy đậu",
+      "protects_against": "Sởi, quai bị, rubella, thủy đậu",
+      "alternatives": {
+        "mmr": "proquad",
+        "varicella": "proquad"
+      }
+    },
+    {
+      "vaccine": "Sởi - quai bị - rubella - thủy đậu (ProQuad)",
+      "dose": 2,
+      "age_days": 450,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sởi - quai bị - rubella - thủy đậu",
+      "protects_against": "Sởi, quai bị, rubella, thủy đậu",
+      "alternatives": {
+        "mmr": "proquad",
+        "varicella": "proquad"
+      }
+    },
+    {
+      "vaccine": "Thủy đậu",
+      "dose": 1,
+      "age_days": 270,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Thủy đậu",
+      "protects_against": "Thủy đậu",
+      "alternatives": {
+        "varicella": "single"
+      }
+    },
+    {
+      "vaccine": "Thủy đậu",
+      "dose": 2,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Thủy đậu",
+      "protects_against": "Thủy đậu",
+      "alternatives": {
+        "varicella": "single"
+      }
+    },
+    {
+      "vaccine": "Viêm gan A",
+      "dose": 1,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan A",
+      "protects_against": "Viêm gan A",
+      "alternatives": {
+        "hepa": "a"
+      }
+    },
+    {
+      "vaccine": "Viêm gan A",
+      "dose": 2,
+      "age_days": 540,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan A",
+      "protects_against": "Viêm gan A",
+      "alternatives": {
+        "hepa": "a"
+      }
+    },
+    {
+      "vaccine": "Viêm gan A + B",
+      "dose": 1,
+      "age_days": 365,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan A + B",
+      "protects_against": "Viêm gan A, viêm gan B",
+      "alternatives": {
+        "hepa": "ab"
+      }
+    },
+    {
+      "vaccine": "Viêm gan A + B",
+      "dose": 2,
+      "age_days": 540,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Viêm gan A + B",
+      "protects_against": "Viêm gan A, viêm gan B",
+      "alternatives": {
+        "hepa": "ab"
+      }
+    },
+    {
+      "vaccine": "Sốt xuất huyết",
+      "dose": 1,
+      "age_days": 1460,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sốt xuất huyết",
+      "protects_against": "Sốt xuất huyết Dengue",
+      "note": "Từ 4 tuổi, 2 mũi cách nhau 3 tháng."
+    },
+    {
+      "vaccine": "Sốt xuất huyết",
+      "dose": 2,
+      "age_days": 1550,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Sốt xuất huyết",
+      "protects_against": "Sốt xuất huyết Dengue",
+      "note": "Từ 4 tuổi, 2 mũi cách nhau 3 tháng."
+    },
+    {
+      "vaccine": "Dại",
+      "dose": 1,
+      "age_days": null,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Dại",
+      "protects_against": "Bệnh dại",
+      "note": "Tiêm dự phòng 3 mũi cho trẻ có nguy cơ cao. Bắt buộc tiêm khi bị chó, mèo cắn: 3–5 mũi nếu chưa tiêm dự phòng, 2 mũi nếu đã tiêm."
+    },
+    {
+      "vaccine": "Dại",
+      "dose": 2,
+      "age_days": null,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Dại",
+      "protects_against": "Bệnh dại",
+      "note": "Tiêm dự phòng 3 mũi cho trẻ có nguy cơ cao. Bắt buộc tiêm khi bị chó, mèo cắn: 3–5 mũi nếu chưa tiêm dự phòng, 2 mũi nếu đã tiêm."
+    },
+    {
+      "vaccine": "Dại",
+      "dose": 3,
+      "age_days": null,
+      "program": "dich_vu",
+      "source": "VNVC - Lịch tiêm chủng cho trẻ theo tháng tuổi (cập nhật 30/07/2025)",
+      "verified": false,
+      "disease_short": "Dại",
+      "protects_against": "Bệnh dại",
+      "note": "Tiêm dự phòng 3 mũi cho trẻ có nguy cơ cao. Bắt buộc tiêm khi bị chó, mèo cắn: 3–5 mũi nếu chưa tiêm dự phòng, 2 mũi nếu đã tiêm."
     }
   ]
 }

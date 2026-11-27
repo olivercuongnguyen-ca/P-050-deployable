@@ -2,15 +2,17 @@ import { formatShortDate } from "@/lib/format"
 import { STATUS_UI } from "@/lib/status"
 import type { VaccineStatus } from "@/lib/types"
 
-type Row = { key: string; protects: string; cells: Map<number, VaccineStatus>; firstAge: number; nextDose: number | null }
+type Row = { key: string; label: string; protects: string; cells: Map<number, VaccineStatus>; firstAge: number; nextDose: number | null }
 
 export function buildRows(items: VaccineStatus[]): { rows: Row[]; doses: number[] } {
   const map = new Map<string, Row>()
   for (const v of items) {
-    const row = map.get(v.disease_short) ?? { key: v.disease_short, protects: v.protects_against, cells: new Map(), firstAge: v.age_days, nextDose: null }
+    // Mỗi hàng là một vắc xin (các phương án cùng bệnh, ví dụ Priorix / MMR II, là các hàng riêng).
+    const age = v.age_days ?? Infinity
+    const row = map.get(v.vaccine) ?? { key: v.vaccine, label: v.disease_short, protects: v.protects_against, cells: new Map(), firstAge: age, nextDose: null }
     row.cells.set(v.dose, v)
-    row.firstAge = Math.min(row.firstAge, v.age_days)
-    map.set(v.disease_short, row)
+    row.firstAge = Math.min(row.firstAge, age)
+    map.set(v.vaccine, row)
   }
   // Mũi kế tiếp của mỗi bệnh: mũi đầu tiên chưa đến lịch, khi mọi mũi trước nó đã tiêm.
   for (const row of map.values()) {
@@ -34,15 +36,17 @@ const CELL_CLS: Record<VaccineStatus["status"] | "next", string> = {
   due_soon: "border border-warning/40 bg-warning-soft text-warning",
   overdue: "border-[1.5px] border-destructive bg-destructive/10 text-destructive",
   upcoming: "border border-dashed border-foreground/25 bg-muted text-muted-foreground",
+  available: "border border-foreground/15 bg-card text-foreground",
+  not_needed: "border border-transparent bg-muted/60 text-muted-foreground line-through decoration-1",
   next: "border border-info/30 bg-info-soft text-info",
 }
 
-export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSelect: (v: VaccineStatus) => void }) {
+export function VaccineGrid({ items, caption, onSelect }: { items: VaccineStatus[]; caption: string; onSelect: (v: VaccineStatus) => void }) {
   const { rows, doses } = buildRows(items)
   return (
     <div className="overflow-hidden border-y bg-card md:rounded-xl md:border">
       <table className="w-full table-fixed border-collapse">
-        <caption className="sr-only">Tiêm chủng: mỗi hàng là một bệnh, mỗi cột là một mũi tiêm</caption>
+        <caption className="sr-only">{caption}: mỗi hàng là một vắc xin, mỗi cột là một mũi tiêm</caption>
         <thead>
           <tr className="border-b bg-muted text-xs font-bold text-muted-foreground">
             <th scope="col" className="w-[32%] px-4 py-2.5 text-left font-bold">
@@ -57,10 +61,13 @@ export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSel
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.key} className="border-b align-middle last:border-b-0">
+            <tr
+              key={row.key}
+              className={`border-b align-middle last:border-b-0 ${[...row.cells.values()].every((c) => c.status === "not_needed") ? "opacity-60" : ""}`}
+            >
               <th scope="row" className="py-2.5 pr-1 pl-4 text-left font-semibold">
-                <span className="block text-sm leading-snug">{row.key}</span>
-                {row.protects && row.protects.toLowerCase() !== row.key.toLowerCase() && (
+                <span className="block text-sm leading-snug">{row.label}</span>
+                {row.protects && row.protects.toLowerCase() !== row.label.toLowerCase() && (
                   <span className="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground">{row.protects}</span>
                 )}
               </th>
@@ -76,7 +83,13 @@ export function VaccineGrid({ items, onSelect }: { items: VaccineStatus[]; onSel
                   )
                 const isNext = row.nextDose === d
                 const main = isNext ? "Sắp tới" : STATUS_UI[v.status].short(v.days_until)
-                const sub = isNext ? `${v.days_until} ngày nữa` : v.status === "done" && v.given_on ? formatShortDate(v.given_on) : null
+                const sub = isNext
+                  ? `${v.days_until} ngày nữa`
+                  : v.status === "done" && v.given_on
+                    ? formatShortDate(v.given_on)
+                    : v.status === "available" && v.days_until === null
+                      ? "Khi cần"
+                      : null
                 return (
                   <td key={d} className={pad}>
                     <button

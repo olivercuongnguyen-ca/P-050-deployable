@@ -32,7 +32,22 @@ export default function VaccinesPage() {
       )}
       {data && child && (
         <>
-          <VaccineGrid items={data} onSelect={setSelected} />
+          <section aria-labelledby="free-heading" className="flex flex-col gap-2">
+            <div className="px-4 md:px-0">
+              <h2 id="free-heading" className="font-heading text-lg font-semibold">Miễn phí — Tiêm chủng mở rộng</h2>
+              <p className="text-sm text-muted-foreground">Các mũi bé cần tiêm đúng lịch tại trạm y tế xã, phường.</p>
+            </div>
+            <VaccineGrid items={data.filter((v) => v.program === "tcmr")} caption="Vắc xin miễn phí" onSelect={setSelected} />
+          </section>
+          <section aria-labelledby="paid-heading" className="flex flex-col gap-2">
+            <div className="px-4 md:px-0">
+              <h2 id="paid-heading" className="font-heading text-lg font-semibold">Dịch vụ — tự chọn</h2>
+              <p className="text-sm text-muted-foreground">
+                Có phí, không bắt buộc. Khi bé tiêm một vắc xin, các vắc xin thay thế cùng loại sẽ ghi &quot;Không cần&quot;.
+              </p>
+            </div>
+            <VaccineGrid items={data.filter((v) => v.program !== "tcmr")} caption="Vắc xin dịch vụ" onSelect={setSelected} />
+          </section>
           <div className="px-4 pt-2 md:px-0">
             <AgeTimeline items={data} ageDays={child.age_days} />
           </div>

@@ -90,9 +90,9 @@ def scenario_1(page: Page) -> None:
     check("S1 PediSafe nằm giữa phần đầu trang", abs((box["x"] + box["width"] / 2) - vw / 2) < 12, f"x={box['x']:.0f} w={box['width']:.0f}")
     check("S1 có dòng thời gian với nhãn 'Bé ở đây'", page.get_by_text("Bé ở đây").is_visible())
     rows = page.locator("tbody tr").count()
-    check("S1 lưới theo bệnh (5 hàng) không theo tên vắc xin", rows == 5 and page.get_by_role("rowheader", name=re.compile("^Lao")).count() == 1, str(rows))
-    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày")
-    check("S1 ô 5 bệnh mũi 1 'Còn 5 ngày'", True)
+    check("S1 lưới theo vắc xin: 11 hàng miễn phí + 22 hàng dịch vụ", rows == 33 and page.get_by_role("rowheader", name=re.compile("^Lao")).count() == 1, str(rows))
+    expect(cell(page, "5 trong 1", 1)).to_contain_text("Còn 5 ngày")
+    check("S1 ô 5 trong 1 mũi 1 'Còn 5 ngày'", True)
     expect(cell(page, "Sởi", 1)).to_contain_text("Sắp tới")
     check("S1 mũi kế tiếp của một bệnh có nhãn xanh 'Sắp tới'", True)
     expect(cell(page, "Lao", 1)).to_contain_text(re.compile(r"Đã tiêm\s*\d\d/\d\d/\d\d"))
@@ -112,28 +112,28 @@ def scenario_1(page: Page) -> None:
     expect(page.get_by_text("Các mốc tiêm theo tuổi")).to_be_visible()
 
     set_demo_date(page, (date.today() + timedelta(days=3)).isoformat())
-    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 2 ngày", timeout=8000)
+    expect(cell(page, "5 trong 1", 1)).to_contain_text("Còn 2 ngày", timeout=8000)
     check("S1 đổi ngày demo -> 'Còn 2 ngày'", True)
     set_demo_date(page, (date.today() + timedelta(days=20)).isoformat())
-    expect(cell(page, "5 bệnh", 1)).to_contain_text("Quá hạn", timeout=8000)
+    expect(cell(page, "5 trong 1", 1)).to_contain_text("Quá hạn", timeout=8000)
     check("S1 ngày demo sau hạn -> 'Quá hạn'", True)
     set_demo_date(page, date.today().isoformat())
-    expect(cell(page, "5 bệnh", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
+    expect(cell(page, "5 trong 1", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
 
     n_before = bell_count(page)
-    cell(page, "Bại liệt", 1).click()
+    cell(page, "Bại liệt uống", 1).click()
     expect(page.get_by_role("dialog")).to_contain_text("Phòng bệnh")
     page.get_by_role("button", name="Bé đã tiêm mũi này rồi").click()
     expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
-    expect(cell(page, "Bại liệt", 1)).to_contain_text("Đã tiêm", timeout=8000)
+    expect(cell(page, "Bại liệt uống", 1)).to_contain_text("Đã tiêm", timeout=8000)
     expect(page.locator('button[aria-label*="thông báo"]')).to_have_attribute(
         "aria-label", re.compile(rf"^{n_before - 1} thông báo|chưa có thông báo"), timeout=8000)
     check("S1 chạm ô -> ghi nhận đã tiêm -> ô xanh + chuông giảm 1", True)
 
-    cell(page, "Bại liệt", 1).click()  # bấm nhầm? bỏ đánh dấu được
+    cell(page, "Bại liệt uống", 1).click()  # bấm nhầm? bỏ đánh dấu được
     page.get_by_role("button", name=re.compile("Bỏ đánh dấu")).click()
     expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
-    expect(cell(page, "Bại liệt", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
+    expect(cell(page, "Bại liệt uống", 1)).to_contain_text("Còn 5 ngày", timeout=8000)
     check("S1 bỏ đánh dấu (bấm nhầm) trả lại trạng thái cũ", True)
     page.screenshot(path=f"{SHOTS}/s1_vaccines.png", full_page=True)
 

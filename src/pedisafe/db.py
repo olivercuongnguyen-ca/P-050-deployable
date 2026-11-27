@@ -94,9 +94,11 @@ def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None
                 "INSERT INTO measurements (child_id, measured_on, weight_kg) VALUES (?, ?, ?)",
                 (child_id, (birth + timedelta(days=pt_age)).isoformat(), _round_weight(sex, pt_age, z)),
             )
-        due = sorted((s for s in schedule if s["age_days"] <= age_days), key=lambda s: s["age_days"])
+        # Demo chỉ ghi các mũi miễn phí (TCMR) có mốc tuổi; mũi dịch vụ để phụ huynh tự đánh dấu.
+        free = [s for s in schedule if not vaccines.is_optional(s)]
+        due = sorted((s for s in free if s["age_days"] <= age_days), key=lambda s: s["age_days"])
         if vaccine_mode == "newborn":
-            given = [s for s in schedule if s["age_days"] == 0]
+            given = [s for s in free if s["age_days"] == 0]
         elif vaccine_mode == "skip_last":
             given = due[:-1]  # bỏ lỡ mũi gần nhất => quá hạn
         else:
