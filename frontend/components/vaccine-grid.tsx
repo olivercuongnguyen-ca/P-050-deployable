@@ -9,10 +9,10 @@ export function buildRows(items: VaccineStatus[]): { rows: Row[]; doses: number[
   for (const v of items) {
     // Mỗi hàng là một vắc xin (các phương án cùng bệnh, ví dụ Priorix / MMR II, là các hàng riêng).
     const age = v.age_days ?? Infinity
-    const row = map.get(v.vaccine) ?? { key: v.vaccine, label: v.disease_short, protects: v.protects_against, cells: new Map(), firstAge: age, nextDose: null }
+    const row = map.get(v.vaccine_id) ?? { key: v.vaccine_id, label: v.disease_short, protects: v.protects_against, cells: new Map(), firstAge: age, nextDose: null }
     row.cells.set(v.dose, v)
     row.firstAge = Math.min(row.firstAge, age)
-    map.set(v.vaccine, row)
+    map.set(v.vaccine_id, row)
   }
   // Mũi kế tiếp của mỗi bệnh: mũi đầu tiên chưa đến lịch, khi mọi mũi trước nó đã tiêm.
   for (const row of map.values()) {

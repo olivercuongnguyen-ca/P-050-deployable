@@ -18,7 +18,7 @@ export function VaccineSheet({ item, onClose, onChanged }: Props) {
   return (
     <Sheet open={item !== null} onOpenChange={(o) => !o && onClose()}>
       <SheetContent aria-describedby={undefined}>
-        {item && <Body key={`${item.vaccine}-${item.dose}`} item={item} onClose={onClose} onChanged={onChanged} />}
+        {item && <Body key={`${item.vaccine_id}-${item.dose}`} item={item} onClose={onClose} onChanged={onChanged} />}
       </SheetContent>
     </Sheet>
   )
@@ -79,7 +79,7 @@ function Body({ item, onClose, onChanged }: { item: VaccineStatus; onClose: () =
         </p>
       )}
       {done ? (
-        <Button variant="outline" disabled={busy} onClick={() => child && run(() => unmarkVaccinated(child.id, item.vaccine, item.dose))}>
+        <Button variant="outline" disabled={busy} onClick={() => child && run(() => unmarkVaccinated(child.id, item.vaccine_id, item.dose))}>
           {busy ? "Đang lưu…" : "Bỏ đánh dấu (bấm nhầm)"}
         </Button>
       ) : (
@@ -88,7 +88,7 @@ function Body({ item, onClose, onChanged }: { item: VaccineStatus; onClose: () =
             <Label htmlFor="given-on">Ngày bé được tiêm</Label>
             <Input id="given-on" type="date" value={givenOn} onChange={(e) => setGivenOn(e.target.value)} />
           </div>
-          <Button size="lg" disabled={busy || !givenOn} onClick={() => child && run(() => markVaccinated(child.id, item.vaccine, item.dose, givenOn, today))}>
+          <Button size="lg" disabled={busy || !givenOn} onClick={() => child && run(() => markVaccinated(child.id, item.vaccine_id, item.dose, givenOn, today))}>
             {busy ? "Đang lưu…" : "Bé đã tiêm mũi này rồi"}
           </Button>
           <p className="text-sm text-muted-foreground">PediSafe sẽ ghi lại và nhắc đúng lịch cho các mũi sau.</p>

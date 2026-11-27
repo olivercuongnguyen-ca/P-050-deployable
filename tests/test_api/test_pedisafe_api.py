@@ -77,11 +77,11 @@ async def test_three_year_old_has_overdue(api):
 async def test_mark_vaccinated_removes_notification(api):
     v = (await api.get("/children/1/vaccines", params=T)).json()
     due = next(x for x in v if x["status"] == "due_soon")
-    r = await api.post("/children/1/vaccinations", params=T, json={"vaccine": due["vaccine"], "dose": due["dose"]})
+    r = await api.post("/children/1/vaccinations", params=T, json={"vaccine_id": due["vaccine_id"], "dose": due["dose"]})
     assert r.status_code == 201
     v2 = (await api.get("/children/1/vaccines", params=T)).json()
-    assert next(x for x in v2 if x["vaccine"] == due["vaccine"] and x["dose"] == due["dose"])["status"] == "done"
-    bad = await api.post("/children/1/vaccinations", json={"vaccine": "Không có", "dose": 1})
+    assert next(x for x in v2 if x["vaccine_id"] == due["vaccine_id"] and x["dose"] == due["dose"])["status"] == "done"
+    bad = await api.post("/children/1/vaccinations", json={"vaccine_id": "khong_co", "dose": 1})
     assert bad.status_code == 422
 
 
@@ -154,10 +154,10 @@ async def test_same_day_measurement_replaces_instead_of_duplicating(api):
 
 async def test_vaccine_rows_carry_disease_labels_and_given_on(api):
     v = (await api.get("/children/1/vaccines", params=T)).json()
-    row = next(x for x in v if x["vaccine"] == "DPT-VGB-Hib (5 trong 1)" and x["dose"] == 1)
+    row = next(x for x in v if x["vaccine_id"] == "dpt_vgb_hib" and x["dose"] == 1)
     assert row["disease_short"] == "5 trong 1" and "bạch hầu" in row["protects_against"].lower()
     assert row["program"] == "tcmr" and row["optional"] is False
-    rabies = next(x for x in v if x["vaccine"] == "Dại")
+    rabies = next(x for x in v if x["vaccine_id"] == "rabies")
     assert rabies["due_date"] is None and rabies["status"] == "available" and rabies["optional"] is True
     assert row["given_on"] is None and "age_days" in row
     done = next(x for x in v if x["status"] == "done")
@@ -167,12 +167,12 @@ async def test_vaccine_rows_carry_disease_labels_and_given_on(api):
 async def test_unmark_vaccinated_restores_status_and_404_when_not_marked(api):
     v = (await api.get("/children/1/vaccines", params=T)).json()
     done = next(x for x in v if x["status"] == "done")
-    r = await api.delete("/children/1/vaccinations", params={"vaccine": done["vaccine"], "dose": done["dose"]})
+    r = await api.delete("/children/1/vaccinations", params={"vaccine_id": done["vaccine_id"], "dose": done["dose"]})
     assert r.status_code == 200
     after = (await api.get("/children/1/vaccines", params=T)).json()
-    row = next(x for x in after if x["vaccine"] == done["vaccine"] and x["dose"] == done["dose"])
+    row = next(x for x in after if x["vaccine_id"] == done["vaccine_id"] and x["dose"] == done["dose"])
     assert row["status"] != "done" and row["given_on"] is None
-    again = await api.delete("/children/1/vaccinations", params={"vaccine": done["vaccine"], "dose": done["dose"]})
+    again = await api.delete("/children/1/vaccinations", params={"vaccine_id": done["vaccine_id"], "dose": done["dose"]})
     assert again.status_code == 404
 
 

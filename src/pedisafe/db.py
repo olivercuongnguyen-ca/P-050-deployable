@@ -43,10 +43,10 @@ CREATE TABLE IF NOT EXISTS cases (
 );
 CREATE TABLE IF NOT EXISTS vaccinations (
     child_id INTEGER NOT NULL REFERENCES children(id),
-    vaccine TEXT NOT NULL,
+    vaccine_id TEXT NOT NULL,  -- id ổn định trong data/vaccine_schedule_vn.json (không phải tên hiển thị)
     dose INTEGER NOT NULL,
     given_on TEXT NOT NULL,
-    PRIMARY KEY (child_id, vaccine, dose)
+    PRIMARY KEY (child_id, vaccine_id, dose)
 );
 """
 
@@ -61,7 +61,28 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 
 def init_db(conn: sqlite3.Connection) -> None:
+    """Tạo bảng, chuyển dữ liệu cũ, và kiểm tra lịch tiêm (file lỗi => dừng khi khởi động)."""
+    schedule = vaccines.load_schedule()
+    _migrate_vaccinations_to_ids(conn, schedule)
     conn.executescript(SCHEMA)
+    conn.commit()
+
+
+def _migrate_vaccinations_to_ids(conn: sqlite3.Connection, schedule: list[dict]) -> None:
+    """DB cũ lưu tên vắc xin (cột `vaccine`); chuyển sang `vaccine_id`. Tên khớp lịch hiện tại được đổi sang id;
+    tên không khớp được giữ nguyên (không xóa dữ liệu) và đơn giản là không khớp mũi nào trong lịch."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(vaccinations)")}
+    if "vaccine" not in cols or "vaccine_id" in cols:
+        return
+    name_to_id = {s["vaccine"]: s["id"] for s in schedule}
+    rows = conn.execute("SELECT child_id, vaccine, dose, given_on FROM vaccinations").fetchall()
+    conn.execute("ALTER TABLE vaccinations RENAME TO vaccinations_old")
+    conn.executescript(SCHEMA)
+    conn.executemany(
+        "INSERT OR IGNORE INTO vaccinations (child_id, vaccine_id, dose, given_on) VALUES (?, ?, ?, ?)",
+        [(r["child_id"], name_to_id.get(r["vaccine"], r["vaccine"]), r["dose"], r["given_on"]) for r in rows],
+    )
+    conn.execute("DROP TABLE vaccinations_old")
     conn.commit()
 
 
@@ -105,8 +126,8 @@ def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None
             given = due
         for s in given:
             conn.execute(
-                "INSERT OR IGNORE INTO vaccinations (child_id, vaccine, dose, given_on) VALUES (?, ?, ?, ?)",
-                (child_id, s["vaccine"], s["dose"], (birth + timedelta(days=s["age_days"])).isoformat()),
+                "INSERT OR IGNORE INTO vaccinations (child_id, vaccine_id, dose, given_on) VALUES (?, ?, ?, ?)",
+                (child_id, s["id"], s["dose"], (birth + timedelta(days=s["age_days"])).isoformat()),
             )
     conn.commit()
     return True

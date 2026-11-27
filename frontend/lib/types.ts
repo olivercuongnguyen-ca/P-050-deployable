@@ -11,6 +11,8 @@ export type Child = {
 export type VaccineStatusName = "done" | "due_soon" | "overdue" | "upcoming" | "available" | "not_needed"
 
 export type VaccineStatus = {
+  /** khóa ổn định (cùng với dose); `vaccine` chỉ là tên hiển thị */
+  vaccine_id: string
   vaccine: string
   dose: number
   /** null: tiêm khi cần (theo nguy cơ), không có ngày dự kiến */

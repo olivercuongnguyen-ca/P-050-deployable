@@ -69,18 +69,18 @@ def _flags(result: dict) -> list[dict]:
 
 
 def _given(conn: sqlite3.Connection, child_id: int) -> set[tuple[str, int]]:
-    rows = conn.execute("SELECT vaccine, dose FROM vaccinations WHERE child_id = ?", (child_id,)).fetchall()
-    return {(r["vaccine"], r["dose"]) for r in rows}
+    rows = conn.execute("SELECT vaccine_id, dose FROM vaccinations WHERE child_id = ?", (child_id,)).fetchall()
+    return {(r["vaccine_id"], r["dose"]) for r in rows}
 
 
 def _vaccine_status(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -> list[dict]:
     birth = date.fromisoformat(child["birth_date"])
     given_on = {
-        (r["vaccine"], r["dose"]): r["given_on"]
-        for r in conn.execute("SELECT vaccine, dose, given_on FROM vaccinations WHERE child_id = ?", (child["id"],))
+        (r["vaccine_id"], r["dose"]): r["given_on"]
+        for r in conn.execute("SELECT vaccine_id, dose, given_on FROM vaccinations WHERE child_id = ?", (child["id"],))
     }
     return [
-        {**s, "due_date": s["due_date"].isoformat() if s["due_date"] else None, "given_on": given_on.get((s["vaccine"], s["dose"]))}
+        {**s, "due_date": s["due_date"].isoformat() if s["due_date"] else None, "given_on": given_on.get((s["vaccine_id"], s["dose"]))}
         for s in vaccines.schedule_status(birth, set(given_on), today)
     ]
 
@@ -199,7 +199,7 @@ def child_vaccines(child_id: int, today: date | None = None, conn: sqlite3.Conne
 
 
 class VaccinationIn(BaseModel):
-    vaccine: str
+    vaccine_id: str = Field(..., description="id ổn định trong lịch tiêm, vd. 'mmr_priorix'")
     dose: int = Field(..., ge=1)
     given_on: date | None = None
 
@@ -208,24 +208,25 @@ class VaccinationIn(BaseModel):
 def mark_vaccinated(child_id: int, body: VaccinationIn, today: date | None = None,
                     conn: sqlite3.Connection = Depends(get_db)):
     _child(conn, child_id)
-    if not any(s["vaccine"] == body.vaccine and s["dose"] == body.dose for s in vaccines.load_schedule()):
+    if not vaccines.dose_exists(body.vaccine_id, body.dose):
         raise HTTPException(status_code=422, detail="Mũi tiêm không có trong lịch")
     given_on = body.given_on or today or date.today()
-    conn.execute("INSERT OR REPLACE INTO vaccinations (child_id, vaccine, dose, given_on) VALUES (?, ?, ?, ?)",
-                 (child_id, body.vaccine, body.dose, given_on.isoformat()))
+    conn.execute("INSERT OR REPLACE INTO vaccinations (child_id, vaccine_id, dose, given_on) VALUES (?, ?, ?, ?)",
+                 (child_id, body.vaccine_id, body.dose, given_on.isoformat()))
     conn.commit()
-    return {"child_id": child_id, "vaccine": body.vaccine, "dose": body.dose, "given_on": given_on.isoformat()}
+    return {"child_id": child_id, "vaccine_id": body.vaccine_id, "dose": body.dose, "given_on": given_on.isoformat()}
 
 
 @router.delete("/children/{child_id}/vaccinations")
-def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Connection = Depends(get_db)):
+def unmark_vaccinated(child_id: int, vaccine_id: str, dose: int, conn: sqlite3.Connection = Depends(get_db)):
     """Bỏ đánh dấu đã tiêm (khi bấm nhầm)."""
     _child(conn, child_id)
-    cur = conn.execute("DELETE FROM vaccinations WHERE child_id = ? AND vaccine = ? AND dose = ?", (child_id, vaccine, dose))
+    cur = conn.execute("DELETE FROM vaccinations WHERE child_id = ? AND vaccine_id = ? AND dose = ?",
+                       (child_id, vaccine_id, dose))
     conn.commit()
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail="Mũi này chưa được đánh dấu đã tiêm")
-    return {"child_id": child_id, "vaccine": vaccine, "dose": dose, "removed": True}
+    return {"child_id": child_id, "vaccine_id": vaccine_id, "dose": dose, "removed": True}
 
 
 @router.get("/notifications")

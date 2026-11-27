@@ -39,7 +39,7 @@ export function NotificationBell({ onTeal = false }: { onTeal?: boolean }) {
         ) : (
           <ul className="flex max-h-80 flex-col gap-3 overflow-y-auto">
             {notifications?.items.map((n) => (
-              <li key={`${n.child_id}-${n.vaccine}-${n.dose}`} className="flex flex-col gap-1.5 border-b pb-3 last:border-0 last:pb-0">
+              <li key={`${n.child_id}-${n.vaccine_id}-${n.dose}`} className="flex flex-col gap-1.5 border-b pb-3 last:border-0 last:pb-0">
                 <span className="font-medium">
                   {n.disease_short} · mũi {n.dose}
                 </span>

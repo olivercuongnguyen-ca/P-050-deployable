@@ -6,10 +6,11 @@
       "dich_vu": "https://vnvc.vn/lich-tiem-chung-day-du-nhat-cho-tre-theo-tung-thang-tuoi/",
       "doi_chieu": "https://hongngochospital.vn/vi/lich-tiem-vac-xin-cho-tre"
     },
-    "note": "program: tcmr = miễn phí (bắt buộc, có thể quá hạn); dich_vu = tự chọn, không bao giờ quá hạn. age_days là tuổi tối thiểu (1 tháng = 30 ngày); null = tiêm khi cần (theo nguy cơ), không có ngày dự kiến. alternatives: {nhóm: phương án}. Khi bé đã tiêm một mũi của một phương án, các phương án khác trong cùng nhóm thành 'not_needed'. Mọi dòng verified=false cho đến khi người phụ trách đối chiếu với TT 10/2024/TT-BYT."
+    "note": "id + dose là khóa ổn định, được lưu trong DB (bảng vaccinations.vaccine_id); KHÔNG đổi id sau khi đã dùng, tên vaccine chỉ để hiển thị và đổi được. program: tcmr = miễn phí (bắt buộc, có thể quá hạn); dich_vu = tự chọn, không bao giờ quá hạn. age_days là tuổi tối thiểu (1 tháng = 30 ngày); null = tiêm khi cần (theo nguy cơ), không có ngày dự kiến. alternatives: {nhóm: phương án}. Khi bé đã tiêm một mũi của một phương án, các phương án khác trong cùng nhóm thành 'not_needed'. Mọi dòng verified=false cho đến khi người phụ trách đối chiếu với TT 10/2024/TT-BYT."
   },
   "schedule": [
     {
+      "id": "bcg",
       "vaccine": "BCG (lao)",
       "dose": 1,
       "age_days": 0,
@@ -20,6 +21,7 @@
       "protects_against": "Bệnh lao"
     },
     {
+      "id": "hepb_birth",
       "vaccine": "Viêm gan B sơ sinh",
       "dose": 1,
       "age_days": 0,
@@ -31,6 +33,7 @@
       "note": "Tiêm trong vòng 24 giờ đầu sau sinh."
     },
     {
+      "id": "dpt_vgb_hib",
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 1,
       "age_days": 60,
@@ -44,6 +47,7 @@
       }
     },
     {
+      "id": "dpt_vgb_hib",
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 2,
       "age_days": 90,
@@ -57,6 +61,7 @@
       }
     },
     {
+      "id": "dpt_vgb_hib",
       "vaccine": "DPT-VGB-Hib (5 trong 1)",
       "dose": 3,
       "age_days": 120,
@@ -70,6 +75,7 @@
       }
     },
     {
+      "id": "opv",
       "vaccine": "Bại liệt uống (OPV)",
       "dose": 1,
       "age_days": 60,
@@ -83,6 +89,7 @@
       }
     },
     {
+      "id": "opv",
       "vaccine": "Bại liệt uống (OPV)",
       "dose": 2,
       "age_days": 90,
@@ -96,6 +103,7 @@
       }
     },
     {
+      "id": "opv",
       "vaccine": "Bại liệt uống (OPV)",
       "dose": 3,
       "age_days": 120,
@@ -109,6 +117,7 @@
       }
     },
     {
+      "id": "ipv",
       "vaccine": "Bại liệt tiêm (IPV)",
       "dose": 1,
       "age_days": 150,
@@ -122,6 +131,7 @@
       }
     },
     {
+      "id": "measles",
       "vaccine": "Sởi",
       "dose": 1,
       "age_days": 270,
@@ -135,6 +145,7 @@
       }
     },
     {
+      "id": "dpt_booster",
       "vaccine": "DPT nhắc lại",
       "dose": 1,
       "age_days": 540,
@@ -148,6 +159,7 @@
       }
     },
     {
+      "id": "mr",
       "vaccine": "Sởi - Rubella (MR)",
       "dose": 1,
       "age_days": 540,
@@ -161,6 +173,7 @@
       }
     },
     {
+      "id": "je_inactivated",
       "vaccine": "Viêm não Nhật Bản (bất hoạt)",
       "dose": 1,
       "age_days": 365,
@@ -175,6 +188,7 @@
       "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
     },
     {
+      "id": "je_inactivated",
       "vaccine": "Viêm não Nhật Bản (bất hoạt)",
       "dose": 2,
       "age_days": 372,
@@ -189,6 +203,7 @@
       "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
     },
     {
+      "id": "je_inactivated",
       "vaccine": "Viêm não Nhật Bản (bất hoạt)",
       "dose": 3,
       "age_days": 737,
@@ -203,6 +218,7 @@
       "note": "Mũi 2 cách mũi 1 từ 1–2 tuần, mũi 3 một năm sau mũi 2. VNVC cũng có vắc xin bất hoạt dịch vụ cùng lịch."
     },
     {
+      "id": "cholera",
       "vaccine": "Tả",
       "dose": 1,
       "age_days": null,
@@ -214,6 +230,7 @@
       "note": "Miễn phí ở vùng có nguy cơ cao. Uống 2 liều cách nhau tối thiểu 2 tuần, từ 2 tuổi."
     },
     {
+      "id": "cholera",
       "vaccine": "Tả",
       "dose": 2,
       "age_days": null,
@@ -225,6 +242,7 @@
       "note": "Miễn phí ở vùng có nguy cơ cao. Uống 2 liều cách nhau tối thiểu 2 tuần, từ 2 tuổi."
     },
     {
+      "id": "typhoid",
       "vaccine": "Thương hàn",
       "dose": 1,
       "age_days": null,
@@ -236,6 +254,7 @@
       "note": "Miễn phí ở vùng có nguy cơ cao (VNVC có dịch vụ). 1 mũi từ 2 tuổi, nhắc lại mỗi 3 năm."
     },
     {
+      "id": "rsv_mab",
       "vaccine": "Kháng thể đơn dòng RSV",
       "dose": 1,
       "age_days": 0,
@@ -246,6 +265,7 @@
       "protects_against": "Virus hợp bào hô hấp (RSV)"
     },
     {
+      "id": "hexavalent",
       "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
       "dose": 1,
       "age_days": 60,
@@ -260,6 +280,7 @@
       "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
     },
     {
+      "id": "hexavalent",
       "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
       "dose": 2,
       "age_days": 90,
@@ -274,6 +295,7 @@
       "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
     },
     {
+      "id": "hexavalent",
       "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
       "dose": 3,
       "age_days": 120,
@@ -288,6 +310,7 @@
       "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
     },
     {
+      "id": "hexavalent",
       "vaccine": "6 trong 1 (Infanrix Hexa / Hexaxim)",
       "dose": 4,
       "age_days": 540,
@@ -302,6 +325,7 @@
       "note": "Thay cho 5 trong 1 + bại liệt + DPT nhắc lại của chương trình miễn phí."
     },
     {
+      "id": "hepb",
       "vaccine": "Viêm gan B (vắc xin đơn)",
       "dose": 1,
       "age_days": 30,
@@ -313,6 +337,7 @@
       "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
     },
     {
+      "id": "hepb",
       "vaccine": "Viêm gan B (vắc xin đơn)",
       "dose": 2,
       "age_days": 60,
@@ -324,6 +349,7 @@
       "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
     },
     {
+      "id": "hepb",
       "vaccine": "Viêm gan B (vắc xin đơn)",
       "dose": 3,
       "age_days": 365,
@@ -335,6 +361,7 @@
       "note": "Phác đồ 0-1-2-12 tháng (mũi sơ sinh là mũi miễn phí). Chỉ cần khi không tiêm vắc xin phối hợp có viêm gan B."
     },
     {
+      "id": "dtp_ipv_booster",
       "vaccine": "Bạch hầu - ho gà - uốn ván - bại liệt (nhắc)",
       "dose": 1,
       "age_days": 1460,
@@ -346,6 +373,7 @@
       "note": "Mũi 5, tiêm từ 4–8 tuổi."
     },
     {
+      "id": "rotavirus",
       "vaccine": "Rotavirus (uống)",
       "dose": 1,
       "age_days": 60,
@@ -357,6 +385,7 @@
       "note": "Liều 3 chỉ với vắc xin Rotateq."
     },
     {
+      "id": "rotavirus",
       "vaccine": "Rotavirus (uống)",
       "dose": 2,
       "age_days": 90,
@@ -368,6 +397,7 @@
       "note": "Liều 3 chỉ với vắc xin Rotateq."
     },
     {
+      "id": "rotavirus",
       "vaccine": "Rotavirus (uống)",
       "dose": 3,
       "age_days": 120,
@@ -379,6 +409,7 @@
       "note": "Liều 3 chỉ với vắc xin Rotateq."
     },
     {
+      "id": "hfmd",
       "vaccine": "Tay chân miệng",
       "dose": 1,
       "age_days": 60,
@@ -389,6 +420,7 @@
       "protects_against": "Tay chân miệng do EV71"
     },
     {
+      "id": "hfmd",
       "vaccine": "Tay chân miệng",
       "dose": 2,
       "age_days": 120,
@@ -399,6 +431,7 @@
       "protects_against": "Tay chân miệng do EV71"
     },
     {
+      "id": "hfmd",
       "vaccine": "Tay chân miệng",
       "dose": 3,
       "age_days": 450,
@@ -409,6 +442,7 @@
       "protects_against": "Tay chân miệng do EV71"
     },
     {
+      "id": "pneumococcal",
       "vaccine": "Phế cầu",
       "dose": 1,
       "age_days": 60,
@@ -419,6 +453,7 @@
       "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
     },
     {
+      "id": "pneumococcal",
       "vaccine": "Phế cầu",
       "dose": 2,
       "age_days": 90,
@@ -429,6 +464,7 @@
       "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
     },
     {
+      "id": "pneumococcal",
       "vaccine": "Phế cầu",
       "dose": 3,
       "age_days": 120,
@@ -439,6 +475,7 @@
       "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
     },
     {
+      "id": "pneumococcal",
       "vaccine": "Phế cầu",
       "dose": 4,
       "age_days": 365,
@@ -449,6 +486,7 @@
       "protects_against": "Viêm phổi, viêm màng não, viêm tai giữa do phế cầu khuẩn"
     },
     {
+      "id": "menacwy_pfizer",
       "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
       "dose": 1,
       "age_days": 60,
@@ -462,6 +500,7 @@
       }
     },
     {
+      "id": "menacwy_pfizer",
       "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
       "dose": 2,
       "age_days": 120,
@@ -475,6 +514,7 @@
       }
     },
     {
+      "id": "menacwy_pfizer",
       "vaccine": "Não mô cầu ACYW-135 (Pfizer)",
       "dose": 3,
       "age_days": 365,
@@ -488,6 +528,7 @@
       }
     },
     {
+      "id": "menacwy_sanofi",
       "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
       "dose": 1,
       "age_days": 60,
@@ -502,6 +543,7 @@
       "note": "Mũi 4 là mũi nhắc."
     },
     {
+      "id": "menacwy_sanofi",
       "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
       "dose": 2,
       "age_days": 120,
@@ -516,6 +558,7 @@
       "note": "Mũi 4 là mũi nhắc."
     },
     {
+      "id": "menacwy_sanofi",
       "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
       "dose": 3,
       "age_days": 180,
@@ -530,6 +573,7 @@
       "note": "Mũi 4 là mũi nhắc."
     },
     {
+      "id": "menacwy_sanofi",
       "vaccine": "Não mô cầu ACYW-135 (Sanofi)",
       "dose": 4,
       "age_days": 365,
@@ -544,6 +588,7 @@
       "note": "Mũi 4 là mũi nhắc."
     },
     {
+      "id": "menb",
       "vaccine": "Não mô cầu B",
       "dose": 1,
       "age_days": 60,
@@ -558,6 +603,7 @@
       "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
     },
     {
+      "id": "menb",
       "vaccine": "Não mô cầu B",
       "dose": 2,
       "age_days": 120,
@@ -572,6 +618,7 @@
       "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
     },
     {
+      "id": "menb",
       "vaccine": "Não mô cầu B",
       "dose": 3,
       "age_days": 365,
@@ -586,6 +633,7 @@
       "note": "Nếu chưa tiêm trước 2 tuổi: 2 mũi cách nhau 1 tháng."
     },
     {
+      "id": "menbc",
       "vaccine": "Não mô cầu B, C",
       "dose": 1,
       "age_days": 180,
@@ -599,6 +647,7 @@
       }
     },
     {
+      "id": "menbc",
       "vaccine": "Não mô cầu B, C",
       "dose": 2,
       "age_days": 240,
@@ -612,6 +661,7 @@
       }
     },
     {
+      "id": "flu_injection",
       "vaccine": "Cúm mùa (tiêm)",
       "dose": 1,
       "age_days": 180,
@@ -626,6 +676,7 @@
       "note": "Sau đó nhắc 1 mũi mỗi năm."
     },
     {
+      "id": "flu_injection",
       "vaccine": "Cúm mùa (tiêm)",
       "dose": 2,
       "age_days": 210,
@@ -640,6 +691,7 @@
       "note": "Sau đó nhắc 1 mũi mỗi năm."
     },
     {
+      "id": "flu_nasal",
       "vaccine": "Cúm (xịt mũi)",
       "dose": 1,
       "age_days": 730,
@@ -654,6 +706,7 @@
       "note": "Từ 2 tuổi, 2 liều cách nhau ít nhất 4 tuần, nhắc lại mỗi năm."
     },
     {
+      "id": "flu_nasal",
       "vaccine": "Cúm (xịt mũi)",
       "dose": 2,
       "age_days": 758,
@@ -668,6 +721,7 @@
       "note": "Từ 2 tuổi, 2 liều cách nhau ít nhất 4 tuần, nhắc lại mỗi năm."
     },
     {
+      "id": "je_live",
       "vaccine": "Viêm não Nhật Bản (sống, tái tổ hợp)",
       "dose": 1,
       "age_days": 270,
@@ -681,6 +735,7 @@
       }
     },
     {
+      "id": "je_live",
       "vaccine": "Viêm não Nhật Bản (sống, tái tổ hợp)",
       "dose": 2,
       "age_days": 730,
@@ -694,6 +749,7 @@
       }
     },
     {
+      "id": "mmr_priorix",
       "vaccine": "Sởi - quai bị - rubella (Priorix)",
       "dose": 1,
       "age_days": 270,
@@ -708,6 +764,7 @@
       "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
     },
     {
+      "id": "mmr_priorix",
       "vaccine": "Sởi - quai bị - rubella (Priorix)",
       "dose": 2,
       "age_days": 365,
@@ -722,6 +779,7 @@
       "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
     },
     {
+      "id": "mmr_priorix",
       "vaccine": "Sởi - quai bị - rubella (Priorix)",
       "dose": 3,
       "age_days": 1460,
@@ -736,6 +794,7 @@
       "note": "Mũi 3 (4–8 tuổi) là khuyến cáo."
     },
     {
+      "id": "mmr_ii",
       "vaccine": "Sởi - quai bị - rubella (MMR II)",
       "dose": 1,
       "age_days": 365,
@@ -750,6 +809,7 @@
       "note": "Có thể tiêm thêm mũi 0 lúc 6–8 tháng khi có dịch."
     },
     {
+      "id": "mmr_ii",
       "vaccine": "Sởi - quai bị - rubella (MMR II)",
       "dose": 2,
       "age_days": 450,
@@ -764,6 +824,7 @@
       "note": "Có thể tiêm thêm mũi 0 lúc 6–8 tháng khi có dịch."
     },
     {
+      "id": "mmrv_proquad",
       "vaccine": "Sởi - quai bị - rubella - thủy đậu (ProQuad)",
       "dose": 1,
       "age_days": 365,
@@ -778,6 +839,7 @@
       }
     },
     {
+      "id": "mmrv_proquad",
       "vaccine": "Sởi - quai bị - rubella - thủy đậu (ProQuad)",
       "dose": 2,
       "age_days": 450,
@@ -792,6 +854,7 @@
       }
     },
     {
+      "id": "varicella",
       "vaccine": "Thủy đậu",
       "dose": 1,
       "age_days": 270,
@@ -805,6 +868,7 @@
       }
     },
     {
+      "id": "varicella",
       "vaccine": "Thủy đậu",
       "dose": 2,
       "age_days": 365,
@@ -818,6 +882,7 @@
       }
     },
     {
+      "id": "hepa",
       "vaccine": "Viêm gan A",
       "dose": 1,
       "age_days": 365,
@@ -831,6 +896,7 @@
       }
     },
     {
+      "id": "hepa",
       "vaccine": "Viêm gan A",
       "dose": 2,
       "age_days": 540,
@@ -844,6 +910,7 @@
       }
     },
     {
+      "id": "hepab",
       "vaccine": "Viêm gan A + B",
       "dose": 1,
       "age_days": 365,
@@ -857,6 +924,7 @@
       }
     },
     {
+      "id": "hepab",
       "vaccine": "Viêm gan A + B",
       "dose": 2,
       "age_days": 540,
@@ -870,6 +938,7 @@
       }
     },
     {
+      "id": "dengue",
       "vaccine": "Sốt xuất huyết",
       "dose": 1,
       "age_days": 1460,
@@ -881,6 +950,7 @@
       "note": "Từ 4 tuổi, 2 mũi cách nhau 3 tháng."
     },
     {
+      "id": "dengue",
       "vaccine": "Sốt xuất huyết",
       "dose": 2,
       "age_days": 1550,
@@ -892,6 +962,7 @@
       "note": "Từ 4 tuổi, 2 mũi cách nhau 3 tháng."
     },
     {
+      "id": "rabies",
       "vaccine": "Dại",
       "dose": 1,
       "age_days": null,
@@ -903,6 +974,7 @@
       "note": "Tiêm dự phòng 3 mũi cho trẻ có nguy cơ cao. Bắt buộc tiêm khi bị chó, mèo cắn: 3–5 mũi nếu chưa tiêm dự phòng, 2 mũi nếu đã tiêm."
     },
     {
+      "id": "rabies",
       "vaccine": "Dại",
       "dose": 2,
       "age_days": null,
@@ -914,6 +986,7 @@
       "note": "Tiêm dự phòng 3 mũi cho trẻ có nguy cơ cao. Bắt buộc tiêm khi bị chó, mèo cắn: 3–5 mũi nếu chưa tiêm dự phòng, 2 mũi nếu đã tiêm."
     },
     {
+      "id": "rabies",
       "vaccine": "Dại",
       "dose": 3,
       "age_days": null,
