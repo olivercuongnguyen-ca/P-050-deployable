@@ -25,7 +25,11 @@ class Settings(BaseSettings):
     # LLM — cascade router: mỗi task type một model (bài học cost-management:
     # không đốt model mạnh cho việc classify). Judge PHẢI khác model generator
     # để tránh self-preference bias (bài học team 002 — eval judge riêng).
+    llm_provider: Literal["openai", "groq", "gemini", "google", "anthropic"] = "openai"
     openai_api_key: str = ""
+    groq_api_key: str = ""
+    google_api_key: str = ""
+    anthropic_api_key: str = ""
     model_name: str = "gpt-4o"  # legacy alias cho model_generate
     model_classify: str = "gpt-4o-mini"  # cheap: classify / route / quyết định tool
     model_generate: str = "gpt-4o"  # strong: sinh câu trả lời cuối
