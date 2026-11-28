@@ -11,6 +11,15 @@ presentation/
 eval/
 *.md
 !requirements.txt
+!prompts/*.md
+frontend/
+node_modules/
+Report/
+scripts/
+data/*.db
+data/raw/
+data/chroma/
+.ai-log/
 .dockerignore
 Dockerfile
 docker-compose.yml
