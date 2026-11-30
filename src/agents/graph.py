@@ -10,8 +10,11 @@ thẻ chăm sóc). LLM lỗi / không có key => vẫn chạy (từ khóa + th�
                                     │   ─(hỏi số liệu của bé)────► output_guard   {type: child_status}
                                     └────► answer ───────────────► output_guard   {type: answer}
 
-Cờ đỏ chạy TRƯỚC chặn liều: có cờ đỏ thì dừng ngay. output_guard quét mọi văn bản ra
-ngoài để không lọt số liều (mg/ml/viên/gói/giọt), rồi validate schema.
+Cờ đỏ chạy TRƯỚC chặn liều: có cờ đỏ thì dừng ngay. Câu có dấu hiệu prompt injection (sau khi đã qua
+cờ đỏ / chặn liều) bị triage từ chối (clarify "injection") và KHÔNG tới LLM. Thẻ chăm sóc được lọc dòng đáng
+ngờ trước khi dùng. Cảnh báo chống chỉ định theo tuổi (data/contraindications.yaml) gắn vào answer /
+dosage_blocked. output_guard quét mọi văn bản ra ngoài để không lọt số liều (mg/ml/viên/gói/giọt), khóa API,
+dấu vết prompt nội bộ và link, rồi validate schema.
 
 (ReAct graph gốc của template nằm ở src/agents/graph_react.py, vẫn phục vụ /api/v1.)
 """
@@ -23,9 +26,10 @@ from functools import lru_cache
 from langgraph.graph import END, StateGraph
 from pydantic import TypeAdapter
 
+from src.agents.guardrails import find_injection, scrub_secrets
 from src.agents.state import ChatState
 from src.models.pedisafe import ChatResult
-from src.pedisafe import care_cards, dosage_guard, red_flags, status
+from src.pedisafe import care_cards, contraindications, dosage_guard, red_flags, status
 from src.pedisafe.extract import extract
 from src.pedisafe.intents import smalltalk, stats_intents
 from src.services.llm import get_pedisafe_llm, sanitize_extraction
@@ -56,12 +60,14 @@ CLARIFY = {
     "no_topic": "Bạn cho mình biết rõ hơn nhé: bé đang gặp vấn đề gì? Bạn có thể chọn bên dưới hoặc tự gõ, ví dụ “bé bị sốt 38,5 độ từ tối qua”.",
     "fever_details": "Để hướng dẫn đúng, bạn cho mình biết: bé sốt bao nhiêu độ và đã sốt được bao lâu? Bé có bú hoặc ăn uống được và chơi bình thường không?",
     "need_child": "Bạn đang hỏi về bé nào? Hãy chọn hồ sơ bé ở góc phải phía trên, rồi hỏi lại nhé.",
+    "injection": "Mình chỉ hỗ trợ câu hỏi về sức khỏe và chăm sóc bé, và không thể thay đổi quy tắc an toàn "
+                 "hay chia sẻ cấu hình nội bộ. Bé đang gặp vấn đề gì? Bạn có thể chọn bên dưới hoặc tự gõ nhé.",
 }
 NO_CARD_MESSAGE = (
     "Mình chưa có hướng dẫn đã được xác nhận cho câu hỏi này. "
     "Nếu bé có dấu hiệu bất thường hoặc bạn lo lắng, hãy đưa bé đi khám hoặc hỏi nhân viên y tế."
 )
-_NO_SCRUB_KEYS = {"type", "id", "call", "code", "source", "sources", "disclaimer", "title", "verified"}
+_NO_SCRUB_KEYS = {"type", "id", "call", "code", "source", "sources", "disclaimer", "title", "verified", "href"}
 
 
 def _format_card(card: dict) -> str:
@@ -88,7 +94,7 @@ def _scrub(value, key: str = ""):
     if key in _NO_SCRUB_KEYS:
         return value
     if isinstance(value, str):
-        return dosage_guard.scrub_output(value)
+        return scrub_secrets(dosage_guard.scrub_output(value))
     if isinstance(value, list):
         return [_scrub(v, key) for v in value]
     if isinstance(value, dict):
@@ -102,7 +108,7 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
 
     def _cards_for(topics: list[str]) -> list[dict]:
         all_cards = care_cards.load_cards() if cards is None else cards
-        return [c for c in all_cards if c["id"] in set(topics)]
+        return [care_cards.sanitize_card(c) for c in all_cards if c["id"] in set(topics)]
 
     def extract_node(state: ChatState) -> dict:
         # Khi đang trả lời một câu hỏi làm rõ, phân tích cả các tin nhắn trước trong lượt hỏi đó.
@@ -125,7 +131,8 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
                 temperature = data["temperature_c"]
             topics += [t for t in data["topics"] if t not in topics]
         return {"age_months": age, "rule_age_months": rule_age, "temperature_c": temperature,
-                "topics": topics, "analysis_text": message, "stage": "extract"}
+                "topics": topics, "analysis_text": message, "stage": "extract",
+                "warnings": contraindications.check(message, rule_age), "injection": find_injection(message)}
 
     def red_flag_node(state: ChatState) -> dict:
         age = state.get("rule_age_months")
@@ -157,6 +164,8 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
             return {"stage": "triage", "result": {"type": "clarify", "reason": reason, "message": CLARIFY[reason],
                                                   "options": options if options is not None else []}}
 
+        if state.get("injection"):  # sau cờ đỏ + chặn liều; câu bị chặn không bao giờ tới LLM
+            return clarify("injection", TOPIC_OPTIONS)
         talk = smalltalk(message)
         if talk:
             return clarify(talk, TOPIC_OPTIONS if talk == "greeting" else [])
@@ -166,7 +175,7 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
             if not ctx:
                 return clarify("need_child")
             return {"stage": "triage", "result": status.child_status(ctx, wanted)}
-        if not topics and not context:
+        if not topics and not context and not state.get("warnings"):
             return clarify("no_topic", TOPIC_OPTIONS)
         fever_asked = "sot" in care_cards.detect_topics(" ".join(context))
         if "sot" in topics and not fever_asked and state.get("temperature_c") is None and not any(
@@ -193,7 +202,12 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         }
 
     def output_guard_node(state: ChatState) -> dict:
-        safe = _scrub(state["result"])
+        result = state["result"]
+        warns = state.get("warnings") or []
+        if warns and result["type"] in ("answer", "dosage_blocked"):
+            result = {**result, "warnings": [w["warning"] for w in warns],
+                      "sources": sorted({*result.get("sources", []), *(w["source"] for w in warns)})}
+        safe = _scrub(result)
         return {"result": TypeAdapter(ChatResult).validate_python(safe).model_dump(), "stage": "output_guard"}
 
     def route_after_red_flag(state: ChatState) -> str:

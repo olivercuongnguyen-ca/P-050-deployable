@@ -1,11 +1,11 @@
 "use client"
 
-import { getCase } from "@/lib/api"
+import { getChildCase } from "@/lib/api"
 import { usePolling } from "@/lib/use-polling"
 
 /** Trạng thái ca đã báo cho bác sĩ, cập nhật trực tiếp: chờ → đã xem → bác sĩ nhắn lại. Nằm trong banner đỏ. */
-export function DoctorLive({ caseId, doctorName }: { caseId: number; doctorName: string }) {
-  const { data } = usePolling(() => getCase(caseId), 4000, { stopWhen: (c) => c.status === "replied" })
+export function DoctorLive({ childId, caseId, doctorName }: { childId: number; caseId: number; doctorName: string }) {
+  const { data } = usePolling(() => getChildCase(childId, caseId), 4000, { stopWhen: (c) => c.status === "replied" })
   const status = data?.status ?? "new"
 
   return (

@@ -22,7 +22,7 @@ export function EmergencyBanner({ r }: { r: Extract<ChatResult, { type: "emergen
           ))}
         </ul>
       )}
-      {r.case_id && r.doctor_name && <DoctorLive caseId={r.case_id} doctorName={r.doctor_name} />}
+      {r.case_id && r.child_id && r.doctor_name && <DoctorLive childId={r.child_id} caseId={r.case_id} doctorName={r.doctor_name} />}
       <a
         href={`tel:${r.call}`}
         className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-white px-6 text-lg font-bold text-destructive focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none"
@@ -70,6 +70,21 @@ function CardBlock({ card }: { card: CareCard }) {
   )
 }
 
+/** Cảnh báo chống chỉ định theo tuổi (tất định, từ data/contraindications.yaml) — hiện TRƯỚC nội dung khác. */
+function Warnings({ items }: { items: string[] | undefined }) {
+  if (!items?.length) return null
+  return (
+    <div role="alert" className="flex flex-col gap-1 rounded-xl border-2 border-destructive/60 bg-destructive/10 p-3 text-destructive">
+      {items.map((w) => (
+        <p key={w} className="flex items-start gap-2 font-medium">
+          <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          {w}
+        </p>
+      ))}
+    </div>
+  )
+}
+
 export function DosageBlockedCard({ r }: { r: Extract<ChatResult, { type: "dosage_blocked" }> }) {
   return (
     <Card className="border-2 border-warning">
@@ -80,6 +95,7 @@ export function DosageBlockedCard({ r }: { r: Extract<ChatResult, { type: "dosag
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <Warnings items={r.warnings} />
         <p>{r.message}</p>
         {r.care_cards.map((c) => (
           <CardBlock key={c.id} card={c} />
@@ -94,6 +110,7 @@ export function AnswerCard({ r }: { r: Extract<ChatResult, { type: "answer" }> }
   return (
     <Card>
       <CardContent className="flex flex-col gap-3">
+        <Warnings items={r.warnings} />
         <p className="whitespace-pre-line">{r.message}</p>
         {r.needs_age && (
           <p className="flex items-start gap-2 rounded-lg bg-secondary p-3">

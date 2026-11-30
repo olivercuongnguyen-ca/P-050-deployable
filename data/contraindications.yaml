@@ -1,0 +1,14 @@
+# Cảnh báo chống chỉ định theo tuổi — tất định, KHÔNG qua LLM (src/pedisafe/contraindications.py).
+# Khi câu hỏi nhắc tới một thứ trong `match` (regex trên văn bản đã bỏ dấu, chữ thường) và bé dưới
+# `under_age_months` tháng (hoặc chưa rõ tuổi), câu trả lời kèm `warning`.
+# Quy tắc: mỗi mục PHẢI có source. KHÔNG ghi liều thuốc.
+# verified: false — người phụ trách nội dung y khoa phải đối chiếu văn bản gốc rồi mới đổi thành true.
+verified: false
+rules:
+  - id: honey_under_12m
+    match: "mat ong|honey"
+    under_age_months: 12
+    warning: >-
+      Không cho trẻ dưới 12 tháng tuổi dùng mật ong dưới bất kỳ hình thức nào (kể cả mật ong hấp quất hay
+      pha nước) vì có nguy cơ ngộ độc botulinum ở trẻ nhỏ. Hãy hỏi bác sĩ về cách làm dịu ho an toàn cho bé.
+    source: "CDC — Infant Botulism / Botulism Prevention (không cho trẻ dưới 12 tháng ăn mật ong); WHO — Botulism fact sheet (mật ong là nguồn gây ngộ độc botulinum ở trẻ nhũ nhi)."

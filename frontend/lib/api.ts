@@ -5,6 +5,26 @@ import type {
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 
+// Xác thực demo (chưa phải đăng nhập thật). Phụ huynh: token của gia đình demo, cấu hình khi build.
+// Bác sĩ: mã truy cập nhập ở trang /doctor, giữ trong trình duyệt (xem components/doctor/doctor-access-gate.tsx).
+const PARENT_TOKEN = process.env.NEXT_PUBLIC_PARENT_TOKEN ?? "demo-parent-token"
+let doctorToken = ""
+const doctorUnauthorized = new Set<() => void>()
+
+export function setDoctorToken(token: string) {
+  doctorToken = token
+}
+
+/** Gọi `cb` khi máy chủ từ chối mã bác sĩ (401) — để hiện lại ô nhập mã. */
+export function onDoctorUnauthorized(cb: () => void) {
+  doctorUnauthorized.add(cb)
+  return () => {
+    doctorUnauthorized.delete(cb)
+  }
+}
+
+type Auth = "parent" | "doctor" | "none"
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
     super(message)
@@ -17,12 +37,17 @@ function detailText(detail: unknown): string {
   return "Có lỗi xảy ra"
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, auth: Auth = "parent"): Promise<T> {
+  const token = auth === "parent" ? PARENT_TOKEN : auth === "doctor" ? doctorToken : ""
   let res: Response
   try {
     res = await fetch(`${API_BASE}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...init?.headers },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init?.headers,
+      },
       cache: "no-store",
     })
   } catch {
@@ -33,6 +58,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       detail = (await res.json()).detail
     } catch {}
+    if (res.status === 401 && auth === "doctor") doctorUnauthorized.forEach((cb) => cb())
     throw new ApiError(detailText(detail), res.status)
   }
   return res.json() as Promise<T>
@@ -70,10 +96,11 @@ export const sendChat = (message: string, childId: number | null, today: string,
     body: JSON.stringify({ message, child_id: childId, today, context }),
   })
 
-export const getDoctorProfile = () => request<Doctor & { online: boolean; demo: boolean }>("/doctor/profile")
-export const getCases = () => request<CasesResponse>("/cases")
-export const getCase = (id: number) => request<CaseItem>(`/cases/${id}`)
-export const markCaseSeen = (id: number) => request<CaseItem>(`/cases/${id}/seen`, { method: "POST" })
+export const getDoctorProfile = () => request<Doctor & { online: boolean; demo: boolean }>("/doctor/profile", undefined, "none")
+export const getCases = () => request<CasesResponse>("/cases", undefined, "doctor")
+export const markCaseSeen = (id: number) => request<CaseItem>(`/cases/${id}/seen`, { method: "POST" }, "doctor")
 export const replyToCase = (id: number, message: string) =>
-  request<CaseItem>(`/cases/${id}/reply`, { method: "POST", body: JSON.stringify({ message }) })
+  request<CaseItem>(`/cases/${id}/reply`, { method: "POST", body: JSON.stringify({ message }) }, "doctor")
 export const getChildCases = (childId: number) => request<{ doctor: Doctor; items: ChildCase[] }>(`/children/${childId}/cases`)
+/** Phụ huynh theo dõi một ca của bé mình (đang chờ / bác sĩ đã xem / đã nhắn lại). */
+export const getChildCase = (childId: number, caseId: number) => request<ChildCase>(`/children/${childId}/cases/${caseId}`)

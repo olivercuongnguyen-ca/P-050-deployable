@@ -39,7 +39,7 @@ export function DoctorHeader() {
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          Trang demo: một hồ sơ bác sĩ, không cần đăng nhập. Ca được gửi tới đây tự động khi hệ thống phát hiện dấu hiệu nguy hiểm trong tin nhắn hoặc
+          Trang demo: một hồ sơ bác sĩ, vào bằng mã truy cập. Ca được gửi tới đây tự động khi hệ thống phát hiện dấu hiệu nguy hiểm trong tin nhắn hoặc
           cảnh báo tăng trưởng.
         </p>
       </div>

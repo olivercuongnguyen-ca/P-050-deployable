@@ -8,6 +8,7 @@ from src.api import pedisafe_routes
 from src.main import app
 from src.pedisafe import db as pdb
 from src.services.llm import MockPediLLM
+from tests.auth import DemoAuth
 
 TODAY = date(2026, 11, 21)
 T = {"today": TODAY.isoformat()}
@@ -31,7 +32,7 @@ async def api(tmp_path):
 
     app.dependency_overrides[pedisafe_routes.get_db] = _db
     app.dependency_overrides[pedisafe_routes.get_graph] = lambda: build_chat_graph(llm=MockPediLLM())
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test", auth=DemoAuth()) as ac:
         yield ac
     app.dependency_overrides.clear()
 

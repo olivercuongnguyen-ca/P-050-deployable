@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.api.doctor_routes import router as doctor_router
 from src.api.pedisafe_routes import router as pedisafe_router
 from src.api.routes import router
-from src.config import get_settings
+from src.config import Settings, get_settings
 from src.pedisafe import cases as pedisafe_cases
 from src.pedisafe import db as pedisafe_db
 
@@ -16,6 +16,12 @@ from src.pedisafe import db as pedisafe_db
 async def lifespan(app: FastAPI):
     settings = get_settings()
     print(f"Starting {settings.app_name} in {settings.app_env} mode")
+    defaults = Settings.model_fields
+    if settings.app_env == "production" and (
+        settings.pedisafe_doctor_token == defaults["pedisafe_doctor_token"].default
+        or settings.pedisafe_parent_tokens == defaults["pedisafe_parent_tokens"].default
+    ):
+        print("CẢNH BÁO: đang dùng token demo mặc định — đặt PEDISAFE_DOCTOR_TOKEN và PEDISAFE_PARENT_TOKENS khi deploy")
     conn = pedisafe_db.connect(settings.pedisafe_db_path)
     pedisafe_db.init_db(conn)
     if pedisafe_db.seed_demo(conn, date.today()):

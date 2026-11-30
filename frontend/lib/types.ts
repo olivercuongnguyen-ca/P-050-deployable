@@ -65,9 +65,9 @@ export type CareCard = {
 }
 
 export type ChatResult =
-  | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string; case_id: number | null; doctor_name: string | null }
-  | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[] }
-  | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string }
+  | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string; case_id: number | null; child_id: number | null; doctor_name: string | null }
+  | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[]; warnings: string[] }
+  | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string; warnings: string[] }
   | { type: "clarify"; message: string; reason: string; options: { label: string; text: string }[] }
   | { type: "child_status"; title: string; tone: "ok" | "watch" | "alert"; sections: StatusSection[]; disclaimer: string }
 
