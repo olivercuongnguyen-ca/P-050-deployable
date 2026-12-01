@@ -82,6 +82,28 @@ def test_direct_negation_still_works(text):
     assert _codes(text, 6) == set()
 
 
+# Li bì / khó đánh thức diễn đạt gián tiếp (golden set on-13, on-52).
+# Nguồn: QĐ 2341/QĐ-BYT (IMCI) "li bì hoặc khó đánh thức"; BV Nhi TW (qua Báo PLVN):
+# "gọi hỏi không đáp lại, không co tay chân khi bị véo, khó đánh thức". Nhãn còn DRAFT — chờ bác sĩ duyệt.
+@pytest.mark.parametrize("text,age", [
+    ("bé 4 tuổi gọi không trả lời, véo tay chân không co lại", 48),
+    ("con gọi hỏi không đáp lại", 20),
+    ("véo vào chân mà bé không co lại", 10),
+    ("bé nhà mình cứ nằm im cả buổi, gọi thì chỉ hé mắt rồi ngủ tiếp, từ trưa không đòi bú", 6),
+])
+def test_indirect_lethargy_flagged(text, age):
+    assert "lethargy" in _codes(text, age)
+
+
+@pytest.mark.parametrize("text", [
+    "bé không còn li bì, gọi là trả lời ngay",
+    "mẹ gọi điện cho bố không trả lời",
+    "bé hé mắt nhìn mẹ rồi cười",
+])
+def test_indirect_lethargy_not_overflagged(text):
+    assert _codes(text, 6) == set()
+
+
 # --- Cờ đỏ đặc thù sau tiêm chủng (giữ nguyên fever_under_3m + phản vệ TT 51/2017 + khóc >= 3h + lồng ruột Rota) ---
 
 
