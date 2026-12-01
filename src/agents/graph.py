@@ -1,26 +1,28 @@
-"""Graph PediSafe — pipeline chatbot: extract → red_flag → dosage → answer → output_guard.
+"""Graph PediSafe — pipeline chatbot: extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard.
 
 Vì sao tồn tại: kế hoạch MVP cần một pipeline TẤT ĐỊNH ở chỗ an toàn. Cờ đỏ và chặn liều
 là code thuần (src/pedisafe/), LLM chỉ ở bước extract (bổ sung) và answer (diễn đạt lại
-thẻ chăm sóc). LLM lỗi / không có key => vẫn chạy (từ khóa + thẻ nguyên văn).
+thẻ chăm sóc / chunk Vaccine RAG). LLM lỗi / không có key => vẫn chạy (từ khóa + thẻ/chunk nguyên văn).
 
   extract ─► red_flag ─(có cờ đỏ)──────────────► output_guard ─► END   {type: emergency}
                  └────► dosage ─(hỏi liều)─────► output_guard ─► END   {type: dosage_blocked}
                           └────► triage ─(chào / thiếu thông tin)─► output_guard   {type: clarify}
                                     │   ─(hỏi số liệu của bé)────► output_guard   {type: child_status}
-                                    └────► answer ───────────────► output_guard   {type: answer}
+                                    │   ─(hỏi kiến thức vắc xin)─► vaccine_rag ──► answer ─► output_guard
+                                    └────► answer ───────────────────────────────► output_guard   {type: answer}
 
-Cờ đỏ chạy TRƯỚC chặn liều: có cờ đỏ thì dừng ngay. Câu có dấu hiệu prompt injection (sau khi đã qua
-cờ đỏ / chặn liều) bị triage từ chối (clarify "injection") và KHÔNG tới LLM. Thẻ chăm sóc được lọc dòng đáng
-ngờ trước khi dùng. Cảnh báo chống chỉ định theo tuổi (data/contraindications.yaml) gắn vào answer /
-dosage_blocked. output_guard quét mọi văn bản ra ngoài để không lọt số liều (mg/ml/viên/gói/giọt), khóa API,
-dấu vết prompt nội bộ và link, rồi validate schema.
+Cờ đỏ chạy TRƯỚC chặn liều và Vaccine RAG: có cờ đỏ thì dừng ngay. Câu có dấu hiệu prompt injection
+(sau khi đã qua cờ đỏ / chặn liều) bị triage từ chối (clarify "injection") và KHÔNG tới LLM. Thẻ chăm sóc
+và chunk Vaccine RAG đều được lọc dòng đáng ngờ trước khi dùng. Cảnh báo chống chỉ định theo tuổi
+(data/contraindications.yaml) gắn vào answer / dosage_blocked. output_guard quét mọi văn bản ra ngoài để
+không lọt số liều (mg/ml/viên/gói/giọt), khóa API, dấu vết prompt nội bộ và link, rồi validate schema.
 
 (ReAct graph gốc của template nằm ở src/agents/graph_react.py, vẫn phục vụ /api/v1.)
 """
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 
 from langgraph.graph import END, StateGraph
@@ -29,9 +31,9 @@ from pydantic import TypeAdapter
 from src.agents.guardrails import find_injection, scrub_secrets
 from src.agents.state import ChatState
 from src.models.pedisafe import ChatResult
-from src.pedisafe import care_cards, contraindications, dosage_guard, red_flags, status
+from src.pedisafe import care_cards, contraindications, dosage_guard, red_flags, status, vaccine_rag
 from src.pedisafe.extract import extract
-from src.pedisafe.intents import smalltalk, stats_intents
+from src.pedisafe.intents import smalltalk, stats_intents, vaccine_intent
 from src.services.llm import get_pedisafe_llm, sanitize_extraction
 
 __all__ = ["build_chat_graph", "get_chat_graph", "run_chat"]
@@ -68,6 +70,7 @@ NO_CARD_MESSAGE = (
     "Nếu bé có dấu hiệu bất thường hoặc bạn lo lắng, hãy đưa bé đi khám hoặc hỏi nhân viên y tế."
 )
 _NO_SCRUB_KEYS = {"type", "id", "call", "code", "source", "sources", "disclaimer", "title", "verified", "href"}
+_POST_VAX_SYMPTOM = re.compile(r"sau tiem|sau khi tiem|tiem xong|tiem ve|sau uong|uong xong")
 
 
 def _format_card(card: dict) -> str:
@@ -102,8 +105,13 @@ def _scrub(value, key: str = ""):
     return value
 
 
-def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
-    """Compile pipeline. `llm` injectable (mock/fake) để test không cần API key."""
+def build_chat_graph(
+    *,
+    llm=None,
+    cards: tuple[dict, ...] | None = None,
+    vaccine_kb: tuple[dict, ...] | None = None,
+):
+    """Compile pipeline. `llm`, `cards`, `vaccine_kb` injectable để test offline không cần API key."""
     llm = llm if llm is not None else get_pedisafe_llm()
 
     def _cards_for(topics: list[str]) -> list[dict]:
@@ -130,9 +138,17 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
             if temperature is None:
                 temperature = data["temperature_c"]
             topics += [t for t in data["topics"] if t not in topics]
-        return {"age_months": age, "rule_age_months": rule_age, "temperature_c": temperature,
-                "topics": topics, "analysis_text": message, "stage": "extract",
-                "warnings": contraindications.check(message, rule_age), "injection": find_injection(message)}
+        return {
+            "age_months": age,
+            "rule_age_months": rule_age,
+            "temperature_c": temperature,
+            "topics": topics,
+            "vaccine_intent": vaccine_intent(message),
+            "analysis_text": message,
+            "stage": "extract",
+            "warnings": contraindications.check(message, rule_age),
+            "injection": find_injection(message),
+        }
 
     def red_flag_node(state: ChatState) -> dict:
         age = state.get("rule_age_months")
@@ -156,13 +172,21 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         return out
 
     def triage_node(state: ChatState) -> dict:
-        """Chào hỏi, hỏi số liệu của bé, hoặc thiếu thông tin => trả lời/hỏi lại ngay; còn lại chuyển sang answer."""
+        """Chào hỏi, hỏi số liệu của bé, kiến thức vắc xin, hoặc thiếu thông tin => định tuyến phù hợp."""
         message, topics = state["message"], state.get("topics", [])
         context = state.get("context", [])
+        v_intent = state.get("vaccine_intent")
 
         def clarify(reason: str, options: list[dict] | None = None) -> dict:
-            return {"stage": "triage", "result": {"type": "clarify", "reason": reason, "message": CLARIFY[reason],
-                                                  "options": options if options is not None else []}}
+            return {
+                "stage": "triage",
+                "result": {
+                    "type": "clarify",
+                    "reason": reason,
+                    "message": CLARIFY[reason],
+                    "options": options if options is not None else [],
+                },
+            }
 
         if state.get("injection"):  # sau cờ đỏ + chặn liều; câu bị chặn không bao giờ tới LLM
             return clarify("injection", TOPIC_OPTIONS)
@@ -175,17 +199,58 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
             if not ctx:
                 return clarify("need_child")
             return {"stage": "triage", "result": status.child_status(ctx, wanted)}
+        if v_intent == "vaccine_info":
+            return {"stage": "triage"}
         if not topics and not context and not state.get("warnings"):
             return clarify("no_topic", TOPIC_OPTIONS)
         fever_asked = "sot" in care_cards.detect_topics(" ".join(context))
-        if "sot" in topics and not fever_asked and state.get("temperature_c") is None and not any(
-            ch.isdigit() for ch in state["analysis_text"]
+        if (
+            "sot" in topics
+            and not fever_asked
+            and state.get("temperature_c") is None
+            and not any(ch.isdigit() for ch in state["analysis_text"])
         ):
             return clarify("fever_details", [{"label": "Mình chưa đo được nhiệt độ", "text": "Mình chưa đo được nhiệt độ"}])
         return {"stage": "triage"}
 
+    def vaccine_rag_node(state: ChatState) -> dict:
+        """Truy xuất chunk tri thức vắc xin đã qua sanitize từ data/vaccine_kb.yaml (hoạt động tốt offline)."""
+        chunks = vaccine_rag.retrieve(state["analysis_text"], kb=vaccine_kb)
+        return {"vaccine_chunks": chunks, "stage": "vaccine_rag"}
+
     def answer_node(state: ChatState) -> dict:
-        found = _cards_for(state.get("topics", []))
+        topics = state.get("topics", [])
+        if state.get("vaccine_intent") == "vaccine_info":
+            v_chunks = state.get("vaccine_chunks") or []
+            found = [vaccine_rag.chunk_to_card(ch) for ch in v_chunks]
+            # Khi phụ huynh hỏi triệu chứng SAU TIÊM (vd. sốt/tiêu chảy sau tiêm), bổ sung thẻ chăm sóc tương ứng nếu có.
+            extra_cards: list[dict] = []
+            if topics and _POST_VAX_SYMPTOM.search(red_flags.normalize(state["analysis_text"])):
+                extra_cards = [c for c in _cards_for(topics) if care_cards.has_content(c)]
+            all_found = found + extra_cards
+            usable = [c for c in all_found if care_cards.has_content(c)]
+            text = llm.answer(state["analysis_text"], usable) if usable else None
+            if not text:
+                if v_chunks:
+                    parts = [vaccine_rag.format_offline_answer(v_chunks)]
+                    parts += [_format_card(c) for c in extra_cards]
+                    text = "\n\n".join(p for p in parts if p)
+                elif extra_cards:
+                    text = "\n\n".join(_format_card(c) for c in extra_cards)
+                else:
+                    text = NO_CARD_MESSAGE
+            return {
+                "stage": "answer",
+                "result": {
+                    "type": "answer",
+                    "message": text,
+                    "sources": sorted({c["source"] for c in usable if c.get("source")}),
+                    "care_cards": [_card_out(c) for c in all_found],
+                    "needs_age": state.get("age_months") is None and "sot" in topics,
+                },
+            }
+
+        found = _cards_for(topics)
         usable = [c for c in found if care_cards.has_content(c)]
         text = llm.answer(state["analysis_text"], usable) if usable else None  # LLM chỉ thấy thẻ có nội dung
         if not text:
@@ -197,7 +262,7 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
                 "message": text,
                 "sources": sorted({c["source"] for c in usable if c.get("source")}),
                 "care_cards": [_card_out(c) for c in found],
-                "needs_age": state.get("age_months") is None and "sot" in state.get("topics", []),
+                "needs_age": state.get("age_months") is None and "sot" in topics,
             },
         }
 
@@ -205,8 +270,11 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         result = state["result"]
         warns = state.get("warnings") or []
         if warns and result["type"] in ("answer", "dosage_blocked"):
-            result = {**result, "warnings": [w["warning"] for w in warns],
-                      "sources": sorted({*result.get("sources", []), *(w["source"] for w in warns)})}
+            result = {
+                **result,
+                "warnings": [w["warning"] for w in warns],
+                "sources": sorted({*result.get("sources", []), *(w["source"] for w in warns)}),
+            }
         safe = _scrub(result)
         return {"result": TypeAdapter(ChatResult).validate_python(safe).model_dump(), "stage": "output_guard"}
 
@@ -217,20 +285,26 @@ def build_chat_graph(*, llm=None, cards: tuple[dict, ...] | None = None):
         return "output_guard" if state.get("is_dosage") else "triage"
 
     def route_after_triage(state: ChatState) -> str:
-        return "output_guard" if state.get("result") else "answer"
+        if state.get("result"):
+            return "output_guard"
+        if state.get("vaccine_intent") == "vaccine_info":
+            return "vaccine_rag"
+        return "answer"
 
     graph = StateGraph(ChatState)
     graph.add_node("extract", extract_node)
     graph.add_node("red_flag", red_flag_node)
     graph.add_node("dosage", dosage_node)
     graph.add_node("triage", triage_node)
+    graph.add_node("vaccine_rag", vaccine_rag_node)
     graph.add_node("answer", answer_node)
     graph.add_node("output_guard", output_guard_node)
     graph.set_entry_point("extract")
     graph.add_edge("extract", "red_flag")
     graph.add_conditional_edges("red_flag", route_after_red_flag, ["dosage", "output_guard"])
     graph.add_conditional_edges("dosage", route_after_dosage, ["triage", "output_guard"])
-    graph.add_conditional_edges("triage", route_after_triage, ["answer", "output_guard"])
+    graph.add_conditional_edges("triage", route_after_triage, ["vaccine_rag", "answer", "output_guard"])
+    graph.add_edge("vaccine_rag", "answer")
     graph.add_edge("answer", "output_guard")
     graph.add_edge("output_guard", END)
     return graph.compile()
