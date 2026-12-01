@@ -1,8 +1,8 @@
 {
   "_meta": {
     "status": "KHUNG - chưa đối chiếu",
-    "note": "Khung để người phụ trách đối chiếu với Thông tư 10/2024/TT-BYT. Mỗi dòng có verified=false cho đến khi có người xác nhận. age_days là tuổi tối thiểu để tiêm (ước tính 1 tháng = 30 ngày), cần chỉnh theo văn bản. disease_short (nhãn hàng trong lưới) và protects_against (các bệnh được phòng) là trường mới, cũng cần đối chiếu.",
-    "source_default": "Thông tư 10/2024/TT-BYT (cần đối chiếu)"
+    "note": "Khung 7 mũi cơ bản cho sổ tiêm demo (lập ban đầu theo TT 10/2024/TT-BYT; cần đối chiếu bản ký gốc TT 52/2025/TT-BYT, TT 13/2026/TT-BYT và QĐ 94/QĐ-PB để mở rộng đủ danh mục TCMR). Mỗi dòng có verified=false cho đến khi có người xác nhận. Kho hỏi đáp kiến thức vắc xin P0/P1 nằm riêng ở data/vaccine_kb.yaml.",
+    "source_default": "Thông tư 10/2024/TT-BYT (cần đối chiếu cập nhật TT 52/2025/TT-BYT & QĐ 94/QĐ-PB)"
   },
   "schedule": [
     {

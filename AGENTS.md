@@ -12,12 +12,12 @@
 - **Nguyên tắc**: cờ đỏ, chặn liều, tăng trưởng, lịch tiêm là **code tất định có test** (`src/pedisafe/`, không gọi LLM).
   LLM chỉ ở bước trích xuất + trả lời câu thường; LLM lỗi vẫn chạy. Cờ đỏ chạy **trước** chặn liều.
 - **Kiến trúc**: Next.js (`frontend/`) → FastAPI + SQLite (seed 3 bé demo) → F1 (growth/vaccines/notifications)
-  và chatbot LangGraph `extract → red_flag → dosage → answer → output_guard`.
+  và chatbot LangGraph `extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard`.
 - **Giao diện phụ huynh** (mock di động của nhóm): điện thoại = thanh dưới + nút "Hỏi AI" giữa; máy tính = thanh trên + bong bóng chat. Chỉ số: cân nặng (đánh giá theo WHO) và chiều cao (chỉ lưu, chưa đánh giá — chưa có bảng chuẩn chiều cao).
-- **Trang bác sĩ demo** (`/doctor`, 1 hồ sơ bác sĩ cố định, không đăng nhập): ca tự tạo (`src/pedisafe/cases.py`) khi chat có cờ đỏ (khẩn cấp) hoặc số đo có cờ cảnh báo; bác sĩ xem/trả lời qua `/cases*`, phụ huynh thấy trạng thái + lời nhắn.
+- **Trang bác sĩ demo** (`/doctor`, 1 hồ sơ bác sĩ cố định, vào bằng mã truy cập): ca tự tạo (`src/pedisafe/cases.py`) khi chat có cờ đỏ (khẩn cấp) hoặc số đo có cờ cảnh báo; bác sĩ xem/trả lời qua `/cases*` — PHẢI đánh dấu đã xem trước khi trả lời (reply lên ca `new` → 409), phụ huynh thấy trạng thái + lời nhắn.
 - **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
-  từ `data/raw/who/`), `vaccine_schedule_vn.json` (TT 10/2024/TT-BYT), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT).
-  Hai file sau còn là khung `verified: false` — người phụ trách phải đối chiếu; KHÔNG tự bịa số liệu y khoa.
+  từ `data/raw/who/`), `vaccine_schedule_vn.json` (khung 7 mũi demo), `vaccine_kb.yaml` (27 chunk Vaccine RAG phủ P0 TCMR + P1 dịch vụ + kiến thức chung từ TT 52/2025, TT 13/2026, QĐ 94/95, QĐ 1575, TT 51/2017, WHO Reaction Rates, CDC/Immunize.org VIS tiếng Việt), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT), `contraindications.yaml` (chống chỉ định theo tuổi).
+  Các file tri thức y khoa đều giữ `verified: false` cho đến khi chuyên môn đối chiếu bản gốc; KHÔNG tự bịa số liệu y khoa và KHÔNG chứa liều thuốc.
 - **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; LLM chọn theo key: Anthropic (Haiku classify / Sonnet generate) hoặc OpenAI (gpt-4o-mini / gpt-4o), mặc định `PEDISAFE_LLM_PROVIDER=auto`.
 - **Mock-first**: chạy được KHÔNG cần API key (xem `src/services/llm.py`).
 - **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs (API PediSafe ở gốc: `/children`, `/notifications`, `/chat`; DB SQLite `data/pedisafe.db` tự seed 3 bé demo)
@@ -28,7 +28,7 @@
 
 - **Source of truth kỹ thuật**: code trong `src/`. File `.md` (kể cả file này) chỉ là
   tóm tắt — khi mâu thuẫn, CODE WINS (inspire team 011 source-of-truth rule).
-- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → triage → answer → output_guard` (`triage`: chào hỏi, câu hỏi thiếu thông tin → `clarify`, hỏi số liệu của bé → `child_status` từ hồ sơ trong DB; `/chat` nhận thêm `context` khi trả lời câu hỏi làm rõ)
+- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard` (`red_flag`: 10 nhóm cờ đỏ gồm 7 nhóm WHO IMCI/QĐ 3312 giữ nguyên `fever_under_3m` + 3 nhóm sau tiêm `anaphylaxis`, `persistent_crying_3h`, `intussusception_rota`; `triage`: prompt injection EN+VN → `clarify` `injection`, chào hỏi/thiếu thông tin → `clarify`, hỏi số liệu/sổ tiêm của bé `vaccine_status` → `child_status` từ DB, hỏi kiến thức mũi tiêm `vaccine_info` → `vaccine_rag` truy xuất & sanitize `data/vaccine_kb.yaml` chạy tốt offline/mock-first; `/chat` nhận thêm `context`; chống chỉ định theo tuổi từ `data/contraindications.yaml` → trường `warnings`; `output_guard` lọc liều + khóa API + link)
   (state: `ChatState` trong `state.py`; red_flag/dosage là code tất định, có kết quả thì dừng → output_guard;
   LLM lỗi/không key vẫn chạy). ReAct graph gốc của template giữ ở `src/agents/graph_react.py` (phục vụ `/api/v1`, eval).
   Ngoài ra: ReAct harness loop: guardrail → reason → act
