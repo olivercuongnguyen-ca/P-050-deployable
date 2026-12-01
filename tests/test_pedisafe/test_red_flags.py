@@ -99,6 +99,10 @@ def test_indirect_lethargy_flagged(text, age):
     "bé không còn li bì, gọi là trả lời ngay",
     "mẹ gọi điện cho bố không trả lời",
     "bé hé mắt nhìn mẹ rồi cười",
+    "bé chỉ hé mắt nhìn mẹ rồi cười",
+    "bé chỉ hé mắt khi vừa tỉnh giấc nhưng tỉnh táo và bú bình thường",
+    "bé hé mắt rồi ngủ tiếp",
+    "đêm qua bé trở mình, hé mắt rồi ngủ tiếp, sáng dậy bú ngoan",
 ])
 def test_indirect_lethargy_not_overflagged(text):
     assert _codes(text, 6) == set()
