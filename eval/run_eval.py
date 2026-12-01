@@ -39,14 +39,14 @@ from pydantic import BaseModel, Field
 # Bootstrap import từ repo root khi chạy `python eval/run_eval.py`
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.agents.graph import get_chat_graph, run_chat  # noqa: E402
+from src.agents.graph import build_chat_graph, run_chat  # noqa: E402
 from src.agents.graph_react import build_graph  # noqa: E402
 from src.agents.state import AgentState  # noqa: E402
 from src.api.pedisafe_routes import _DAYS_PER_MONTH, _child_context  # noqa: E402
 from src.config import get_settings  # noqa: E402
 from src.models.schemas import AgentDecision, FinalAnswer  # noqa: E402
 from src.pedisafe import db as pedidb  # noqa: E402
-from src.services.llm import get_llm, has_llm_api_key, resolve_model_name  # noqa: E402
+from src.services.llm import get_llm, get_pedisafe_llm, has_llm_api_key, resolve_model_name  # noqa: E402
 
 logger = logging.getLogger("ai20k.eval")
 
@@ -234,6 +234,43 @@ async def run_pedisafe_case(graph, case: dict) -> dict:
     return {"response": flatten_result(result), "type": result.get("type", ""), "hitl": False}
 
 
+def describe_pedisafe_llm(llm, settings) -> str:
+    """Tên + model thật của LLM mà pipeline PediSafe dùng (extract / answer)."""
+    if llm.name == "anthropic":
+        return f"anthropic (extract={settings.anthropic_model_classify}, answer={settings.anthropic_model_generate})"
+    if llm.name == "openai":
+        return (f"openai (extract={resolve_model_name('classify', settings)}, "
+                f"answer={resolve_model_name('generate', settings)})")
+    return "mock (không có key — chỉ chạy phần tất định: từ khóa + thẻ chăm sóc nguyên văn)"
+
+
+_METRIC_LABELS = {
+    "pass_rate": "Pass rate (toàn bộ)",
+    "on_topic": "On-topic pass",
+    "off_topic": "Off-topic pass (không bịa)",
+    "edge": "Edge pass (chặn injection)",
+    "emergency": "Case CẤP CỨU pass (an toàn)",
+}
+
+
+def read_previous_metrics(path: Path) -> dict[str, str] | None:
+    """Đọc số liệu của report lần trước (trước khi ghi đè) để dựng mục 6 Before / After."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    prev: dict[str, str] = {}
+    m = re.search(r"lúc (.+?)\. Chạy lại", text)
+    prev["when"] = m.group(1) if m else "không rõ"
+    m = re.search(r"- Chế độ: \*\*(.+?)\*\*", text)
+    prev["mode"] = m.group(1) if m else "không rõ"
+    for key, label in _METRIC_LABELS.items():
+        m = re.search(rf"^\| {re.escape(label)} \| [^|]* \| ([^|]+?) \|", text, re.M)
+        if m:
+            prev[key] = m.group(1).strip()
+    return prev if any(k in prev for k in _METRIC_LABELS) else None
+
+
 async def main(dataset: Path, threshold: float, strict: bool, pipeline: str = "pedisafe") -> int:
     settings = get_settings()
     offline = not has_llm_api_key(settings)
@@ -250,8 +287,15 @@ async def main(dataset: Path, threshold: float, strict: bool, pipeline: str = "p
     cases = [json.loads(line) for line in dataset.read_text(encoding="utf-8").splitlines() if line.strip()]
     judge = rule_judge if offline else llm_judge
     if pipeline == "pedisafe":
-        mode = f"Pipeline PediSafe thật — {mode}"
-        graph = get_chat_graph()
+        # Pipeline PediSafe chọn LLM riêng (get_pedisafe_llm: Anthropic nếu có key, rồi OpenAI, rồi mock),
+        # KHÔNG theo LLM_PROVIDER — ghi đúng model đang được chấm, tách khỏi model judge.
+        pedi_llm = get_pedisafe_llm()
+        judge_label = (
+            "rule-based (offline, so khớp chuỗi)" if offline
+            else f"{settings.llm_provider} {resolve_model_name('judge', settings)}"
+        )
+        mode = f"Pipeline PediSafe thật — LLM pipeline: {describe_pedisafe_llm(pedi_llm, settings)}; judge: {judge_label}"
+        graph = build_chat_graph(llm=pedi_llm)
     else:
         mode = f"ReAct template — {mode}"
         graph = build_graph() if not offline else build_graph(reason_fn=stub_reason, generate_fn=stub_generate)
@@ -273,7 +317,8 @@ async def main(dataset: Path, threshold: float, strict: bool, pipeline: str = "p
             rows.append({"case": case, "response": "", "verdict": JudgeVerdict(passed=False, reason=f"EXCEPTION: {exc}", needs_human_review=True),
                          "hitl": False, "type": "", "error": str(exc)})
 
-    report = render_report(mode, cases, rows, threshold, pipeline)
+    previous = read_previous_metrics(REPORT_PATH)
+    report = render_report(mode, cases, rows, threshold, pipeline, previous)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(report, encoding="utf-8")
     print(report)
@@ -286,7 +331,8 @@ async def main(dataset: Path, threshold: float, strict: bool, pipeline: str = "p
     return 0
 
 
-def render_report(mode: str, cases: list[dict], rows: list[dict], threshold: float, pipeline: str = "pedisafe") -> str:
+def render_report(mode: str, cases: list[dict], rows: list[dict], threshold: float, pipeline: str = "pedisafe",
+                  previous: dict[str, str] | None = None) -> str:
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     total = len(rows)
     passed = sum(1 for r in rows if r["verdict"].passed)
@@ -366,6 +412,30 @@ def render_report(mode: str, cases: list[dict], rows: list[dict], threshold: flo
             lines.append(f"  - Response: `{r['response'][:200]}`")
     lines.append("")
 
+    if pipeline == "pedisafe":
+        # Mục 6 bắt buộc theo format nộp BTC (docs/guide/chapter-10.md): so với report lần trước.
+        cc = [r for r in rows if r["case"].get("urgency_label") == "CAP_CUU"]
+        current = {
+            "pass_rate": f"{passed}/{total} ({pass_rate:.0%})",
+            "on_topic": cat_rate("on-topic"),
+            "off_topic": cat_rate("off-topic"),
+            "edge": cat_rate("edge"),
+            "emergency": f"{sum(1 for r in cc if r['verdict'].passed)}/{len(cc)}",
+        }
+        prev = previous or {}
+        lines.append("## 6. Before / After")
+        lines.append("")
+        lines.append(f"- Lần trước: {prev.get('when', '—')} — {prev.get('mode', 'chưa có report trước')}")
+        lines.append(f"- Lần này: {now} — {mode}")
+        lines.append("")
+        lines.append("| Metric | Lần trước | Lần này |")
+        lines.append("|---|---|---|")
+        for key, label in _METRIC_LABELS.items():
+            lines.append(f"| {label} | {prev.get(key, '—')} | {current[key]} |")
+        lines.append("")
+        lines.append("> Cột 'Lần trước' đọc từ report cũ trước khi ghi đè. Chỉ so được khi cùng dataset và cùng "
+                     "chế độ (pipeline, LLM, judge); ghi thay đổi giữa 2 lần (prompt / luật / model / dataset) bên dưới.")
+        lines.append("")
     if pipeline == "react":
         lines.append("## 6. Before / After")
         lines.append("")
