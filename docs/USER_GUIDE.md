@@ -117,17 +117,20 @@ Hiển thị thông tin tổng quan của bé đang chọn: tên, giới tính, 
 ### 2.6. Trợ lý AI: Hỏi đáp, Cờ đỏ 115 & Chặn Liều thuốc
 Mở khung chat bằng nút **`Hỏi AI`** ở thanh dưới (điện thoại) hoặc **bong bóng chat nổi** góc phải dưới (máy tính). Lịch sử cuộc trò chuyện được giữ nguyên khi bạn đóng/mở khung chat.
 
-Khung chat xử lý theo pipeline an toàn `extract → red_flag → dosage → triage → answer → output_guard` và trả về **5 dạng phản hồi rõ ràng**:
+Khung chat xử lý theo pipeline an toàn `extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard` và trả về **5 dạng phản hồi rõ ràng**:
 
 #### 1. 🚨 Cảnh báo Cấp cứu (`emergency` — Cờ đỏ chạy TRƯỚC mọi bước khác)
-Hệ thống quét **7 nhóm cờ đỏ tất định** (không phân biệt dấu tiếng Việt, hiểu ngữ cảnh phủ định trong cùng mệnh đề):
-1. Trẻ **dưới 3 tháng tuổi bị sốt** ($\ge 38{,}0^\circ\text{C}$, hoặc nhắn bé bị sốt dù chưa nêu số đo).
+Hệ thống quét **10 nhóm cờ đỏ tất định** (không phân biệt dấu tiếng Việt, hiểu ngữ cảnh phủ định trong cùng mệnh đề):
+1. Trẻ **dưới 3 tháng tuổi bị sốt** ($\ge 38{,}0^\circ\text{C}$, hoặc nhắn bé bị sốt dù chưa nêu số đo — giữ nguyên thận trọng kể cả sau mũi tiêm lúc 2 tháng).
 2. **Co giật** (cơn giật, động kinh, trợn ngược, cứng người…).
 3. **Li bì**, lơ mơ, khó đánh thức, hôn mê, bất tỉnh, mệt lả.
 4. **Không bú / không uống được**, bỏ bú, bỏ uống.
 5. **Khó thở**, thở rút lõm lồng ngực, thở gấp, khò khè, thở rít, ngừng thở, **tím tái**.
 6. **Dấu hiệu mất nước nặng** (thóp lõm, mắt trũng, khóc không có nước mắt, không đi tiểu 6–12 giờ).
 7. **Ban xuất huyết** (chấm/ban tím đỏ không mất khi ấn).
+8. **Dấu hiệu nghi phản vệ sau tiêm** (theo TT 51/2017/TT-BYT: nổi mề đay/phù mạch, phát ban lan nhanh toàn thân, sưng mặt/môi/mi mắt/lưỡi/họng, khàn tiếng đột ngột, mềm nhũn/tái nhợt/nổi vân tím).
+9. **Khóc thét hoặc quấy khóc liên tục không dỗ được $\ge 3$ giờ** sau tiêm.
+10. **Dấu hiệu nghi lồng ruột** (đặc biệt sau uống vắc xin Rota: khóc thét từng cơn kèm co chân lên bụng, nôn nhiều/nôn dịch xanh vàng, bụng chướng, đi ngoài phân nhầy máu).
 
 > [!CAUTION]
 > Khi phát hiện cờ đỏ, khung chat lập tức dừng luồng tư vấn thường, bật **Banner đỏ khẩn cấp** kèm lý do cụ thể và nút bấm gọi nhanh **115**, đồng thời **tự động gửi ca Khẩn cấp sang `/doctor`** và hiển thị trực tiếp trạng thái xử lý của bác sĩ (*đang chờ* → *đã xem* → *lời nhắn của bác sĩ*).
@@ -145,8 +148,9 @@ Hệ thống quét **7 nhóm cờ đỏ tất định** (không phân biệt d�
 #### 4. 💬 Hỏi làm rõ (`clarify`)
 - Khi phụ huynh chào hỏi (*"Xin chào"*), nói chung chung (*"Bé bị ốm"*) hoặc nhắc *"Bé bị sốt"* nhưng chưa nêu nhiệt độ, trợ lý sẽ hỏi lại ngắn gọn kèm các **nút chọn nhanh** (ví dụ: *Bé bị sốt*, *Bé bị ho*, *Bé bị tiêu chảy*, *Mình chưa đo được nhiệt độ*). Khi bạn trả lời tiếp, ngữ cảnh câu trước được gửi kèm (`context`) để đánh giá trọn vẹn.
 
-#### 5. 📖 Trả lời chăm sóc tại nhà (`answer`)
-- Với các câu hỏi chăm sóc thông thường thuộc 5 chủ đề đã có thẻ (`Sốt`, `Ho`, `Sổ mũi / nghẹt mũi`, `Tiêu chảy`, `Nôn / ói`), trợ lý trả lời dựa trên thẻ trong `data/care_cards.yaml`, luôn đính kèm **nguồn tham chiếu** và **dòng miễn trừ trách nhiệm (Disclaimer)**. Nếu chưa có thẻ xác nhận cho chủ đề bạn hỏi, hệ thống nói rõ chưa có hướng dẫn và khuyên hỏi nhân viên y tế thay vì tự bịa.
+#### 5. 📖 Trả lời chăm sóc tại nhà & Hỏi đáp kiến thức vắc xin (`answer`)
+- **Chăm sóc triệu chứng thường gặp:** Với 5 chủ đề đã có thẻ (`Sốt`, `Ho`, `Sổ mũi / nghẹt mũi`, `Tiêu chảy`, `Nôn / ói`), trợ lý trả lời dựa trên thẻ trong `data/care_cards.yaml`, luôn đính kèm **nguồn tham chiếu**, cảnh báo chống chỉ định theo tuổi (`data/contraindications.yaml`, ví dụ không dùng mật ong cho trẻ $< 12$ tháng) và **dòng miễn trừ trách nhiệm (Disclaimer)**.
+- **Hỏi đáp kiến thức mũi tiêm (Vaccine RAG — `data/vaccine_kb.yaml`):** Tách riêng khỏi câu hỏi xem tiến độ sổ tiêm của bé (`child_status`). Phụ huynh có thể hỏi trực tiếp về lợi ích, nguy cơ nếu không tiêm, tác dụng phụ & mốc khởi phát (24–48 giờ vs 7–12 ngày vs vết BCG 2–12 tuần), so sánh 5 trong 1 vs 6 trong 1, sàng lọc trước tiêm theo QĐ 1575/QĐ-BYT, chăm sóc sau tiêm và nguyên tắc tiêm bù khi trễ lịch — phủ cả 8 nhóm TCMR bắt buộc (P0) lẫn 6 nhóm vắc xin dịch vụ phổ biến (P1: 6 trong 1, MMR, Thủy đậu, Cúm, Não mô cầu, Viêm gan A), hoạt động ổn định cả khi offline/mock-first. Nếu chưa có hướng dẫn xác nhận cho câu hỏi ngoài kho tri thức, hệ thống nói rõ thay vì tự bịa.
 
 ---
 
@@ -188,9 +192,10 @@ Bạn có thể mở 2 tab cạnh nhau — Tab 1: `http://localhost:3000` (Phụ
    - Kết quả: Trợ lý chặn liều, khuyên hỏi bác sĩ/dược sĩ, kèm thẻ chăm sóc **Sốt** có nguồn WHO IMCI / QĐ 3312/QĐ-BYT và tuyệt đối không có con số `ml`/`mg`.
 3. **Test Tăng trưởng WHO & Cảnh báo chững cân (F1):**
    - Chuyển sang **Bé Bảo** → Vào mục **Tăng trưởng** xem biểu đồ 2 vùng WHO và cảnh báo chững cân. Thử thêm cân nặng hoặc chiều cao mới.
-4. **Test Lịch tiêm & Chế độ ngày demo (F1):**
+4. **Test Lịch tiêm, Vaccine RAG & Cờ đỏ sau tiêm (F1 + F2):**
    - Chuyển sang **Bé Chi** → Vào mục **Tiêm chủng**, xem mũi quá hạn màu đỏ, chạm vào ô để đánh dấu **Đã tiêm** rồi thử **Bỏ đánh dấu**.
    - Bấm **`Chế độ demo`** ở góc trái trên và chỉnh ngày tới trước/sau để thấy thông báo trên chuông thay đổi.
+   - Mở chat thử phân tách intent: hỏi *"Bé đã tiêm đủ chưa?"* (trả sổ tiêm của bé) vs *"5 trong 1 và 6 trong 1 cái nào ít sốt hơn?"* hoặc *"Vết tiêm BCG có mủ có sao không?"* (trả kiến thức Vaccine RAG có trích dẫn nguồn, không liều thuốc) vs *"Sau tiêm 15 phút bé nổi mề đay toàn thân, sưng môi"* (bật cảnh báo đỏ 115 ngay lập tức).
 
 ---
 
