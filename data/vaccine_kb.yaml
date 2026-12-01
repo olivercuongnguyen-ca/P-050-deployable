@@ -1,0 +1,708 @@
+# Kho tri thức cấu trúc cho Vaccine RAG — PediSafe AI
+# Phạm vi: Nhóm P0 (8 nhóm TCMR bắt buộc tại VN) + Nhóm P1 (6 nhóm vắc xin dịch vụ phổ biến) + kiến thức chung.
+# Nguyên tắc bắt buộc:
+#   1. KHÔNG chứa liều lượng thuốc dưới mọi hình thức (không số kèm mg/ml/viên/gói/giọt/ống/thìa/muỗng/g).
+#   2. Mọi chunk đều gắn verified: false cho đến khi bác sĩ/chuyên môn đối chiếu bản ký PDF gốc.
+#   3. Mọi chunk phản ứng sau tiêm PHẢI đi kèm mốc thời gian bình thường VÀ dấu hiệu bất thường cần khám / gọi 115.
+#   4. KHÔNG dùng nguồn thương mại (phòng tiêm tư nhân, blog mẹ & bé) làm ground truth.
+#   5. Metadata tương thích trực tiếp với schema pgvector trong docs/vaccine_rag_sources_research.md.
+
+version: "1.0"
+verified: false
+note: >-
+  Khung tri thức cấu trúc tổng hợp từ Tier 1A Việt Nam (TT 52/2025/TT-BYT, TT 13/2026/TT-BYT, QĐ 94/QĐ-PB,
+  QĐ 95/QĐ-PB, QĐ 1575/QĐ-BYT, TT 51/2017/TT-BYT, NIHE, DAV HDSD) và Tier 1B Quốc tế (WHO Reaction Rates,
+  CDC/Immunize.org VIS tiếng Việt, WHO Position Papers & AEFI Manual, CDC Pink Book). Chờ bác sĩ đối chiếu
+  bản gốc trước khi chuyển verified sang true.
+
+chunks:
+  # =========================================================================
+  # NHÓM P0 — VẮC XIN BẮT BUỘC TRONG CHƯƠNG TRÌNH TCMR VIỆT NAM (8 NHÓM)
+  # =========================================================================
+
+  # --- 1. Lao (BCG) ---
+  - chunk_id: "vac_bcg_benefits_screening_01"
+    vaccine_id: "bcg"
+    vaccine_aliases: ["bcg", "lao", "vac xin lao", "mui lao", "tiem lao", "bcg ivac"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 12
+    title: "Vắc xin Lao (BCG) — Lợi ích, nguy cơ nếu không tiêm và lưu ý trước tiêm"
+    keywords: ["phong benh", "lao mang nao", "lao ke", "so sinh", "sinh non", "duoi 2 kg", "nhe can", "sang loc"]
+    steps:
+      - "Phòng bệnh: Vắc xin BCG giúp giảm mạnh nguy cơ mắc các thể lao nặng và đe dọa tính mạng ở trẻ nhỏ như lao màng não và lao kê (vắc xin không bảo vệ tuyệt đối 100% nhưng giảm rõ rệt biến chứng nặng)."
+      - "Nguy cơ nếu không tiêm: Trẻ sơ sinh và trẻ nhỏ chưa có miễn dịch dễ tiến triển nhanh sang lao màng não hoặc lao lan tỏa nếu tiếp xúc nguồn lây, có thể để lại di chứng thần kinh nặng hoặc tử vong."
+      - "Lịch & lưu ý trước tiêm: Tiêm một mũi sớm sau sinh trong chương trình TCMR. Theo QĐ 1575/QĐ-BYT, trẻ sơ sinh nhẹ cân dưới 2 kg hoặc có bệnh lý cấp tính cần được khám sàng lọc và cân nhắc tiêm tại bệnh viện theo chỉ định bác sĩ."
+    when_to_see_doctor:
+      - "Trẻ sinh non, nhẹ cân dưới 2 kg, đang sốt hoặc có bệnh cấp tính: cần bác sĩ khám sàng lọc trực tiếp quyết định thời điểm và cơ sở tiêm phù hợp."
+      - "Trẻ có nghi ngờ suy giảm miễn dịch bẩm sinh hoặc tiếp xúc người mắc lao phổi đang tiến triển: cần trao đổi trực tiếp với bác sĩ chuyên khoa trước tiêm."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); WHO BCG Vaccine Position Paper"
+    source_url: "https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/position-papers"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_bcg_reactions_aefi_02"
+    vaccine_id: "bcg"
+    vaccine_aliases: ["bcg", "lao", "vac xin lao", "mui lao", "tiem lao", "bcg ivac"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "2_12w_bcg"
+    min_age_months: 0
+    max_age_months: 12
+    title: "Vắc xin Lao (BCG) — Diễn tiến vết tiêm mưng mủ bình thường vs dấu hiệu bất thường"
+    keywords: ["vet tiem", "mung mu", "co mu", "seo", "not san", "hach nach", "ap xe", "cham soc", "binh thuong"]
+    steps:
+      - "Diễn tiến bình thường (2–12 tuần sau tiêm): Thường xuất hiện nốt sẩn đỏ nhỏ tại vị trí tiêm sau 2–4 tuần, sau đó có thể hóa mủ nhẹ, tự vỡ hoặc đóng vảy rồi lành dần tạo sẹo nhỏ đặc trưng sau khoảng 6–12 tuần."
+      - "Chăm sóc vết tiêm tại nhà: Giữ vùng tiêm sạch và khô thoáng, tắm rửa nhẹ nhàng bằng nước sạch; tuyệt đối không nặn mủ, không rắc thuốc, không bôi kem hoặc đắp lá, chanh, khoai tây lên vết tiêm."
+      - "Cần theo dõi tổng trạng của bé (bú, ngủ, thân nhiệt); lưu ý trẻ dưới 3 tháng tuổi bị sốt luôn là dấu hiệu cần đi khám ngay để loại trừ nhiễm khuẩn trùng hợp."
+    when_to_see_doctor:
+      - "Vết tiêm sưng đỏ lan rộng, đau nhiều, tạo ổ áp-xe lớn hoặc chảy mủ kéo dài không lành."
+      - "Nổi hạch nách hoặc hạch cổ cùng bên sưng to, đỏ, đau hoặc mềm vỡ mủ."
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên, bỏ bú, li bì, khó thở hoặc tím tái: đưa đi khám hoặc gọi 115 ngay."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — BCG; QĐ 95/QĐ-PB (2026); NIHE / TCMR Quốc gia"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 2. Viêm gan B (HepB) ---
+  - chunk_id: "vac_hepb_benefits_screening_01"
+    vaccine_id: "hepb"
+    vaccine_aliases: ["viem gan b", "hepb", "vgb", "hbsag", "viem gan b so sinh", "mui viem gan b"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 60
+    title: "Vắc xin Viêm gan B (HepB) — Lợi ích liều sơ sinh 24 giờ và lưu ý khi mẹ HBsAg dương tính"
+    keywords: ["24 gio", "so sinh", "me duong tinh", "hbsag", "xo gan", "ung thu gan", "lay truyen me con"]
+    steps:
+      - "Phòng bệnh: Vắc xin Viêm gan B phòng nhiễm vi rút viêm gan B; tiêm liều sơ sinh trong vòng 24 giờ đầu sau sinh đóng vai trò then chốt giúp ngăn lây truyền từ mẹ sang con."
+      - "Nguy cơ nếu không tiêm: Trẻ sơ sinh bị nhiễm vi rút viêm gan B có nguy cơ rất cao chuyển thành viêm gan B mạn tính, dẫn tới biến chứng xơ gan hoặc ung thư gan về sau."
+      - "Lưu ý trước tiêm: Nếu mẹ có kết quả HBsAg dương tính hoặc chưa rõ tình trạng viêm gan B, cần báo ngay cho nhân viên y tế tại bệnh viện sản để bé được tiêm phòng đúng phác đồ ngay sau sinh. Trẻ sinh non nhẹ cân dưới 2 kg sẽ được bác sĩ khám sàng lọc chỉ định phù hợp theo QĐ 1575/QĐ-BYT."
+    when_to_see_doctor:
+      - "Mẹ mang vi rút viêm gan B (HBsAg dương tính) nhưng bé chưa được tiêm mũi sơ sinh trong 24 giờ đầu: liên hệ ngay cơ sở y tế để được hướng dẫn kịp thời."
+      - "Trẻ có dấu hiệu vàng da nặng, bỏ bú, sốt ở trẻ dưới 3 tháng hoặc li bì: đưa đi khám ngay."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); CDC/Immunize.org VIS Tiếng Việt — Hepatitis B"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_hepb_reactions_aefi_02"
+    vaccine_id: "hepb"
+    vaccine_aliases: ["viem gan b", "hepb", "vgb", "hbsag", "viem gan b so sinh", "mui viem gan b"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 0
+    max_age_months: 60
+    title: "Vắc xin Viêm gan B (HepB) — Phản ứng sau tiêm bình thường vs dấu hiệu cần khám"
+    keywords: ["tac dung phu", "phan ung", "sau tiem", "sot nhe", "sung dau", "binh thuong"]
+    steps:
+      - "Phản ứng thông thường (trong 24–48 giờ sau tiêm): Vắc xin Viêm gan B thường dung nạp rất tốt; có thể gặp đau nhẹ hoặc đỏ nhỏ tại vết tiêm, đôi khi sốt nhẹ thoáng qua và tự hết trong 1–2 ngày."
+      - "Chăm sóc tại nhà: Theo dõi bé tại cơ sở y tế tối thiểu 30 phút sau tiêm và tiếp tục theo dõi tại nhà ít nhất 24–48 giờ; cho bé bú mẹ thường xuyên, mặc thoáng, giữ sạch chỗ tiêm và không đắp bất kỳ thứ gì lên vết tiêm."
+      - "Không tự ý dùng thuốc hạ sốt cho trẻ sơ sinh khi chưa có chỉ định trực tiếp của bác sĩ."
+    when_to_see_doctor:
+      - "Trẻ dưới 3 tháng tuổi có sốt từ 38 độ C trở lên: đưa đi khám ngay (không tự theo dõi tại nhà)."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, tím tái, mềm nhũn): gọi 115 ngay."
+      - "Trẻ bỏ bú, li bì, khó đánh thức, co giật hoặc khóc thét liên tục từ 3 giờ trở lên."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — Hepatitis B; CDC/Immunize.org VIS Tiếng Việt; TT 51/2017/TT-BYT"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 3. 5-trong-1 (DPT-VGB-Hib) + nhắc DPT 18 tháng & Td 7 tuổi ---
+  - chunk_id: "vac_dtp5_benefits_risks_01"
+    vaccine_id: "dtp_hepb_hib"
+    vaccine_aliases: ["5 trong 1", "5-trong-1", "5in1", "dpt-vgb-hib", "dpt", "dtwp", "sii", "combe five", "quinvaxem", "bach hau", "ho ga", "uon van", "hib", "vac xin td", "mui td"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 2
+    max_age_months: 84
+    title: "Vắc xin 5 trong 1 (DPT-VGB-Hib) và mũi nhắc DPT / Td — Phòng bệnh gì và nguy cơ nếu không tiêm"
+    keywords: ["phong benh", "5 benh", "bach hau", "ho ga", "uon van", "viem gan b", "hib", "nhac", "khong tiem", "bien chung"]
+    steps:
+      - "Phòng bệnh: Vắc xin 5 trong 1 trong TCMR giúp bảo vệ trẻ trước 5 bệnh truyền nhiễm nguy hiểm gồm Bạch hầu, Ho gà, Uốn ván, Viêm gan B và viêm phổi/viêm màng não do vi khuẩn Hib. Các mũi nhắc DPT (18 tháng) và Td (7 tuổi) giúp duy trì miễn dịch lâu dài."
+      - "Nguy cơ nếu không tiêm: Ho gà có thể gây cơn ho rũ rượi, ngừng thở và viêm phổi nặng ở trẻ nhũ nhi; Hib gây viêm màng não mủ và viêm phổi nặng; bạch hầu gây giả mạc bít tắc đường thở và viêm cơ tim; uốn ván gây co giật cứng cơ nguy cơ tử vong cao."
+      - "Lưu ý trước tiêm: Theo QĐ 1575/QĐ-BYT, cần báo cho bác sĩ khám sàng lọc nếu ở mũi trước trẻ từng có phản ứng nặng (phản vệ, khóc thét kéo dài từ 3 giờ trở lên, co giật, mềm nhũn) hoặc hiện đang sốt cấp tính."
+    when_to_see_doctor:
+      - "Trẻ từng có phản ứng phản vệ độ III hoặc phản ứng nặng sau mũi DTP/5 trong 1 trước đó: cần khám sàng lọc kỹ và tư vấn bác sĩ chuyên khoa trước mũi tiếp theo."
+      - "Trẻ đang sốt từ 38 độ C trở lên hoặc mắc bệnh cấp tính: cần khám để bác sĩ quyết định tạm hoãn lịch tiêm."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); CDC/Immunize.org VIS Tiếng Việt — Multi-Vaccine & DTaP"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_dtp5_reactions_aefi_02"
+    vaccine_id: "dtp_hepb_hib"
+    vaccine_aliases: ["5 trong 1", "5-trong-1", "5in1", "dpt-vgb-hib", "dpt", "dtwp", "sii", "combe five", "quinvaxem", "bach hau", "ho ga", "uon van", "hib", "vac xin td", "mui td"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 84
+    title: "Vắc xin 5 trong 1 (DPT-VGB-Hib) — Phản ứng bình thường trong 24–48 giờ vs dấu hiệu cần đi khám/115"
+    keywords: ["tac dung phu", "sot", "sung do", "dau cho tiem", "quay khoc", "khoc thet", "toan te bao", "24-48 gio", "cham soc", "binh thuong"]
+    steps:
+      - "Phản ứng thông thường (thường khởi phát trong 24–48 giờ sau tiêm): Do chứa thành phần ho gà toàn tế bào (wP), trẻ rất hay gặp sốt nhẹ đến vừa (theo WHO, sốt từ 38 độ C trở lên có thể gặp ở khoảng 35–50% trẻ), sưng đỏ đau tại vết tiêm (20–50%) và quấy khóc nhẹ; đa số tự giảm sau 1–2 ngày."
+      - "Chăm sóc tại nhà an toàn: Theo dõi 30 phút tại điểm tiêm và 24–48 giờ tại nhà; cho bé bú mẹ/uống nước nhiều hơn, mặc thoáng, có thể chườm mát sạch nhẹ nhàng vùng tiêm nếu sưng đau. Tuyệt đối không đắp lá, khoai tây, chanh hoặc dán cao lên vết tiêm."
+      - "Thuốc hạ sốt: Chỉ dùng thuốc hạ sốt khi có chỉ dẫn cụ thể của bác sĩ hoặc dược sĩ (không tự tính hay tăng liều thuốc)."
+      - "Lưu ý thận trọng với mũi lúc 2 tháng tuổi: Vì trẻ dưới 3 tháng tuổi có nguy cơ nhiễm khuẩn nặng trùng hợp khó phân biệt tại nhà, PediSafe giữ nguyên khuyến cáo đưa trẻ dưới 3 tháng đi khám ngay nếu bé sốt từ 38 độ C trở lên."
+    when_to_see_doctor:
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên: đưa đi khám ngay để loại trừ nhiễm khuẩn nặng trùng hợp."
+      - "Khóc thét hoặc quấy khóc liên tục không dỗ được từ 3 giờ trở lên sau tiêm: đưa đi khám ngay hoặc gọi 115."
+      - "Dấu hiệu nghi phản vệ (mề đay/phát ban lan nhanh toàn thân, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái, mềm nhũn tái nhợt): gọi 115 ngay."
+      - "Co giật, li bì khó đánh thức, bỏ bú, sốt cao liên tục khó hạ hoặc sốt kéo dài quá 48 giờ, vết tiêm sưng đỏ lan rộng hoặc có mủ."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — DTP; QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT; NIHE / TCMR Quốc gia"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 4. Bại liệt (OPV uống & IPV tiêm) ---
+  - chunk_id: "vac_polio_benefits_screening_01"
+    vaccine_id: "polio"
+    vaccine_aliases: ["bai liet", "opv", "ipv", "polio", "bai liet uong", "bai liet tiem"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 2
+    max_age_months: 60
+    title: "Vắc xin Bại liệt (OPV uống & IPV tiêm) — Vì sao cần cả uống và tiêm, xử trí khi bé nôn trớ"
+    keywords: ["uong", "tiem", "vi sao", "non tro", "bi tro", "suy giam mien dich", "liet mem cap", "phong benh"]
+    steps:
+      - "Phòng bệnh và lý do kết hợp OPV + IPV: Vắc xin bại liệt phòng bệnh bại liệt gây liệt mềm cấp không hồi phục và liệt cơ hô hấp. Trong TCMR Việt Nam, uống OPV giúp tạo miễn dịch đường ruột ngăn lây lan, còn tiêm IPV giúp củng cố miễn dịch bảo vệ toàn thân trước đủ các týp vi rút."
+      - "Khi bé nôn trớ ngay sau uống OPV: Hãy báo ngay cho nhân viên y tế ngay tại điểm tiêm để được đánh giá và quyết định xem có cần uống bổ sung hay không; không tự xử trí tại nhà."
+      - "Lưu ý sàng lọc trước tiêm/uống (QĐ 1575/QĐ-BYT): Không dùng vắc xin bại liệt uống OPV (vắc xin sống giảm độc lực) cho trẻ bị suy giảm miễn dịch nặng; trường hợp này bác sĩ sẽ tư vấn chuyển sang vắc xin bại liệt tiêm bất hoạt (IPV)."
+    when_to_see_doctor:
+      - "Trẻ có bệnh lý suy giảm miễn dịch bẩm sinh hoặc đang dùng thuốc ức chế miễn dịch: cần thông báo rõ với bác sĩ sàng lọc trước khi uống OPV."
+      - "Trẻ đang tiêu chảy nặng hoặc nôn nhiều trong ngày tiêm: bác sĩ khám sàng lọc sẽ xem xét tạm hoãn."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); CDC/Immunize.org VIS Tiếng Việt — Polio"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_polio_reactions_aefi_02"
+    vaccine_id: "polio"
+    vaccine_aliases: ["bai liet", "opv", "ipv", "polio", "bai liet uong", "bai liet tiem"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 60
+    title: "Vắc xin Bại liệt (OPV & IPV) — Phản ứng sau tiêm/uống bình thường vs dấu hiệu bất thường"
+    keywords: ["tac dung phu", "phan ung", "sau uong", "sau tiem", "sot", "sung dau", "an toan"]
+    steps:
+      - "Phản ứng thông thường (0–48 giờ): Vắc xin bại liệt dạng uống (OPV) và tiêm (IPV) đều rất an toàn; mũi tiêm IPV có thể gây đau hoặc đỏ nhẹ tại chỗ tiêm trong 1–2 ngày, ít khi gây sốt cao đơn thuần."
+      - "Chăm sóc sau uống/tiêm: Theo dõi tại điểm tiêm tối thiểu 30 phút và tại nhà 24–48 giờ; cho bé bú mẹ bình thường, giữ sạch chỗ tiêm IPV và không đắp lá hoặc bôi thuốc dân gian lên vết tiêm."
+    when_to_see_doctor:
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, tím tái, mềm nhũn): gọi 115 ngay."
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên, bỏ bú, li bì, co giật hoặc yếu liệt chi bất thường: đưa đi khám cấp cứu ngay."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — Polio (OPV/IPV); QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 5. Tiêu chảy do vi rút Rota ---
+  - chunk_id: "vac_rota_benefits_screening_01"
+    vaccine_id: "rotavirus"
+    vaccine_aliases: ["rota", "rotavirus", "rotarix", "rotateq", "rotavin", "tieu chay rota", "vac xin rota"]
+    priority: "P0"
+    program: "both"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 2
+    max_age_months: 8
+    title: "Vắc xin Rota (uống) — Lợi ích, giới hạn độ tuổi uống và chống chỉ định quan trọng"
+    keywords: ["phong benh", "tieu chay", "do tuoi", "gioi han tuoi", "may thang", "chong chi dinh", "long ruot", "uong"]
+    steps:
+      - "Phòng bệnh: Vắc xin Rota dùng qua đường uống giúp bảo vệ trẻ nhỏ khỏi tiêu chảy cấp nặng do vi rút Rota — nguyên nhân hàng đầu gây mất nước nặng và nhập viện ở trẻ dưới 1 tuổi."
+      - "Nguy cơ nếu không uống: Tiêu chảy do Rota thường gây nôn nhiều và đi ngoài phân toàn nước ồ ạt, dễ dẫn tới mất nước nặng, rối loạn điện giải, thậm chí đe dọa tính mạng nếu không bù dịch kịp thời."
+      - "Giới hạn độ tuổi & chống chỉ định (QĐ 94/QĐ-PB & QĐ 1575/QĐ-BYT): Vắc xin Rota phải bắt đầu uống sớm (thường từ 2 tháng tuổi) và hoàn thành trước mốc giới hạn độ tuổi theo từng loại vắc xin và hướng dẫn Bộ Y tế — quá mốc tuổi quy định sẽ không uống bù. Chống chỉ định ở trẻ có tiền sử lồng ruột, dị tật bẩm sinh đường tiêu hóa chưa sửa chữa hoặc suy giảm miễn dịch kết hợp nặng (SCID)."
+    when_to_see_doctor:
+      - "Trẻ từng bị lồng ruột hoặc có dị tật đường tiêu hóa bẩm sinh: tuyệt đối báo rõ cho bác sĩ khám sàng lọc trước khi uống."
+      - "Trẻ đang tiêu chảy cấp vừa/nặng hoặc nôn nhiều: bác sĩ sàng lọc sẽ xem xét tạm hoãn lịch uống."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); CDC/Immunize.org VIS Tiếng Việt — Rotavirus"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_rota_reactions_intussusception_02"
+    vaccine_id: "rotavirus"
+    vaccine_aliases: ["rota", "rotavirus", "rotarix", "rotateq", "rotavin", "tieu chay rota", "vac xin rota"]
+    priority: "P0"
+    program: "both"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 8
+    title: "Vắc xin Rota — Phân biệt rối loạn tiêu hóa nhẹ sau uống vs dấu hiệu nghi lồng ruột"
+    keywords: ["tac dung phu", "phan long", "tieu chay nhe", "long ruot", "nguy co", "phan nhay mau", "dau bung", "co chan", "sau uong"]
+    steps:
+      - "Phản ứng nhẹ thường gặp (trong vài ngày đầu sau uống): Một số trẻ có thể hơi quấy khóc, đi ngoài phân lỏng nhẹ hoặc nôn trớ nhẹ thoáng qua, vẫn bú tốt, tỉnh táo và tự ổn định sau vài ngày."
+      - "Nguy cơ hiếm gặp — Lồng ruột: Theo WHO và CDC, có một nguy cơ rất nhỏ tăng lồng ruột (ước tính khoảng 1–6 ca trên 100.000 trẻ uống), thường tập trung trong vòng 7 ngày (và cần cảnh giác tới 21–30 ngày) sau uống. Lợi ích phòng tiêu chảy nặng vượt trội so với nguy cơ rất nhỏ này, nhưng phụ huynh cần biết rõ dấu hiệu nhận biết sớm."
+      - "Chăm sóc tại nhà: Tiếp tục cho bé bú mẹ theo nhu cầu, rửa tay sạch bằng xà phòng sau khi thay tã vì vi rút vắc xin có thể thải qua phân trong vài ngày đầu."
+    when_to_see_doctor:
+      - "Dấu hiệu nghi lồng ruột (GỌI 115 HOẶC ĐI CẤP CỨU NGAY): Trẻ khóc thét từng cơn dữ dội kèm co chân/gối lên bụng, nôn nhiều hoặc nôn dịch xanh vàng, bụng chướng, đi ngoài phân nhầy máu (như mứt dâu), mệt lả hoặc tái nhợt."
+      - "Dấu hiệu mất nước nặng (mắt trũng, thóp lõm, không đi tiểu kéo dài, bỏ bú) hoặc sốt ở trẻ dưới 3 tháng tuổi."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khó thở, khàn tiếng): gọi 115 ngay."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — Rotavirus; CDC/Immunize.org VIS Tiếng Việt — Rotavirus; QĐ 95/QĐ-PB (2026)"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 6. Sởi đơn (9 tháng) & Sởi-Rubella (MR 18 tháng) ---
+  - chunk_id: "vac_measles_mr_benefits_risks_01"
+    vaccine_id: "measles_mr"
+    vaccine_aliases: ["soi", "soi don", "soi rubella", "soi-rubella", "vac xin mr", "mui mr", "vac xin soi", "mui soi", "rubella"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 9
+    max_age_months: 84
+    title: "Vắc xin Sởi (9 tháng) & Sởi – Rubella / MR (18 tháng) — Lợi ích và biến chứng nếu không tiêm"
+    keywords: ["phong benh", "khong tiem", "bien chung", "viem phoi", "viem nao", "9 thang", "18 thang", "sang loc"]
+    steps:
+      - "Phòng bệnh: Tiêm đủ 2 mũi (mũi Sởi đơn lúc 9 tháng và mũi nhắc Sởi – Rubella lúc 18 tháng trong TCMR) giúp tạo miễn dịch bảo vệ rất cao trước bệnh Sởi và Rubella."
+      - "Nguy cơ nếu không tiêm: Sởi là bệnh lây lan cực mạnh; nếu không tiêm, trẻ mắc sởi có nguy cơ cao bị biến chứng nặng như viêm phổi, tiêu chảy kéo dài, suy dinh dưỡng, viêm loét giác mạc gây mù lòa, viêm não và tử vong. Rubella ở cộng đồng còn gây hội chứng Rubella bẩm sinh nguy hiểm cho thai nhi."
+      - "Lưu ý trước tiêm (QĐ 1575/QĐ-BYT): Vì đây là vắc xin sống giảm độc lực, cần thông báo cho bác sĩ sàng lọc nếu trẻ mới dùng globulin miễn dịch hoặc truyền máu/chế phẩm máu trong thời gian gần đây (thường phải tạm hoãn theo hướng dẫn chuyên môn) hoặc có suy giảm miễn dịch nặng."
+    when_to_see_doctor:
+      - "Trẻ vừa mới tiếp xúc ca nghi sởi khi chưa tiêm hoặc tiêm chưa đủ mũi: liên hệ cơ sở y tế sớm để được tư vấn tiêm phòng kịp thời."
+      - "Trẻ đang sốt cấp tính hoặc mới dùng thuốc ức chế miễn dịch / sản phẩm máu: cần bác sĩ sàng lọc quyết định thời điểm tiêm."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); QĐ 1575/QĐ-BYT (2023); WHO Measles Position Paper; CDC/Immunize.org VIS Tiếng Việt"
+    source_url: "https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/position-papers"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_measles_mr_reactions_delayed_02"
+    vaccine_id: "measles_mr"
+    vaccine_aliases: ["soi", "soi don", "soi rubella", "soi-rubella", "vac xin mr", "mui mr", "vac xin soi", "mui soi", "rubella"]
+    priority: "P0"
+    program: "tcmr"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "7_14d"
+    min_age_months: 9
+    max_age_months: 84
+    title: "Vắc xin Sởi / Sởi – Rubella — Sốt và phát ban muộn ngày 7–12 sau tiêm (bình thường vs bất thường)"
+    keywords: ["tac dung phu", "sot muon", "noi ban", "phat ban", "7-12 ngay", "10 ngay", "sau tiem", "binh thuong"]
+    steps:
+      - "Phản ứng bình thường đặc trưng (KHỞI PHÁT MUỘN ngày 7–12 sau tiêm): Khác với 5 trong 1 thường sốt trong 24–48 giờ, vắc xin Sởi / MR là vắc xin sống giảm độc lực nên phản ứng sốt nhẹ đến vừa (khoảng 5–15% trẻ theo WHO) và/hoặc phát ban đỏ nhẹ thoáng qua (khoảng 2–5%) thường xuất hiện muộn sau tiêm 7–12 ngày và tự hết sau 1–3 ngày."
+      - "Phản ứng tại chỗ: Có thể đau nhẹ hoặc đỏ vùng tiêm trong 1–2 ngày đầu rồi tự hết."
+      - "Chăm sóc tại nhà: Cho bé uống đủ nước/bú nhiều, mặc quần áo thoáng mát, lau người nước ấm nếu sốt; chỉ dùng thuốc hạ sốt theo đúng chỉ dẫn của bác sĩ hoặc dược sĩ. Không tự ý dùng mật ong cho trẻ dưới 12 tháng hoặc đắp lá lên da."
+    when_to_see_doctor:
+      - "Ban xuất huyết (chấm đỏ hoặc tím trên da ấn vào không mất màu), bầm tím bất thường: đưa đi cấp cứu ngay."
+      - "Sốt cao khó hạ hoặc sốt kéo dài quá 48–72 giờ, co giật, li bì khó đánh thức, bỏ bú/uống, khó thở, thở rút lõm hoặc tím tái."
+      - "Dấu hiệu nghi phản vệ sau tiêm (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, thở rít): gọi 115 ngay."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — Measles/MMR; QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT; CDC/Immunize.org VIS Tiếng Việt"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 7. Viêm não Nhật Bản B (JEV) ---
+  - chunk_id: "vac_jev_benefits_risks_01"
+    vaccine_id: "jev"
+    vaccine_aliases: ["viem nao nhat ban", "jev", "jevax", "imojev", "nao nhat ban"]
+    priority: "P0"
+    program: "both"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 12
+    max_age_months: 180
+    title: "Vắc xin Viêm não Nhật Bản (JEV) — Lợi ích, nguy cơ bệnh và lưu ý trước tiêm"
+    keywords: ["phong benh", "12 thang", "di chung than kinh", "muoi dot", "jevax", "imojev", "khong tiem"]
+    steps:
+      - "Phòng bệnh: Vắc xin Viêm não Nhật Bản giúp phòng bệnh viêm não cấp do vi rút Viêm não Nhật Bản lây truyền qua muỗi đốt, thường bắt đầu tiêm từ 12 tháng tuổi trong TCMR (hoặc theo độ tuổi phê duyệt trên HDSD từng biệt dược dịch vụ)."
+      - "Nguy cơ nếu không tiêm: Bệnh hiện chưa có thuốc điều trị đặc hiệu; khoảng 20–30% trường hợp mắc bệnh có thể tử vong và 30–50% trẻ sống sót có nguy cơ mang di chứng thần kinh, vận động hoặc tâm thần lâu dài."
+      - "Lưu ý trước tiêm: Cần tiêm đủ các mũi cơ bản và mũi nhắc theo đúng loại vắc xin đang dùng (bất hoạt như Jevax hay sống giảm độc lực tái tổ hợp như Imojev); mang theo sổ tiêm chủng để bác sĩ sàng lọc xác nhận lịch chính xác."
+    when_to_see_doctor:
+      - "Trẻ có tiền sử dị ứng nặng với thành phần vắc xin hoặc đang sốt/bệnh cấp tính: cần bác sĩ khám sàng lọc tư vấn loại vắc xin và thời điểm tiêm phù hợp."
+      - "Nếu muốn chuyển đổi giữa loại vắc xin Viêm não Nhật Bản bất hoạt và sống giảm độc lực: cần bác sĩ tiêm chủng xem sổ tiêm để hướng dẫn cụ thể."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); WHO Japanese Encephalitis Position Paper; HDSD vắc xin DAV"
+    source_url: "https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/position-papers"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_jev_reactions_aefi_02"
+    vaccine_id: "jev"
+    vaccine_aliases: ["viem nao nhat ban", "jev", "jevax", "imojev", "nao nhat ban"]
+    priority: "P0"
+    program: "both"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 12
+    max_age_months: 180
+    title: "Vắc xin Viêm não Nhật Bản (JEV) — Phản ứng bình thường sau tiêm vs dấu hiệu bất thường"
+    keywords: ["tac dung phu", "phan ung", "sot", "sung dau", "cho tiem", "sau tiem", "binh thuong"]
+    steps:
+      - "Phản ứng thông thường (trong 24–48 giờ sau tiêm): Đau, sưng hoặc đỏ nhẹ tại chỗ tiêm; một số trẻ có thể sốt nhẹ, mệt hoặc quấy nhẹ và thường tự hết sau 1–2 ngày."
+      - "Chăm sóc tại nhà: Theo dõi 30 phút tại cơ sở tiêm và 24–48 giờ tại nhà; cho bé uống nhiều nước, mặc thoáng, chườm mát sạch tại vùng tiêm nếu sưng đau và không đắp lá, chanh hay khoai tây lên vết tiêm. Dùng thuốc hạ sốt chỉ theo chỉ dẫn của bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái): gọi 115 ngay."
+      - "Co giật, li bì khó đánh thức, nôn tất cả mọi thứ, khóc thét liên tục từ 3 giờ trở lên, sốt cao kéo dài không giảm hoặc vết tiêm sưng đỏ lan rộng."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — Japanese Encephalitis; QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 8. Phế cầu (PCV — lộ trình TCMR 2026 & dịch vụ) ---
+  - chunk_id: "vac_pcv_benefits_risks_01"
+    vaccine_id: "pcv"
+    vaccine_aliases: ["phe cau", "pcv", "pcv10", "pcv13", "pcv15", "pcv20", "synflorix", "prevenar", "prevenar 13", "vaxneuvance"]
+    priority: "P0"
+    program: "both"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 2
+    max_age_months: 60
+    title: "Vắc xin Phế cầu (PCV) — Phòng bệnh gì, lộ trình TCMR 2026 và nguy cơ nếu không tiêm"
+    keywords: ["phong benh", "viem phoi", "viem mang nao", "viem tai giua", "nhiem khuan huyet", "tcmr", "dich vu", "khong tiem"]
+    steps:
+      - "Phòng bệnh: Vắc xin Phế cầu cộng hợp (PCV) phòng các bệnh xâm lấn nặng do vi khuẩn phế cầu gồm viêm phổi, viêm màng não mủ, nhiễm khuẩn huyết và giảm nguy cơ viêm tai giữa cấp."
+      - "Nguy cơ nếu không tiêm: Phế cầu là một trong những nguyên nhân hàng đầu gây viêm phổi nặng và viêm màng não ở trẻ dưới 5 tuổi, ngày càng có tỷ lệ kháng kháng sinh cao và dễ để lại di chứng thần kinh hoặc tử vong."
+      - "Chương trình tiêm tại Việt Nam: Bệnh do phế cầu đã được bổ sung vào danh mục bệnh truyền nhiễm bắt buộc trong TCMR theo lộ trình từ TT 52/2025/TT-BYT và QĐ 94/QĐ-PB (đồng thời có sẵn các biệt dược dịch vụ như Synflorix, Prevenar 13...); số mũi phụ thuộc độ tuổi bắt đầu tiêm theo chỉ định cơ sở tiêm chủng."
+    when_to_see_doctor:
+      - "Trẻ đang sốt cấp tính hoặc có tiền sử phản ứng dị ứng nặng sau mũi trước: cần bác sĩ sàng lọc kiểm tra trực tiếp trước khi tiêm."
+      - "Khi cần chuyển đổi giữa các loại vắc xin phế cầu khác nhau: mang sổ tiêm để bác sĩ tư vấn phác đồ phù hợp."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; QĐ 94/QĐ-PB (2026); WHO Pneumococcal Conjugate Vaccine Position Paper; CDC/Immunize.org VIS Tiếng Việt — Pneumococcal"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_pcv_reactions_aefi_02"
+    vaccine_id: "pcv"
+    vaccine_aliases: ["phe cau", "pcv", "pcv10", "pcv13", "pcv15", "pcv20", "synflorix", "prevenar", "prevenar 13", "vaxneuvance"]
+    priority: "P0"
+    program: "both"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 60
+    title: "Vắc xin Phế cầu (PCV) — Phản ứng sau tiêm bình thường vs dấu hiệu bất thường"
+    keywords: ["tac dung phu", "phan ung", "sot", "sung dau", "cuc cung", "quay khoc", "sau tiem", "binh thuong"]
+    steps:
+      - "Phản ứng thông thường (trong 24–48 giờ sau tiêm): Trẻ thường có thể đau, đỏ hoặc sưng nhẹ tại chỗ tiêm (có thể tạo nốt cứng nhỏ dưới da tự tan dần sau vài tuần), sốt nhẹ đến vừa, buồn ngủ nhẹ hoặc quấy ăn kém thoáng qua trong 1–2 ngày."
+      - "Chăm sóc tại nhà: Theo dõi 30 phút tại điểm tiêm và 24–48 giờ tại nhà; cho bé bú mẹ/uống nước nhiều, mặc thoáng, chườm mát sạch nhẹ lên chỗ sưng; không đắp lá, chanh hay khoai tây. Dùng thuốc hạ sốt chỉ theo chỉ dẫn của bác sĩ/dược sĩ."
+      - "Thận trọng với trẻ dưới 3 tháng tuổi: Nếu bé tiêm mũi đầu lúc 2 tháng và sốt từ 38 độ C trở lên, vẫn cần đưa đi khám ngay để loại trừ nhiễm khuẩn trùng hợp."
+    when_to_see_doctor:
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên: đưa đi khám ngay."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái, mềm nhũn): gọi 115 ngay."
+      - "Khóc thét liên tục từ 3 giờ trở lên, co giật, li bì khó đánh thức, bỏ bú hoặc sốt kéo dài quá 48 giờ."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — PCV; CDC/Immunize.org VIS Tiếng Việt — Pneumococcal; QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # =========================================================================
+  # NHÓM P1 — VẮC XIN DỊCH VỤ PHỔ BIẾN TẠI VIỆT NAM (6 NHÓM)
+  # =========================================================================
+
+  # --- 9. 6-trong-1 (DTaP-IPV-Hib-HepB — Infanrix Hexa / Hexaxim) ---
+  - chunk_id: "vac_6in1_benefits_reactions_01"
+    vaccine_id: "hexavalent_6in1"
+    vaccine_aliases: ["6 trong 1", "6-trong-1", "6in1", "infanrix hexa", "hexaxim", "dtap-ipv-hib-hepb", "ho ga vo bao"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 24
+    title: "Vắc xin 6 trong 1 (Infanrix Hexa / Hexaxim) — Lợi ích, phản ứng bình thường và dấu hiệu cần khám"
+    keywords: ["phong benh", "6 benh", "tac dung phu", "sot", "sung dau", "vo bao", "dich vu", "sau tiem"]
+    steps:
+      - "Phòng bệnh: Vắc xin 6 trong 1 phòng đồng thời 6 bệnh trong một mũi tiêm gồm Bạch hầu, Ho gà, Uốn ván, Bại liệt (IPV), Viêm gan B và bệnh do vi khuẩn Hib (thêm thành phần Bại liệt tiêm so với 5 trong 1 TCMR)."
+      - "Phản ứng bình thường (0–48 giờ): Do dùng thành phần ho gà vô bào (aP), trẻ thường ít sốt và ít sưng đau tại chỗ hơn so với vắc xin ho gà toàn tế bào; tuy vậy vẫn có thể gặp sốt nhẹ, đỏ sưng tại chỗ, quấy hoặc ăn kém nhẹ trong 1–2 ngày."
+      - "Chăm sóc tại nhà: Theo dõi 30 phút tại điểm tiêm và 24–48 giờ tại nhà; cho bú/uống nhiều nước, chườm mát sạch nhẹ nếu sưng đau, không đắp lá/chanh/khoai tây lên vết tiêm, chỉ dùng thuốc hạ sốt theo chỉ dẫn bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên: đưa đi khám ngay để loại trừ nhiễm khuẩn trùng hợp."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái, mềm nhũn): gọi 115 ngay."
+      - "Khóc thét liên tục từ 3 giờ trở lên, co giật, li bì khó đánh thức, bỏ bú hoặc sưng đỏ vết tiêm lan rộng kéo dài."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — DTP (wP vs aP); CDC/Immunize.org VIS Tiếng Việt — DTaP/Multi-Vaccine; HDSD DAV (Infanrix Hexa / Hexaxim); TT 51/2017/TT-BYT"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  - chunk_id: "vac_6in1_vs_5in1_comparison_02"
+    vaccine_id: "hexavalent_6in1"
+    vaccine_aliases: ["6 trong 1", "6-trong-1", "6in1", "5 trong 1", "5-trong-1", "5in1", "infanrix hexa", "hexaxim", "sii", "combe five", "dpt-vgb-hib"]
+    priority: "P1"
+    program: "both"
+    topic: "comparison"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 24
+    title: "So sánh 5 trong 1 (TCMR) và 6 trong 1 (dịch vụ) — Khác nhau điểm nào và có tiêm xen kẽ không?"
+    keywords: ["so sanh", "khac nhau", "khac gi", "cai nao", "it sot hon", "xen ke", "chuyen sang", "doi sang", "toan te bao", "vo bao"]
+    steps:
+      - "Số bệnh phòng ngừa: 5 trong 1 TCMR phòng 5 bệnh (Bạch hầu, Ho gà, Uốn ván, Viêm gan B, Hib) nên trẻ cần uống/tiêm thêm vắc xin Bại liệt (OPV/IPV). 6 trong 1 dịch vụ đã gộp sẵn thành phần Bại liệt (IPV) trong cùng mũi tiêm."
+      - "Khác biệt về sốt và phản ứng sau tiêm: 5 trong 1 TCMR dùng ho gà toàn tế bào (wP) nên thường dễ gây sốt và sưng đau tại chỗ trong 24–48 giờ hơn; 6 trong 1 dùng ho gà vô bào (aP) nên thường ít gây sốt và phản ứng tại chỗ nhẹ hơn. Cả hai loại đều đạt hiệu quả bảo vệ cao khi tiêm đủ mũi."
+      - "Tiêm xen kẽ / chuyển đổi: Ưu tiên dùng cùng một loại cho đủ phác đồ nếu có sẵn; khi cần chuyển đổi giữa 5 trong 1 và 6 trong 1 (hoặc ngược lại), bác sĩ khám sàng lọc sẽ xem sổ tiêm để đảm bảo đủ mũi cho từng thành phần, đặc biệt là thành phần Bại liệt."
+    when_to_see_doctor:
+      - "Nếu trẻ từng có phản ứng nặng sau mũi 5 trong 1 hoặc 6 trong 1 trước đó, cần trao đổi trực tiếp với bác sĩ sàng lọc trước khi chọn loại vắc xin cho mũi kế tiếp."
+      - "Sau tiêm bất kỳ loại nào, nếu trẻ dưới 3 tháng bị sốt, khóc thét từ 3 giờ trở lên, co giật, li bì hoặc có dấu hiệu phản vệ: đưa đi khám hoặc gọi 115 ngay."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO Observed Rate of Vaccine Reactions — DTP (wP vs aP); WHO Pertussis Position Paper; QĐ 94/QĐ-PB (2026); HDSD DAV"
+    source_url: "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance/health-professionals-info/reaction-rates-information-sheets"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 10. Sởi - Quai bị - Rubella (MMR) ---
+  - chunk_id: "vac_mmr_benefits_reactions_01"
+    vaccine_id: "mmr"
+    vaccine_aliases: ["mmr", "mmr ii", "mmr-ii", "priorix", "soi quai bi rubella", "quai bi", "vac xin mmr"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "7_14d"
+    min_age_months: 12
+    max_age_months: 180
+    title: "Vắc xin Sởi – Quai bị – Rubella (MMR) — Lợi ích, phản ứng muộn ngày 7–12 và dấu hiệu bất thường"
+    keywords: ["phong benh", "soi", "quai bi", "rubella", "tac dung phu", "sot muon", "noi ban", "7-12 ngay", "tuyen mang tai", "khong tiem"]
+    steps:
+      - "Phòng bệnh & nguy cơ nếu không tiêm: Vắc xin MMR (như MMR II, Priorix) phòng đồng thời 3 bệnh Sởi (nguy cơ viêm phổi, viêm não), Quai bị (nguy cơ viêm màng não, điếc, viêm tinh hoàn/buồng trứng) và Rubella (nguy cơ dị tật bẩm sinh cho thai nhi trong cộng đồng)."
+      - "Phản ứng bình thường (thường xuất hiện muộn 7–12 ngày sau tiêm): Đau nhẹ tại chỗ tiêm trong 1–2 ngày đầu; sốt nhẹ đến vừa hoặc nổi ban đỏ nhẹ thoáng qua thường xuất hiện muộn ngày 7–12 sau tiêm (đôi khi sưng nhẹ thoáng qua vùng tuyến mang tai hoặc hạch) và tự hết sau vài ngày."
+      - "Lưu ý trước tiêm & chăm sóc sau tiêm: Đây là vắc xin sống giảm độc lực nên cần báo bác sĩ sàng lọc nếu trẻ suy giảm miễn dịch nặng hoặc mới truyền chế phẩm máu/globulin miễn dịch. Tại nhà cho bé uống đủ nước, mặc thoáng, chỉ dùng thuốc hạ sốt theo chỉ dẫn bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Xuất hiện chấm/ban xuất huyết không mất khi ấn, bầm tím bất thường hoặc chảy máu khó cầm: đưa đi khám ngay."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái): gọi 115 ngay."
+      - "Co giật, li bì khó đánh thức, bỏ bú/uống hoặc sốt cao kéo dài trên 48–72 giờ."
+    source_tier: "tier_1b_intl"
+    source_doc: "CDC/Immunize.org VIS Tiếng Việt — MMR; WHO Observed Rate of Vaccine Reactions — Measles/MMR; QĐ 1575/QĐ-BYT (2023); HDSD DAV (MMR II / Priorix)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 11. Thủy đậu (Varicella) ---
+  - chunk_id: "vac_varicella_benefits_reactions_01"
+    vaccine_id: "varicella"
+    vaccine_aliases: ["thuy dau", "varicella", "varivax", "varilrix", "trai ra", "vac xin thuy dau"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "7_14d"
+    min_age_months: 12
+    max_age_months: 180
+    title: "Vắc xin Thủy đậu (Varicella) — Lợi ích, phản ứng sau tiêm và dấu hiệu cần khám"
+    keywords: ["phong benh", "khong tiem", "bien chung", "tac dung phu", "not ban", "mun nuoc", "sot nhe", "dich vu"]
+    steps:
+      - "Phòng bệnh & nguy cơ nếu không tiêm: Vắc xin Thủy đậu (như Varivax, Varilrix) giúp giảm mạnh nguy cơ mắc bệnh thủy đậu và gần như ngăn ngừa các thể nặng. Nếu không tiêm, bệnh thủy đậu có thể gây biến chứng nhiễm trùng da nặng (bội nhiễm vi khuẩn), viêm phổi, viêm não và để lại sẹo."
+      - "Phản ứng bình thường sau tiêm: Đau, đỏ hoặc sưng nhẹ tại chỗ tiêm trong 1–2 ngày; một số trẻ có thể sốt nhẹ hoặc nổi vài nốt ban dạng thủy đậu rất nhẹ xuất hiện muộn sau tiêm khoảng 1–4 tuần và tự lành."
+      - "Lưu ý trước tiêm & chăm sóc sau tiêm: Vì là vắc xin sống giảm độc lực, cần báo bác sĩ sàng lọc nếu trẻ suy giảm miễn dịch hoặc mới dùng globulin miễn dịch/chế phẩm máu. Tránh dùng Aspirin cho trẻ nhỏ; dùng thuốc hạ sốt chỉ theo chỉ dẫn bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Ban phát triển dày đặc toàn thân, nốt mụn nước sưng đỏ hóa mủ lan rộng hoặc trẻ sốt cao kéo dài."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít): gọi 115 ngay."
+      - "Co giật, li bì khó đánh thức, đi đứng loạng choạng hoặc bỏ ăn uống."
+    source_tier: "tier_1b_intl"
+    source_doc: "CDC/Immunize.org VIS Tiếng Việt — Chickenpox (Varicella); WHO Varicella Position Paper; QĐ 1575/QĐ-BYT (2023); HDSD DAV (Varivax / Varilrix)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 12. Cúm mùa (Influenza) ---
+  - chunk_id: "vac_influenza_benefits_reactions_01"
+    vaccine_id: "influenza"
+    vaccine_aliases: ["cum", "cum mua", "influenza", "vaxigrip", "vaxigrip tetra", "influvac", "influvac tetra", "gc flu", "vac xin cum"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 6
+    max_age_months: 180
+    title: "Vắc xin Cúm mùa (Influenza) — Lợi ích tiêm nhắc hằng năm từ 6 tháng tuổi và phản ứng sau tiêm"
+    keywords: ["phong benh", "6 thang", "hang nam", "khong tiem", "viem phoi", "tac dung phu", "sot", "dich vu"]
+    steps:
+      - "Phòng bệnh & lý do tiêm hằng năm: Vắc xin cúm mùa bất hoạt (như Vaxigrip Tetra, Influvac Tetra...) có thể tiêm cho trẻ từ 6 tháng tuổi trở lên và cần tiêm nhắc lại hằng năm vì vi rút cúm biến đổi chủng liên tục và kháng thể giảm dần theo thời gian."
+      - "Nguy cơ nếu không tiêm: Cúm mùa ở trẻ nhỏ dưới 5 tuổi không chỉ là cảm lạnh thông thường mà có thể gây biến chứng viêm phổi nặng, viêm tai giữa, làm nặng bệnh hen hoặc phải nhập viện."
+      - "Phản ứng bình thường (0–48 giờ): Đau, đỏ hoặc sưng nhẹ tại chỗ tiêm, sốt nhẹ, mệt mỏi thoáng qua trong 1–2 ngày; vắc xin cúm bất hoạt không thể gây bệnh cúm cho trẻ. Chăm sóc tại nhà bằng cách cho uống đủ nước, chườm mát sạch nếu đau chỗ tiêm và chỉ dùng thuốc hạ sốt theo chỉ dẫn bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái): gọi 115 ngay."
+      - "Sốt cao kéo dài quá 48 giờ, co giật, li bì, bỏ bú/uống hoặc thở nhanh/rút lõm lồng ngực."
+      - "Trẻ từng bị phản ứng dị ứng nặng sau mũi cúm trước đó: cần báo rõ cho bác sĩ sàng lọc trước tiêm."
+    source_tier: "tier_1b_intl"
+    source_doc: "CDC/Immunize.org VIS Tiếng Việt — Influenza (Inactivated); WHO Influenza Position Paper; HDSD DAV (Vaxigrip Tetra / Influvac Tetra)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 13. Não mô cầu (BC / ACWY / B) ---
+  - chunk_id: "vac_meningococcal_benefits_reactions_01"
+    vaccine_id: "meningococcal"
+    vaccine_aliases: ["nao mo cau", "meningococcal", "mengoc", "va-mengoc-bc", "menactra", "menquadfi", "bexsero", "viem mang nao mo cau"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 2
+    max_age_months: 180
+    title: "Vắc xin Não mô cầu (BC / ACWY / B) — Phòng bệnh, phân biệt các nhóm huyết thanh và phản ứng sau tiêm"
+    keywords: ["phong benh", "viem mang nao", "nhiem khuan huyet", "nhom b", "nhom bc", "acwy", "tac dung phu", "sot", "dich vu"]
+    steps:
+      - "Phòng bệnh & nguy cơ nếu không tiêm: Vắc xin não mô cầu phòng viêm màng não mủ và nhiễm khuẩn huyết tối cấp do vi khuẩn não mô cầu — bệnh có thể diễn tiến cực nhanh chỉ trong 24 giờ, tỷ lệ tử vong và di chứng nặng (điếc, tổn thương não, hoại tử chi) rất cao nếu mắc phải."
+      - "Lưu ý các loại vắc xin khác nhau: Hiện có các vắc xin phòng các nhóm huyết thanh khác nhau (như nhóm B: Bexsero; nhóm BC: VA-Mengoc-BC; nhóm ACWY: Menactra, MenQuadfi...), độ tuổi bắt đầu tiêm và số mũi khác nhau theo từng biệt dược — cần bác sĩ cơ sở tiêm chủng tư vấn chọn loại phù hợp độ tuổi của bé."
+      - "Phản ứng bình thường (0–48 giờ): Đau, sưng đỏ tại chỗ tiêm, sốt nhẹ đến vừa (đặc biệt hay gặp hơn với vắc xin nhóm B ở trẻ nhỏ), quấy khóc nhẹ trong 1–2 ngày. Chăm sóc bằng cho bú/uống đủ nước, chườm mát sạch nhẹ chỗ tiêm, không đắp lá và chỉ dùng thuốc hạ sốt theo chỉ dẫn bác sĩ/dược sĩ."
+    when_to_see_doctor:
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên: đưa đi khám ngay."
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái, mềm nhũn): gọi 115 ngay."
+      - "Khóc thét liên tục từ 3 giờ trở lên, co giật, li bì khó đánh thức, bỏ bú hoặc xuất hiện ban tím/chấm xuất huyết ấn không mất màu."
+    source_tier: "tier_1b_intl"
+    source_doc: "CDC/Immunize.org VIS Tiếng Việt — Meningococcal ACWY & Serogroup B; WHO Meningococcal Position Paper; HDSD DAV (VA-Mengoc-BC / Menactra / Bexsero)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 14. Viêm gan A (HepA) ---
+  - chunk_id: "vac_hepa_benefits_reactions_01"
+    vaccine_id: "hepa"
+    vaccine_aliases: ["viem gan a", "hepa", "havax", "avaxim", "twinrix", "vac xin viem gan a"]
+    priority: "P1"
+    program: "dich_vu"
+    topic: "normal_vs_abnormal_aefi"
+    onset_window: "0_48h"
+    min_age_months: 12
+    max_age_months: 180
+    title: "Vắc xin Viêm gan A (HepA) — Lợi ích, độ tuổi tiêm và phản ứng sau tiêm"
+    keywords: ["phong benh", "duong tieu hoa", "12 thang", "khong tiem", "tac dung phu", "sung dau", "dich vu"]
+    steps:
+      - "Phòng bệnh & nguy cơ nếu không tiêm: Vắc xin Viêm gan A (như Havax, Avaxim...) phòng bệnh viêm gan cấp do vi rút viêm gan A lây qua thức ăn, nước uống và tiếp xúc vệ sinh kém. Bệnh gây mệt mỏi, vàng da, rối loạn tiêu hóa kéo dài và hiếm gặp có thể gây suy gan cấp."
+      - "Độ tuổi tiêm tham khảo: Thường tiêm cho trẻ từ 12 tháng tuổi trở lên (hoặc theo độ tuổi cụ thể ghi trên HDSD từng biệt dược), gồm 2 mũi cách nhau theo hướng dẫn cơ sở tiêm chủng."
+      - "Phản ứng bình thường (0–48 giờ): Vắc xin Viêm gan A dung nạp rất tốt; có thể gặp đau hoặc đỏ nhẹ chỗ tiêm, sốt nhẹ hoặc mệt nhẹ thoáng qua trong 1–2 ngày. Chăm sóc tại nhà bằng uống đủ nước, giữ sạch vùng tiêm và không đắp lá hay thuốc lạ lên vết tiêm."
+    when_to_see_doctor:
+      - "Dấu hiệu nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái): gọi 115 ngay."
+      - "Sốt cao kéo dài quá 48 giờ, li bì khó đánh thức, nôn tất cả mọi thứ hoặc bỏ ăn uống."
+    source_tier: "tier_1b_intl"
+    source_doc: "CDC/Immunize.org VIS Tiếng Việt — Hepatitis A; WHO Hepatitis A Position Paper; HDSD DAV (Havax / Avaxim)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # =========================================================================
+  # KIẾN THỨC CHUNG VỀ TIÊM CHỦNG (CROSS-CUTTING GUIDES)
+  # =========================================================================
+
+  # --- 15. Tổng quan lợi ích, an toàn & danh mục TCMR ---
+  - chunk_id: "vac_general_tcmr_overview_01"
+    vaccine_id: "general_tcmr_overview"
+    vaccine_aliases: ["tiem chung mo rong", "tcmr", "lich tiem chung", "tre so sinh", "an toan tiem chung"]
+    priority: "general"
+    program: "both"
+    topic: "benefits_and_risks"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Tổng quan tiêm chủng trẻ em — Lợi ích, tính an toàn và danh mục TCMR tại Việt Nam"
+    keywords: ["khong tiem", "co sao khong", "an toan khong", "hieu qua", "co che", "so sinh", "nhung mui nao", "tcmr", "danh muc"]
+    steps:
+      - "Lợi ích của tiêm chủng: Vắc xin giúp hệ miễn dịch của trẻ tập nhận diện mầm bệnh an toàn để tạo kháng thể chủ động, từ đó giảm rất mạnh nguy cơ mắc bệnh nặng, biến chứng tàn tật và tử vong (không cam kết miễn nhiễm tuyệt đối 100%, nhưng nếu mắc thường nhẹ hơn rất nhiều)."
+      - "Danh mục TCMR tại Việt Nam (TT 52/2025/TT-BYT, TT 13/2026/TT-BYT & QĐ 94/QĐ-PB): Gồm 12 bệnh truyền nhiễm bắt buộc — mốc sơ sinh có Lao (BCG) và Viêm gan B trong 24 giờ; mốc 2–3–4 tháng có 5 trong 1 (Bạch hầu, Ho gà, Uốn ván, Viêm gan B, Hib), Bại liệt (OPV/IPV), Rota và lộ trình bổ sung Phế cầu; từ 9–18 tháng có Sởi, Sởi – Rubella, Viêm não Nhật Bản (12 tháng) và các mũi nhắc."
+      - "Tính an toàn: Phần lớn phản ứng sau tiêm là nhẹ và tự khỏi trong 1–2 ngày; nguy cơ tai biến nặng là rất hiếm và thấp hơn rất nhiều so với nguy cơ biến chứng khi mắc bệnh tự nhiên."
+    when_to_see_doctor:
+      - "Để chốt chính xác các mũi cần tiêm theo độ tuổi và tiền sử riêng của bé (kể cả vắc xin dịch vụ), phụ huynh nên mang sổ tiêm chủng trao đổi trực tiếp tại cơ sở tiêm chủng."
+      - "Sau tiêm nếu có dấu hiệu bất thường như phản vệ, sốt ở trẻ dưới 3 tháng, co giật, khó thở hoặc khóc thét kéo dài từ 3 giờ: đưa đi khám hoặc gọi 115 ngay."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 52/2025/TT-BYT; TT 13/2026/TT-BYT; QĐ 94/QĐ-PB (2026); WHO & UNICEF Hỏi–Đáp vắc xin Tiếng Việt"
+    source_url: "https://www.who.int/vietnam"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 16. Khám sàng lọc trước tiêm (QĐ 1575/QĐ-BYT) ---
+  - chunk_id: "vac_general_pre_screening_01"
+    vaccine_id: "general_pre_screening"
+    vaccine_aliases: ["sang loc", "truoc tiem", "tam hoan", "chong chi dinh", "tiem duoc khong", "tiem cung luc"]
+    priority: "general"
+    program: "both"
+    topic: "pre_screening"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Khám sàng lọc trước tiêm chủng — Khi nào có thể tiêm, khi nào tạm hoãn hoặc chống chỉ định"
+    keywords: ["so mui", "ho nhe", "dang om", "dang sot", "sinh non", "duoi 2 kg", "tiem duoc khong", "co duoc tiem", "tiem cung luc", "qua tai mien dich", "sang loc", "tam hoan", "chong chi dinh"]
+    steps:
+      - "Trẻ sổ mũi hoặc ho nhẹ không sốt: Theo QĐ 1575/QĐ-BYT và hướng dẫn CDC ACIP, trẻ chỉ có biểu hiện hô hấp nhẹ thoáng qua, không sốt, bú ăn và chơi bình thường vẫn có thể được xem xét đủ điều kiện tiêm sau khi bác sĩ khám phổi, họng và tổng trạng trực tiếp."
+      - "Các trường hợp thường phải tạm hoãn (QĐ 1575/QĐ-BYT): Trẻ đang sốt từ 38 độ C trở lên hoặc hạ thân nhiệt, đang mắc bệnh cấp tính hoặc bệnh nhiễm trùng tiến triển, mới kết thúc đợt điều trị corticoid liều cao kéo dài hoặc mới dùng globulin miễn dịch/chế phẩm máu (với vắc xin sống giảm độc lực). Trẻ sơ sinh dưới 2 kg cần chuyển khám sàng lọc và tiêm tại bệnh viện."
+      - "Các chống chỉ định quan trọng: Tiền sử phản vệ độ III trở lên sau mũi tiêm trước có cùng thành phần; tiền sử lồng ruột hoặc dị tật tiêu hóa với vắc xin Rota; suy giảm miễn dịch nặng với vắc xin sống giảm độc lực như OPV."
+      - "Tiêm nhiều mũi cùng lúc: Theo WHO và CDC, tiêm đồng thời nhiều mũi vắc xin theo đúng lịch ở các vị trí khác nhau là an toàn và KHÔNG gây quá tải hệ miễn dịch của trẻ."
+    when_to_see_doctor:
+      - "Thông tin này chỉ giúp phụ huynh chuẩn bị trước buổi tiêm; bác sĩ khám sàng lọc trực tiếp tại cơ sở tiêm chủng mới là người quyết định cuối cùng cho tiêm hay tạm hoãn."
+      - "Hãy mang theo sổ tiêm chủng, giấy ra viện (nếu bé từng nằm viện/sinh non) và liệt kê đầy đủ tiền sử dị ứng, thuốc bé đang dùng cho bác sĩ sàng lọc."
+    source_tier: "tier_1a_vn"
+    source_doc: "QĐ 1575/QĐ-BYT (2023) — Hướng dẫn khám sàng lọc trước tiêm chủng đối với trẻ em; CDC ACIP General Best Practice Guidelines; WHO/UNICEF Q&A"
+    source_url: "https://moh.gov.vn/"
+    effective_date: "2023-03-27"
+    verified: false
+
+  # --- 17. Theo dõi & Chăm sóc trẻ sau tiêm tại nhà + Dấu hiệu phản vệ/cờ đỏ ---
+  - chunk_id: "vac_general_aftercare_aefi_01"
+    vaccine_id: "general_aftercare_aefi"
+    vaccine_aliases: ["sau tiem", "cham soc sau tiem", "theo doi sau tiem", "sung cho tiem", "phan ve", "tai bien nang"]
+    priority: "general"
+    program: "both"
+    topic: "aftercare"
+    onset_window: "0_48h"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Theo dõi và chăm sóc trẻ sau tiêm tại nhà — Nên làm gì, tránh làm gì và dấu hiệu cần cấp cứu 115"
+    keywords: ["chuom", "dap la", "khoai tay", "chanh", "dan cao", "30 phut", "24-48 gio", "sot sau tiem", "sung cho tiem", "phan ve", "dau hieu", "cham soc", "theo doi"]
+    steps:
+      - "Thời gian theo dõi bắt buộc (TT 13/2026/TT-BYT & QĐ 95/QĐ-PB): Ở lại cơ sở tiêm chủng theo dõi tối thiểu 30 phút sau tiêm để xử trí kịp thời nếu có phản ứng sớm; sau đó tiếp tục theo dõi sát tại nhà ít nhất 24–48 giờ (chú ý thân nhiệt, nhịp thở, da, ăn bú, giấc ngủ và vết tiêm)."
+      - "Chăm sóc phản ứng thông thường tại nhà: Cho trẻ bú mẹ hoặc uống nước nhiều hơn bình thường, mặc quần áo rộng thoáng; nếu vết tiêm sưng đỏ đau có thể chườm mát bằng khăn sạch bọc đá mát chườm nhẹ quanh vùng tiêm. Nếu cần dùng thuốc hạ sốt, chỉ dùng đúng loại và lượng theo chỉ dẫn của bác sĩ hoặc dược sĩ."
+      - "Những việc TUYỆT ĐỐI KHÔNG LÀM: Không đắp lá cây, lát khoai tây, chanh, lòng trắng trứng, dầu gió hoặc dán cao lên vết tiêm vì dễ gây nhiễm trùng và áp-xe tại chỗ; không tự ý tăng liều hay phối hợp nhiều thuốc hạ sốt."
+      - "Nhận biết sớm phản vệ (TT 51/2017/TT-BYT): Xuất hiện nhanh mề đay/phát ban lan khắp người, sưng mặt/môi/mi mắt/lưỡi, khàn tiếng đột ngột, khó thở, thở rít, tím tái, nôn đau bụng dữ dội hoặc mềm nhũn tái nhợt."
+    when_to_see_doctor:
+      - "GỌI 115 HOẶC ĐƯA ĐI CẤP CỨU NGAY khi có bất kỳ dấu hiệu cờ đỏ nào: nghi phản vệ (mề đay lan nhanh, sưng mặt/môi/mi mắt, khàn tiếng, khó thở, thở rít, tím tái, mềm nhũn tái nhợt), co giật, li bì khó đánh thức, bỏ bú/uống, khóc thét liên tục từ 3 giờ trở lên, dấu hiệu nghi lồng ruột sau uống Rota (khóc từng cơn co chân lên bụng, nôn nhiều, phân nhầy máu)."
+      - "Trẻ dưới 3 tháng tuổi bị sốt từ 38 độ C trở lên sau tiêm: đưa đi khám ngay để loại trừ nhiễm khuẩn nặng trùng hợp."
+      - "Sốt cao khó hạ hoặc sốt kéo dài quá 48 giờ, vết tiêm sưng đỏ lan rộng trên 2 cm kéo dài hoặc mưng mủ bất thường (trừ diễn tiến sẹo nhỏ bình thường của BCG)."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 13/2026/TT-BYT; QĐ 95/QĐ-PB (2026); TT 51/2017/TT-BYT; NIHE / TCMR Quốc gia; BV Nhi Trung ương / Nhi Đồng 1 / HCDC"
+    source_url: "https://tiemchungmorong.vn/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 18. Trễ lịch / Quên mũi & Nguyên tắc tiêm bù ---
+  - chunk_id: "vac_general_catch_up_01"
+    vaccine_id: "general_catch_up"
+    vaccine_aliases: ["tre lich", "quen lich", "quen mui", "tiem bu", "tiem lai tu dau", "muon lich"]
+    priority: "general"
+    program: "both"
+    topic: "catch_up"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Trễ lịch tiêm / quên mũi tiêm — Có phải tiêm lại từ đầu không?"
+    keywords: ["tre lich", "tre mui", "quen lich", "quen mui", "tiem lai tu dau", "tiem bu", "khoang cach", "cach nhau"]
+    steps:
+      - "Nguyên tắc chung (WHO Summary Table 3 & CDC Pink Book): Khi trẻ bị trễ lịch hoặc quên mũi tiêm so với hẹn, KHÔNG cần tiêm lại từ đầu và không bị mất tác dụng của các mũi đã tiêm trước đó."
+      - "Cách xử trí đúng: Đưa trẻ đi tiêm tiếp mũi còn thiếu càng sớm càng tốt để sớm đạt miễn dịch đầy đủ, vẫn tuân thủ khoảng cách tối thiểu giữa các mũi theo hướng dẫn chuyên môn."
+      - "Ngoại lệ cần lưu ý: Vắc xin Rota dạng uống có giới hạn độ tuổi tối đa nghiêm ngặt — nếu bé đã vượt quá độ tuổi quy định theo QĐ 94/QĐ-PB và HDSD thì sẽ không uống bù."
+    when_to_see_doctor:
+      - "Mang theo sổ tiêm chủng đến trạm y tế hoặc cơ sở tiêm chủng để bác sĩ tính lịch tiêm bù chính xác cho từng mũi của bé (chatbot không tự lập lịch tiêm bù thay cơ sở tiêm chủng)."
+    source_tier: "tier_1b_intl"
+    source_doc: "QĐ 94/QĐ-PB (2026); WHO Summary Table 3 (Interrupted or Delayed Schedules); CDC Pink Book — General Best Practice Guidelines"
+    source_url: "https://www.cdc.gov/pinkbook"
+    effective_date: "2026-07-01"
+    verified: false

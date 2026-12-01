@@ -40,6 +40,7 @@ data/raw/*
 !data/vaccine_schedule_vn.json
 !data/care_cards.yaml
 !data/contraindications.yaml
+!data/vaccine_kb.yaml
 *.db
 *.sqlite3
 

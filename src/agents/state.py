@@ -56,10 +56,10 @@ class AgentState(TypedDict, total=False):
 
 
 # ---------------------------------------------------------------------------
-# PediSafe chat pipeline: extract -> red_flag -> dosage -> answer -> output_guard
+# PediSafe chat pipeline: extract -> red_flag -> dosage -> triage -> [vaccine_rag] -> answer -> output_guard
 # ---------------------------------------------------------------------------
 
-ChatStage = Literal["extract", "red_flag", "dosage", "triage", "answer", "output_guard"]
+ChatStage = Literal["extract", "red_flag", "dosage", "triage", "vaccine_rag", "answer", "output_guard"]
 
 
 class ChatState(TypedDict, total=False):
@@ -77,13 +77,15 @@ class ChatState(TypedDict, total=False):
     rule_age_months: float | None  # tuổi NHỎ NHẤT trong các nguồn — dùng cho luật cờ đỏ
     temperature_c: float | None
     topics: list[str]
+    vaccine_intent: Literal["vaccine_status", "vaccine_info"] | None
 
-    # red_flag / dosage
+    # red_flag / dosage / vaccine_rag
     warnings: list[dict]  # chống chỉ định theo tuổi [{id, warning, source}] (src/pedisafe/contraindications.py)
     injection: str | None  # loại prompt injection phát hiện được (src/agents/guardrails.find_injection)
     red_flags: list[dict]  # [{"code":..., "reason":...}]
     is_dosage: bool
+    vaccine_chunks: list[dict]  # các chunk truy xuất từ data/vaccine_kb.yaml (đã sanitize)
 
-    # Output: dict khớp src/models/pedisafe.py (emergency | dosage_blocked | answer)
+    # Output: dict khớp src/models/pedisafe.py (emergency | dosage_blocked | answer | clarify | child_status)
     stage: ChatStage
     result: dict

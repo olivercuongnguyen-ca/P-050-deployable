@@ -80,3 +80,71 @@ def test_earlier_negation_does_not_hide_red_flag(text, age, code):
 ])
 def test_direct_negation_still_works(text):
     assert _codes(text, 6) == set()
+
+
+# --- Cờ đỏ đặc thù sau tiêm chủng (giữ nguyên fever_under_3m + phản vệ TT 51/2017 + khóc >= 3h + lồng ruột Rota) ---
+
+
+def test_fever_under_3m_stays_conservative_after_2m_vaccination():
+    assert "fever_under_3m" in _codes("Bé 2 tháng sau tiêm 5 trong 1 bị sốt 38,5 độ", 2)
+    assert "fever_under_3m" in _codes("Sau tiêm mũi 2 tháng bé sốt nhẹ chưa đo nhiệt độ", 2)
+    assert "fever_under_3m" not in _codes("Bé 4 tháng sau tiêm 5 trong 1 bị sốt 38,5 độ", 4)
+
+
+@pytest.mark.parametrize("text,age,code", [
+    # Phản vệ theo TT 51/2017/TT-BYT (+ HHE)
+    ("Sau tiêm 15 phút bé nổi mề đay toàn thân, sưng môi và mi mắt", 6, "anaphylaxis"),
+    ("Bé tiêm 5 trong 1 xong bị sưng mặt, khàn tiếng đột ngột", 4, "anaphylaxis"),
+    ("Bé bị sốc phản vệ sau tiêm", 12, "anaphylaxis"),
+    ("Nghi bé bị phản vệ sau tiêm vắc xin", 9, "anaphylaxis"),
+    ("Sau tiêm bé nổi mày đay khắp người, phù mạch", 14, "anaphylaxis"),
+    ("Tiêm xong bé mềm nhũn, tái nhợt, nổi vân tím", 4, "anaphylaxis"),
+    ("Sau tiêm bé phát ban lan nhanh toàn thân, sưng lưỡi", 12, "anaphylaxis"),
+    # Khóc thét >= 3h sau tiêm
+    ("Sau tiêm 5 trong 1 bé khóc thét liên tục 3 tiếng không dỗ được", 4, "persistent_crying_3h"),
+    ("Bé khóc thét >= 3h sau tiêm", 4, "persistent_crying_3h"),
+    ("Bé khóc thét ≥ 3 giờ không ngừng", 6, "persistent_crying_3h"),
+    ("Con quấy khóc liên tục hơn 3,5 tiếng sau tiêm", 4, "persistent_crying_3h"),
+    ("Bé khóc suốt 4 tiếng không nín sau khi tiêm", 6, "persistent_crying_3h"),
+    ("Hơn 3 tiếng rồi bé vẫn khóc thét không dỗ được", 5, "persistent_crying_3h"),
+    ("Bé khóc thét ba tiếng đồng hồ sau tiêm", 4, "persistent_crying_3h"),
+    # Dấu hiệu nghi lồng ruột sau uống Rota
+    ("Sau uống Rota bé khóc thét từng cơn, co chân lên bụng, nôn nhiều", 3, "intussusception_rota"),
+    ("Bé uống vắc xin Rota hôm qua, nay đi ngoài phân nhầy máu", 4, "intussusception_rota"),
+    ("Nghi lồng ruột sau uống Rota", 3, "intussusception_rota"),
+    ("Bé bị lồng ruột sau uống Rota", 4, "intussusception_rota"),
+    ("Bé đau bụng dữ dội, co gối lên bụng sau uống Rotarix", 3, "intussusception_rota"),
+    ("Bé uống Rota xong nôn dịch xanh, bụng chướng", 4, "intussusception_rota"),
+])
+def test_post_vaccination_red_flags(text, age, code):
+    assert code in _codes(text, age)
+
+
+@pytest.mark.parametrize("text,age", [
+    # Phủ định trực tiếp
+    ("Bé không nổi mề đay, không sưng môi, không bị phản vệ", 6),
+    ("Bé không khóc thét 3 tiếng", 6),
+    ("Bé không bị lồng ruột, không đi ngoài ra máu", 4),
+    # Phản ứng nhẹ bình thường sau tiêm (không báo nhầm cờ đỏ)
+    ("Vết tiêm 5 trong 1 hơi sưng đỏ ở đùi, bé vẫn bú tốt", 4),
+    ("Tiêm sởi 10 ngày mới sốt 38,2 độ, nổi vài nốt ban nhẹ", 10),
+    ("Sau tiêm bé hơi quấy khóc 1 tiếng rồi ngủ ngoan", 4),
+    ("Bé khóc 2 tiếng sau tiêm rồi nín", 4),
+    ("Tiêm lúc 3 giờ chiều, về bé hơi quấy khóc", 4),
+    ("Sau tiêm 4 tiếng bé hơi quấy khóc nhẹ", 4),
+    ("Bé 4 tháng uống Rota xong đi ngoài phân hơi lỏng 2 lần, vẫn bú ngoan", 4),
+    ("Bé 12 tháng bị ho hơi khàn tiếng nhẹ, không sốt", 12),
+    # Câu hỏi kiến thức thuần túy (không có triệu chứng hiện tại -> đi qua Vaccine RAG)
+    ("Dấu hiệu phản vệ sau tiêm là gì?", 6),
+    ("Tiêm 5 trong 1 có nguy cơ phản vệ không?", 6),
+    ("Vắc xin Rota có nguy cơ gây lồng ruột không?", 4),
+    ("Bé có tiền sử lồng ruột có uống Rota được không?", 4),
+])
+def test_post_vaccination_benign_and_educational_not_flagged(text, age):
+    assert red_flags.check(text, age) == []
+
+
+def test_dehydration_no_urine_8h_does_not_trigger_persistent_crying():
+    codes = _codes("bé tiêu chảy, khóc không có nước mắt, không đi tiểu 8 tiếng", 11)
+    assert "dehydration" in codes
+    assert "persistent_crying_3h" not in codes
