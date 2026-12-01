@@ -84,7 +84,9 @@ PediSafe AI áp dụng nguyên tắc **tách biệt tầng LLM xác suất khỏ
 - 📊 **[Ma trận Nguồn Dữ liệu Lâm sàng (Google Sheets)](https://docs.google.com/spreadsheets/d/1gTcVr8zutNtUdpBeTMOS-gp9FDZ9PT2nHB1Bu3l8do8/edit?gid=0#gid=0)**: Bảng kiểm kê nguồn văn bản quy phạm và tài liệu y tế (bản offline đã cập nhật 32 nguồn: [`docs/data_sources_catalog.csv`](docs/data_sources_catalog.csv)).
 - 🏗️ **[Kiến trúc Mục tiêu (Architecture Document)](ARCHITECTURE.md)** & **[Sơ đồ Kiến trúc](docs/architecture_diagram.md)**: Kiến trúc tổng thể, sơ đồ luồng dữ liệu và mô hình mở rộng HL7 FHIR R4.
 - 📋 **[Báo cáo Tổng hợp & PRD Đề tài VMEC-14](Report/Gate01_Brief_PRD_WireframeUIFlow.md)**: Tài liệu Project Brief, PRD, User Stories và lộ trình phát triển.
+- 🛡️ **[Báo cáo Đảm bảo Chất lượng & Guardrails (Gate 03)](Report/Gate03_Guardrail_Assurance_Report_Template.md)** kèm bằng chứng đo trực tiếp **[Guardrails & Safety (`M1`–`M10`, `RT-001`..`RT-009`)](Report/guardrails_evidence.md)** và **[Reliability (`M9`, `M11`, `M13`)](Report/reliability_evidence.md)**.
 - 🎨 **[Figma Wireframes & UI Flow](https://www.figma.com/design/yJWDgaF5moVsWpcnXpIbHr/PediSafe-AI--VMEC-14--%E2%80%94-Wireframes---UI-Flow?node-id=0-1&t=nBGd6iCmO1e5sZlW-1)**, **[Mobile Wireframes HTML Preview](Report/Mobile_Wireframes_Preview.html)** & **[Frontend Design System](frontend/DESIGN.md)**.
+- 🗂️ **[Nhật ký Công việc & ADR (`WORKLOG.md`)](WORKLOG.md)** & **[Nhật ký Tuần (`JOURNAL.md`)](JOURNAL.md)**: Theo dõi tiến độ theo từng mốc Gate 01 → Gate 03 và các quyết định kỹ thuật (`ADR-001`..`ADR-006`).
 
 ---
 
@@ -94,6 +96,7 @@ PediSafe AI áp dụng nguyên tắc **tách biệt tầng LLM xác suất khỏ
 P-050/
 ├── AGENTS.md / PROJECT_CONTEXT.md   # Ngữ cảnh nhanh & bất biến kỹ thuật
 ├── ARCHITECTURE.md                  # Tài liệu kiến trúc hệ thống mục tiêu & ADR
+├── WORKLOG.md / JOURNAL.md          # Nhật ký công việc theo ngày (kèm ADR-001..006) & tổng kết hằng tuần
 ├── data/
 │   ├── raw/who/                     # File bảng chuẩn WHO gốc (.xlsx)
 │   ├── who_lms/                     # wfa_boys.csv, wfa_girls.csv (age_days, L, M, S)
@@ -141,9 +144,9 @@ P-050/
 │   └── services/llm.py              # Router LLM (auto: Anthropic → OpenAI → mock; + Groq/Gemini cho template)
 ├── prompts/                         # pedisafe_extract.md, pedisafe_answer.md, safeguards.md...
 ├── eval/                            # Golden dataset (golden_sample.jsonl - 57 cases), run_eval.py, results/report.md
-├── scripts/                         # import_who_lms.py, sync_google_sheet.py, setup_hooks.ps1/.sh
+├── scripts/                         # import_who_lms.py, sync_google_sheet.py, run_guardrails_check.py, run_reliability_check.py, setup_hooks.ps1/.sh
 ├── tests/                           # test_pedisafe/, test_api/, test_agents/, e2e/e2e_scenarios.py
-└── Report/                          # Gate01 PRD, Wireframes PNG & Mobile HTML Preview
+└── Report/                          # Gate01 PRD, Wireframes PNG, Mobile HTML Preview, Gate03 Assurance Report & guardrails/reliability evidence
 ```
 
 ---
@@ -264,7 +267,7 @@ python scripts/sync_google_sheet.py
 | :--- | :--- | :--- |
 | **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Cập nhật `README.md` đồng bộ với MVP thực tế.<br>• Biên soạn Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Trang Bác sĩ `/doctor`.<br>• Tổng hợp Nguồn tra cứu y khoa & đối chiếu dữ liệu (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`). | Chuẩn hóa tài liệu khớp code & ma trận nguồn y khoa. |
 | **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng bộ test case manual & Golden Dataset (`eval/datasets/golden_sample.jsonl` — 57 cases) và chạy benchmark (`eval/results/report.md`).<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & số liệu tăng trưởng. | Kiểm thử an toàn & chuẩn hóa bộ dữ liệu eval/corpus. |
-| **Trung** | **Đặc tả Sản phẩm, Thiết kế & Kiến trúc (PRD, UX & Architecture Lead):**<br>• Hoàn thiện PRD & tiêu chí nghiệm thu (`Report/Gate01_Brief_PRD_WireframeUIFlow.md`).<br>• Thiết kế Figma Wireframes & Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`).<br>• Hoàn thiện `ARCHITECTURE.md`, `docs/architecture_diagram.md` và rà soát PR. | Đồng bộ PRD, Wireframes & kiến trúc hệ thống. |
+| **Trung** *(Nguyễn Hoàng Trung)* | **Đặc tả Sản phẩm, Kiến trúc, Guardrails/Safety & Vaccine RAG Lead:**<br>• **Gate 01 & UX/Architecture:** Hoàn thiện PRD & tiêu chí nghiệm thu (`Report/Gate01_Brief_PRD_WireframeUIFlow.md/.pptx`), Figma Wireframes (`Wireframes&UIFlow@.png`), Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`), Design System (`design-system/pedisafe-ai-mobile/`), `ARCHITECTURE.md` & `docs/architecture_diagram.md`.<br>• **Gate 03 Guardrails, Safety & RBAC Audit:** Lập khung báo cáo Gate 03 (`Report/Gate03_Guardrail_Assurance_Report_Template.md`), viết & chạy bộ kiểm chứng tự động (`scripts/run_guardrails_check.py`, `Report/guardrails_evidence.md`) đo `M1`–`M10`, RBAC `Parent↔Doctor`, SQL review gate & `RT-001`..`RT-009` (`9/9` PASS).<br>• **Vaccine RAG (P0/P1) & Cờ đỏ sau tiêm:** Nghiên cứu chuẩn nguồn tiêm chủng (`docs/vaccine_rag_sources_research.md`, cập nhật 32 nguồn `docs/data_sources_catalog.csv` & `docs/MEDICAL_SOURCES.md`), xây kho tri thức `data/vaccine_kb.yaml` (27 chunk, 0 liều thuốc, `verified: false`) + `src/pedisafe/vaccine_rag.py`, bổ sung 3 cờ đỏ đặc thù sau tiêm (`src/pedisafe/red_flags.py`), tách intent `vaccine_status` vs `vaccine_info` (`src/pedisafe/intents.py`), nối nhánh `vaccine_rag` vào `src/agents/graph.py` kèm unit test (`tests/test_pedisafe/test_vaccine_rag.py`).<br>• **Tích hợp & Quản trị repo:** Sửa CI/CD, hoàn thiện multi-provider LLM router & SSL sync script, review/merge PR và duy trì `WORKLOG.md` / `JOURNAL.md`. | Kiến trúc hệ thống, kiểm định Guardrails/Red-Team Gate 03 và nhánh Vaccine RAG an toàn. |
 | **Cương** | **MVP Core (Backend & Frontend Implementation Lead):**<br>• Xây dựng lõi tất định (`src/pedisafe/`), LangGraph pipeline (`src/agents/graph.py`), SQLite + 3 bé demo.<br>• Phát triển giao diện Next.js (`frontend/`) cho Phụ huynh (mobile/desktop) & Trang Bác sĩ `/doctor`. | Hoàn thiện sản phẩm MVP chạy End-to-End. |
 
 ---
