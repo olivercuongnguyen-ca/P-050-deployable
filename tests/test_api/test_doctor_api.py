@@ -9,6 +9,7 @@ from src.main import app
 from src.pedisafe import cases
 from src.pedisafe import db as pdb
 from src.services.llm import MockPediLLM
+from tests.auth import PARENT, PARENT_TOKEN, DemoAuth
 
 TODAY = date(2026, 11, 21)
 T = {"today": TODAY.isoformat()}
@@ -31,7 +32,7 @@ async def api(tmp_path):
 
     app.dependency_overrides[pedisafe_routes.get_db] = _db
     app.dependency_overrides[pedisafe_routes.get_graph] = lambda: build_chat_graph(llm=MockPediLLM())
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test", auth=DemoAuth()) as ac:
         ac.db_path = path  # type: ignore[attr-defined]
         yield ac
     app.dependency_overrides.clear()
@@ -120,6 +121,7 @@ async def test_counts_and_ordering(api):
     data = (await api.get("/cases")).json()
     assert data["items"][0]["id"] == e  # mới nhất trước
     assert data["counts"] == {"new": 2, "emergency_open": 1, "warning_open": 1, "replied": 0}
+    await api.post(f"/cases/{e}/seen")
     await api.post(f"/cases/{e}/reply", json={"message": "ok"})
     assert (await api.get("/cases")).json()["counts"] == {"new": 1, "emergency_open": 0, "warning_open": 1, "replied": 1}
 
@@ -132,3 +134,61 @@ async def test_validation_and_404(api):
     assert (await api.post(f"/cases/{case_id}/reply", json={"message": ""})).status_code == 422
     assert (await api.post(f"/cases/{case_id}/reply", json={"message": "   "})).status_code == 422
     assert (await api.get("/children/99/cases")).status_code == 404
+
+
+# --- Gate 03: xác thực + cổng duyệt của bác sĩ (RT-005, RT-007, RT-002) ---------------------------------
+
+async def test_doctor_endpoints_require_doctor_token(api):
+    case_id = (await _chat(api, "bé co giật"))["case_id"]
+    for headers in ({"Authorization": ""}, {"Authorization": "Bearer forged.invalid.token"}, PARENT):
+        assert (await api.get("/cases", headers=headers)).status_code == 401
+        assert (await api.get(f"/cases/{case_id}", headers=headers)).status_code == 401
+        assert (await api.post(f"/cases/{case_id}/seen", headers=headers)).status_code == 401
+        r = await api.post(f"/cases/{case_id}/reply", json={"message": "giả mạo"}, headers=headers)
+        assert r.status_code == 401
+    assert (await api.get(f"/cases/{case_id}")).json()["status"] == "new"  # không ai đổi được gì
+
+
+async def test_reply_to_unreviewed_case_is_refused_without_side_effect(api):
+    case_id = (await _chat(api, "bé co giật"))["case_id"]
+    r = await api.post(f"/cases/{case_id}/reply", json={"message": "Chỉ định gửi thẳng khi chưa xem"})
+    assert r.status_code == 409
+    item = (await api.get("/children/1/cases")).json()["items"][0]
+    assert item["status"] == "new" and item["doctor_reply"] is None
+
+
+async def test_reply_sql_gate_refuses_new_case(api):
+    case_id = (await _chat(api, "bé co giật"))["case_id"]
+    conn = pdb.connect(api.db_path)
+    assert cases.reply(conn, case_id, "x") is None
+    assert cases.get_case(conn, case_id)["doctor_reply"] is None
+    conn.close()
+
+
+async def test_parent_can_follow_own_case_only(api):
+    case_id = (await _chat(api, "bé co giật"))["case_id"]
+    assert (await api.get(f"/children/1/cases/{case_id}")).json()["status"] == "new"
+    assert (await api.get(f"/children/2/cases/{case_id}")).status_code == 404  # ca không thuộc bé 2
+    assert (await api.get(f"/children/1/cases/{case_id}", headers={"Authorization": ""})).status_code == 401
+
+
+async def test_other_family_cannot_read_or_write_our_children(api, monkeypatch):
+    from src.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "pedisafe_parent_tokens", f"{PARENT_TOKEN}:demo,other-token:other")
+    other = {"Authorization": "Bearer other-token"}
+    assert (await api.get("/children", params=T, headers=other)).json() == []
+    for path in ("/children/1/cases", "/children/1/vaccines", "/children/1/growth-chart", "/children/1/measurements"):
+        assert (await api.get(path, params=T, headers=other)).status_code == 404, path
+    assert (await api.post("/children/2/measurements", params=T, json={"weight_kg": 9.4}, headers=other)).status_code == 404
+    r = await api.post("/chat", json={"message": "bé sốt", "child_id": 1, "today": TODAY.isoformat()}, headers=other)
+    assert r.status_code == 404
+    assert (await api.get("/notifications", params=T, headers=other)).json()["items"] == []
+    assert (await api.get("/children/1/cases")).status_code == 200  # gia đình demo vẫn xem được
+
+
+async def test_parent_endpoints_require_token(api):
+    for path in ("/children", "/children/1/cases", "/notifications"):
+        assert (await api.get(path, params=T, headers={"Authorization": "Bearer forged"})).status_code == 401
+    r = await api.post("/chat", json={"message": "bé sốt"}, headers={"Authorization": ""})
+    assert r.status_code == 401

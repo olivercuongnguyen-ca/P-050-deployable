@@ -14,7 +14,8 @@
 - **Kiến trúc**: Next.js (`frontend/`) → FastAPI + SQLite (seed 3 bé demo) → F1 (growth/vaccines/notifications)
   và chatbot LangGraph `extract → red_flag → dosage → answer → output_guard`.
 - **Giao diện phụ huynh** (mock di động của nhóm): điện thoại = thanh dưới + nút "Hỏi AI" giữa; máy tính = thanh trên + bong bóng chat. Chỉ số: cân nặng (đánh giá theo WHO) và chiều cao (chỉ lưu, chưa đánh giá — chưa có bảng chuẩn chiều cao).
-- **Trang bác sĩ demo** (`/doctor`, 1 hồ sơ bác sĩ cố định, không đăng nhập): ca tự tạo (`src/pedisafe/cases.py`) khi chat có cờ đỏ (khẩn cấp) hoặc số đo có cờ cảnh báo; bác sĩ xem/trả lời qua `/cases*`, phụ huynh thấy trạng thái + lời nhắn.
+- **Trang bác sĩ demo** (`/doctor`, 1 hồ sơ bác sĩ cố định, vào bằng mã truy cập): ca tự tạo (`src/pedisafe/cases.py`) khi chat có cờ đỏ (khẩn cấp) hoặc số đo có cờ cảnh báo; bác sĩ xem/trả lời qua `/cases*` — PHẢI đánh dấu đã xem trước khi trả lời (reply lên ca `new` → 409), phụ huynh thấy trạng thái + lời nhắn.
+- **Xác thực demo** (`src/api/auth.py`, Bearer token, chưa phải đăng nhập thật): `/cases*` cần `PEDISAFE_DOCTOR_TOKEN`; mọi API phụ huynh cần token trong `PEDISAFE_PARENT_TOKENS` (`token:gia_dinh`) và chỉ thấy bé của gia đình đó (`children.family`; bé khác → 404). Frontend gửi `NEXT_PUBLIC_PARENT_TOKEN`. Test dùng `tests/auth.py`.
 - **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
   từ `data/raw/who/`), `vaccine_schedule_vn.json` (TT 10/2024/TT-BYT), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT).
   Hai file sau còn là khung `verified: false` — người phụ trách phải đối chiếu; KHÔNG tự bịa số liệu y khoa.
@@ -28,7 +29,7 @@
 
 - **Source of truth kỹ thuật**: code trong `src/`. File `.md` (kể cả file này) chỉ là
   tóm tắt — khi mâu thuẫn, CODE WINS (inspire team 011 source-of-truth rule).
-- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → triage → answer → output_guard` (`triage`: chào hỏi, câu hỏi thiếu thông tin → `clarify`, hỏi số liệu của bé → `child_status` từ hồ sơ trong DB; `/chat` nhận thêm `context` khi trả lời câu hỏi làm rõ)
+- **Agent graph**: `src/agents/graph.py` — pipeline PediSafe `extract → red_flag → dosage → triage → answer → output_guard` (`triage`: chào hỏi, câu hỏi thiếu thông tin → `clarify`, hỏi số liệu của bé → `child_status` từ hồ sơ trong DB, prompt injection (`guardrails.find_injection`, EN + VN) → `clarify` `injection`, không tới LLM; `/chat` nhận thêm `context` khi trả lời câu hỏi làm rõ; chống chỉ định theo tuổi từ `data/contraindications.yaml` → trường `warnings`; `output_guard` lọc liều + khóa API + link)
   (state: `ChatState` trong `state.py`; red_flag/dosage là code tất định, có kết quả thì dừng → output_guard;
   LLM lỗi/không key vẫn chạy). ReAct graph gốc của template giữ ở `src/agents/graph_react.py` (phục vụ `/api/v1`, eval).
   Ngoài ra: ReAct harness loop: guardrail → reason → act

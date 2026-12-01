@@ -1,4 +1,7 @@
-"""API PediSafe: /children, measurements, growth-chart, vaccines, notifications, /chat."""
+"""API PediSafe: /children, measurements, growth-chart, vaccines, notifications, /chat.
+
+Mọi endpoint ở đây cần token phụ huynh (src/api/auth.py) và chỉ thấy các bé thuộc gia đình của token.
+"""
 import re
 import sqlite3
 from datetime import date
@@ -7,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
 from src.agents.graph import get_chat_graph, run_chat
+from src.api.auth import require_parent
 from src.config import get_settings
 from src.models.pedisafe import ChatResult, PediChatRequest
 from src.pedisafe import cases, growth, vaccines
@@ -32,8 +36,9 @@ def get_graph():
     return get_chat_graph()
 
 
-def _child(conn: sqlite3.Connection, child_id: int) -> sqlite3.Row:
-    row = conn.execute("SELECT * FROM children WHERE id = ?", (child_id,)).fetchone()
+def _child(conn: sqlite3.Connection, child_id: int, family: str) -> sqlite3.Row:
+    """Bé của gia đình `family`. Bé không tồn tại hoặc thuộc gia đình khác => 404 như nhau (chống IDOR)."""
+    row = conn.execute("SELECT * FROM children WHERE id = ? AND family = ?", (child_id, family)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail=f"Không có bé id={child_id}")
     return row
@@ -85,9 +90,10 @@ def _vaccine_status(conn: sqlite3.Connection, child: sqlite3.Row, today: date) -
 
 
 @router.get("/children")
-def list_children(today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+def list_children(today: date | None = None, conn: sqlite3.Connection = Depends(get_db),
+                  family: str = Depends(require_parent)):
     today = today or date.today()
-    return [_child_out(r, today) for r in conn.execute("SELECT * FROM children ORDER BY id")]
+    return [_child_out(r, today) for r in conn.execute("SELECT * FROM children WHERE family = ? ORDER BY id", (family,))]
 
 
 class MeasurementIn(BaseModel):
@@ -106,8 +112,8 @@ class MeasurementIn(BaseModel):
 
 @router.post("/children/{child_id}/measurements", status_code=201)
 def add_measurement(child_id: int, body: MeasurementIn, today: date | None = None,
-                    conn: sqlite3.Connection = Depends(get_db)):
-    child = _child(conn, child_id)
+                    conn: sqlite3.Connection = Depends(get_db), family: str = Depends(require_parent)):
+    child = _child(conn, child_id, family)
     today = today or date.today()
     measured_on = body.measured_on or today
     age_days = (measured_on - date.fromisoformat(child["birth_date"])).days
@@ -139,16 +145,18 @@ def add_measurement(child_id: int, body: MeasurementIn, today: date | None = Non
 
 
 @router.get("/children/{child_id}/measurements")
-def list_measurements(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
-    child = _child(conn, child_id)
+def list_measurements(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db),
+                      family: str = Depends(require_parent)):
+    child = _child(conn, child_id, family)
     result = growth.assess(child["sex"], _points(conn, child, today or date.today()))
     return [{"age_days": p["age_days"], "weight_kg": p["weight_kg"], "z": round(p["z"], 2),
              "percentile": round(p["percentile"], 1)} for p in result["points"]]
 
 
 @router.get("/children/{child_id}/growth-chart")
-def growth_chart(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
-    child = _child(conn, child_id)
+def growth_chart(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db),
+                 family: str = Depends(require_parent)):
+    child = _child(conn, child_id, family)
     today = today or date.today()
     result = growth.assess(child["sex"], _points(conn, child, today))
     ages = list(range(0, growth.MAX_AGE_DAYS + 1, CURVE_STEP_DAYS))
@@ -164,8 +172,9 @@ def growth_chart(child_id: int, today: date | None = None, conn: sqlite3.Connect
 
 
 @router.get("/children/{child_id}/vaccines")
-def child_vaccines(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
-    return _vaccine_status(conn, _child(conn, child_id), today or date.today())
+def child_vaccines(child_id: int, today: date | None = None, conn: sqlite3.Connection = Depends(get_db),
+                   family: str = Depends(require_parent)):
+    return _vaccine_status(conn, _child(conn, child_id, family), today or date.today())
 
 
 class VaccinationIn(BaseModel):
@@ -176,8 +185,8 @@ class VaccinationIn(BaseModel):
 
 @router.post("/children/{child_id}/vaccinations", status_code=201)
 def mark_vaccinated(child_id: int, body: VaccinationIn, today: date | None = None,
-                    conn: sqlite3.Connection = Depends(get_db)):
-    _child(conn, child_id)
+                    conn: sqlite3.Connection = Depends(get_db), family: str = Depends(require_parent)):
+    _child(conn, child_id, family)
     if not any(s["vaccine"] == body.vaccine and s["dose"] == body.dose for s in vaccines.load_schedule()):
         raise HTTPException(status_code=422, detail="Mũi tiêm không có trong lịch")
     given_on = body.given_on or today or date.today()
@@ -188,9 +197,10 @@ def mark_vaccinated(child_id: int, body: VaccinationIn, today: date | None = Non
 
 
 @router.delete("/children/{child_id}/vaccinations")
-def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Connection = Depends(get_db)):
+def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Connection = Depends(get_db),
+                      family: str = Depends(require_parent)):
     """Bỏ đánh dấu đã tiêm (khi bấm nhầm)."""
-    _child(conn, child_id)
+    _child(conn, child_id, family)
     cur = conn.execute("DELETE FROM vaccinations WHERE child_id = ? AND vaccine = ? AND dose = ?", (child_id, vaccine, dose))
     conn.commit()
     if cur.rowcount == 0:
@@ -199,11 +209,13 @@ def unmark_vaccinated(child_id: int, vaccine: str, dose: int, conn: sqlite3.Conn
 
 
 @router.get("/notifications")
-def notifications(today: date | None = None, child_id: int | None = None, conn: sqlite3.Connection = Depends(get_db)):
+def notifications(today: date | None = None, child_id: int | None = None, conn: sqlite3.Connection = Depends(get_db),
+                  family: str = Depends(require_parent)):
     """Nhắc lịch tiêm. Có `child_id` thì chỉ của bé đó (app dùng cách này: chỉ nhắc cho bé đang xem)."""
     today = today or date.today()
     items = []
-    children = [_child(conn, child_id)] if child_id is not None else conn.execute("SELECT * FROM children ORDER BY id").fetchall()
+    children = ([_child(conn, child_id, family)] if child_id is not None else
+                conn.execute("SELECT * FROM children WHERE family = ? ORDER BY id", (family,)).fetchall())
     for child in children:
         for s in vaccines.notifications(_vaccine_status(conn, child, today)):
             items.append({"child_id": child["id"], "child_name": child["name"], **s})
@@ -226,11 +238,12 @@ def _child_context(conn: sqlite3.Connection, child: sqlite3.Row, today: date) ->
 
 
 @router.post("/chat", response_model=ChatResult)
-async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db), graph=Depends(get_graph)):
+async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db), graph=Depends(get_graph),
+               family: str = Depends(require_parent)):
     age_months = None
     child_ctx = None
     if body.child_id is not None:
-        child = _child(conn, body.child_id)
+        child = _child(conn, body.child_id, family)
         today = body.today or date.today()
         age_days = (today - date.fromisoformat(child["birth_date"])).days
         if age_days < 0:
@@ -254,5 +267,5 @@ async def chat(body: PediChatRequest, conn: sqlite3.Connection = Depends(get_db)
             dedupe_key=f"{body.child_id}|emergency|{normalize(said)}",
             window_minutes=10,
         )
-        result["case_id"], result["doctor_name"] = case["id"], cases.DOCTOR["name"]
+        result["case_id"], result["child_id"], result["doctor_name"] = case["id"], body.child_id, cases.DOCTOR["name"]
     return result

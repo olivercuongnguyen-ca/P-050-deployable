@@ -6,16 +6,17 @@ from .red_flags import normalize
 _GREET = re.compile(r"^(?:xin )?chao(?: ban| bot| ad| em| anh| chi| bac si)?$|^(?:hello|hi|hey|alo)(?: ban| bot)?$")
 _THANKS = re.compile(r"^(?:cam on|camon|thanks|thank you)(?: ban| bot| nhieu| ban nhieu)?$")
 
+# \b ở hai đầu: "gay" (gầy) không được khớp trong "ngay mai", "beo" không khớp trong từ khác.
 _GROWTH_WORDS = re.compile(
-    r"can nang|tang can|giam can|sut can|chung can|tang truong|phat trien|beo|gay|thap coi|"
-    r"nang bao nhieu|nhe can|nang can"
+    r"\b(?:can nang|tang can|giam can|sut can|chung can|tang truong|phat trien|beo|gay|thap coi|"
+    r"nang bao nhieu|nhe can|nang can)\b"
 )
-_HEIGHT_WORDS = re.compile(r"chieu cao|cao bao nhieu|cao qua|thap qua|cao chua|cao du|cao nhu the nao")
+_HEIGHT_WORDS = re.compile(r"\b(?:chieu cao|cao bao nhieu|cao qua|thap qua|cao chua|cao du|cao nhu the nao)\b")
 _GROWTH_EVAL = re.compile(
     r"binh thuong|on khong|co on|co sao|chuan|du can|qua nhe|qua nang|nhe qua|nang qua|tot khong|"
     r"co van de|dat chuan|the nao|ra sao|duoc khong|cham|\?"
 )
-_VACCINE_WORDS = re.compile(r"tiem|vac xin|vaccine|qua han|mui nao|mui dau|mui tiep")
+_VACCINE_WORDS = re.compile(r"\b(?:tiem|vac xin|vaccine|qua han|mui nao|mui dau|mui tiep)")
 _VACCINE_EVAL = re.compile(
     r"du chua|dung lich|tre|qua han|sap toi|sap den|tiep theo|ke tiep|mui nao|can tiem|da tiem|thieu|"
     r"khi nao|bao gio|lich|chua|\?"

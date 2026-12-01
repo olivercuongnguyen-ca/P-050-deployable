@@ -1,6 +1,6 @@
 """Ca cần bác sĩ: tự tạo khi phát hiện dấu hiệu nguy hiểm (chat) hoặc cảnh báo tăng trưởng.
 
-Demo: chỉ có MỘT hồ sơ bác sĩ (cố định, hư cấu), không đăng nhập. Bác sĩ xem ca, đánh dấu đã xem và gửi lời nhắn
+Demo: chỉ có MỘT hồ sơ bác sĩ (cố định, hư cấu), vào bằng một mã truy cập (src/api/auth.py). Bác sĩ xem ca, đánh dấu đã xem và gửi lời nhắn
 cho phụ huynh. Đây là công cụ trình diễn, không thay thế quy trình y tế thật.
 """
 import json
@@ -81,14 +81,15 @@ def mark_seen(conn: sqlite3.Connection, case_id: int, now: datetime | None = Non
 
 
 def reply(conn: sqlite3.Connection, case_id: int, message: str, now: datetime | None = None) -> dict | None:
+    """Gửi lời nhắn cho phụ huynh. Chỉ khi bác sĩ ĐÃ XEM ca (status khác 'new'); nếu không trả None, không ghi gì."""
     now = now or datetime.now()
     stamp = now.isoformat(timespec="seconds")
-    conn.execute(
-        "UPDATE cases SET status = 'replied', doctor_reply = ?, replied_at = ?, seen_at = COALESCE(seen_at, ?) WHERE id = ?",
-        (message.strip(), stamp, stamp, case_id),
+    cur = conn.execute(
+        "UPDATE cases SET status = 'replied', doctor_reply = ?, replied_at = ? WHERE id = ? AND status != 'new'",
+        (message.strip(), stamp, case_id),
     )
     conn.commit()
-    return get_case(conn, case_id)
+    return get_case(conn, case_id) if cur.rowcount else None
 
 
 def growth_case_for(

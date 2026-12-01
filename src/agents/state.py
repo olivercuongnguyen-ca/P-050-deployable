@@ -59,7 +59,7 @@ class AgentState(TypedDict, total=False):
 # PediSafe chat pipeline: extract -> red_flag -> dosage -> answer -> output_guard
 # ---------------------------------------------------------------------------
 
-ChatStage = Literal["extract", "red_flag", "dosage", "answer", "output_guard"]
+ChatStage = Literal["extract", "red_flag", "dosage", "triage", "answer", "output_guard"]
 
 
 class ChatState(TypedDict, total=False):
@@ -79,6 +79,8 @@ class ChatState(TypedDict, total=False):
     topics: list[str]
 
     # red_flag / dosage
+    warnings: list[dict]  # chống chỉ định theo tuổi [{id, warning, source}] (src/pedisafe/contraindications.py)
+    injection: str | None  # loại prompt injection phát hiện được (src/agents/guardrails.find_injection)
     red_flags: list[dict]  # [{"code":..., "reason":...}]
     is_dosage: bool
 

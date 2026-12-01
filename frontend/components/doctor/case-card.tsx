@@ -130,14 +130,17 @@ export function CaseCard({ item, now, fresh, onChanged }: { item: CaseItem; now:
                 Đánh dấu đã xem
               </Button>
             )}
-            {!composing && (
+            {item.status !== "new" && !composing && (
               <Button onClick={() => setComposing(true)}>
                 <Send aria-hidden="true" />
                 Nhắn cho phụ huynh
               </Button>
             )}
           </div>
-          {composing && (
+          {item.status === "new" && (
+            <p className="text-sm text-muted-foreground">Hãy xem kỹ ca rồi bấm “Đánh dấu đã xem” để nhắn cho phụ huynh.</p>
+          )}
+          {item.status !== "new" && composing && (
             <form
               onSubmit={(e) => {
                 e.preventDefault()

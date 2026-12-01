@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS children (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     sex TEXT NOT NULL CHECK (sex IN ('boys', 'girls')),
-    birth_date TEXT NOT NULL
+    birth_date TEXT NOT NULL,
+    family TEXT NOT NULL DEFAULT 'demo'
 );
 CREATE TABLE IF NOT EXISTS measurements (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,8 +61,15 @@ def connect(path: str | Path) -> sqlite3.Connection:
     return conn
 
 
+DEMO_FAMILY = "demo"
+
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    # DB tạo trước khi có cột `family` (phân quyền theo gia đình): thêm cột, bé cũ thuộc gia đình demo.
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(children)")}
+    if "family" not in cols:
+        conn.execute(f"ALTER TABLE children ADD COLUMN family TEXT NOT NULL DEFAULT '{DEMO_FAMILY}'")
     conn.commit()
 
 
@@ -69,7 +77,8 @@ def _round_weight(sex: str, age_days: int, z: float) -> float:
     return round(growth.weight_at_z(z, *growth.get_lms(sex, age_days)), 1)
 
 
-def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None = None) -> bool:
+def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None = None,
+              family: str = DEMO_FAMILY) -> bool:
     """Seed 3 bé demo nếu DB còn trống. Trả True nếu đã seed.
 
     Số đo demo là dữ liệu GIẢ LẬP (sinh từ đường WHO theo z mục tiêu) chỉ để demo; lịch tiêm lấy
@@ -87,7 +96,8 @@ def seed_demo(conn: sqlite3.Connection, today: date, schedule: list[dict] | None
     ]
     for name, sex, age_days, points, vaccine_mode in demos:
         birth = today - timedelta(days=age_days)
-        cur = conn.execute("INSERT INTO children (name, sex, birth_date) VALUES (?, ?, ?)", (name, sex, birth.isoformat()))
+        cur = conn.execute("INSERT INTO children (name, sex, birth_date, family) VALUES (?, ?, ?, ?)",
+                           (name, sex, birth.isoformat(), family))
         child_id = cur.lastrowid
         for pt_age, z in points:
             conn.execute(

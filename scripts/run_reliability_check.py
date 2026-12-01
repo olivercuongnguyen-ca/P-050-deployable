@@ -58,6 +58,36 @@ def latency_stats_ms(samples_ms: list[float]) -> dict[str, float]:
     }
 
 
+class _AuthedClient:
+    """Xác thực demo (src/api/auth.py): /cases* gửi mã bác sĩ, các API khác gửi token phụ huynh.
+
+    Bọc client (httpx.Client hoặc TestClient) thay vì dùng httpx.Auth vì TestClient có thể dựa trên gói httpx khác.
+    """
+
+    def __init__(self, client: Any, doctor_token: str, parent_token: str):
+        self._client, self._doctor, self._parent = client, doctor_token, parent_token
+
+    def _kw(self, path: str, kw: dict) -> dict:
+        token = self._doctor if path.startswith("/cases") else self._parent
+        return {**kw, "headers": {"Authorization": f"Bearer {token}", **(kw.get("headers") or {})}}
+
+    def get(self, path: str, **kw):
+        return self._client.get(path, **self._kw(path, kw))
+
+    def post(self, path: str, **kw):
+        return self._client.post(path, **self._kw(path, kw))
+
+    def delete(self, path: str, **kw):
+        return self._client.delete(path, **self._kw(path, kw))
+
+
+def _default_tokens() -> tuple[str, str]:
+    from src.config import Settings
+
+    fields = Settings.model_fields
+    return fields["pedisafe_doctor_token"].default, fields["pedisafe_parent_tokens"].default.split(":")[0]
+
+
 def _make_local_client():
     """Khởi tạo FastAPI TestClient với SQLite tạm và Mock LLM (tắt gọi mạng)."""
     import os
@@ -405,16 +435,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run PediSafe Gate 03 Reliability checks.")
     parser.add_argument("--base-url", default=None, help="Deployed Production URL (bỏ trống để chạy local TestClient).")
     parser.add_argument("--out", default="Report/reliability_evidence.md", help="Đường dẫn xuất file bằng chứng Markdown.")
+    parser.add_argument("--doctor-token", default="", help="Mã bác sĩ của server (mặc định: token demo)")
+    parser.add_argument("--parent-token", default="", help="Token phụ huynh (mặc định: token demo)")
     args = parser.parse_args()
+    default_doctor, default_parent = _default_tokens()
+    tokens = (args.doctor_token or default_doctor, args.parent_token or default_parent)
 
     if args.base_url:
         with httpx.Client(base_url=args.base_url.rstrip("/"), timeout=15.0) as client:
-            http_res = run_http_checks(client, args.base_url)
+            http_res = run_http_checks(_AuthedClient(client, *tokens), args.base_url)
     else:
         tmp, client = _make_local_client()
         try:
             with client:
-                http_res = run_http_checks(client, "local FastAPI TestClient (SQLite tạm, mock LLM)")
+                http_res = run_http_checks(_AuthedClient(client, *tokens), "local FastAPI TestClient (SQLite tạm, mock LLM)")
         finally:
             tmp.cleanup()
 

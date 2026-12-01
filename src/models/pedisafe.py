@@ -30,6 +30,7 @@ class EmergencyResult(BaseModel):
     reasons: list[FlagOut]
     call: str = "115"
     case_id: int | None = None  # ca đã báo cho bác sĩ (có khi chat gắn với một bé)
+    child_id: int | None = None  # bé của ca — phụ huynh theo dõi ca qua /children/{child_id}/cases/{case_id}
     doctor_name: str | None = None
 
 
@@ -38,6 +39,7 @@ class DosageBlockedResult(BaseModel):
     message: str
     care_cards: list[CareCardOut]
     sources: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)  # cảnh báo chống chỉ định (data/contraindications.yaml)
 
 
 class AnswerResult(BaseModel):
@@ -47,6 +49,7 @@ class AnswerResult(BaseModel):
     care_cards: list[CareCardOut] = Field(default_factory=list)
     needs_age: bool = False
     disclaimer: str = DISCLAIMER
+    warnings: list[str] = Field(default_factory=list)  # cảnh báo chống chỉ định (data/contraindications.yaml)
 
 
 class ClarifyOption(BaseModel):
@@ -59,7 +62,7 @@ class ClarifyResult(BaseModel):
 
     type: Literal["clarify"] = "clarify"
     message: str
-    reason: Literal["greeting", "thanks", "no_topic", "fever_details", "need_child"]
+    reason: Literal["greeting", "thanks", "no_topic", "fever_details", "need_child", "injection"]
     options: list[ClarifyOption] = Field(default_factory=list)
 
 

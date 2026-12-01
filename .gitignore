@@ -39,6 +39,7 @@ data/raw/*
 !data/who_lms/
 !data/vaccine_schedule_vn.json
 !data/care_cards.yaml
+!data/contraindications.yaml
 *.db
 *.sqlite3
 

@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     anthropic_model_classify: str = "claude-haiku-5-5"  # trích xuất (rẻ)
     anthropic_model_generate: str = "claude-sonnet-5-5"  # trả lời câu thường (chỉ dựa trên thẻ chăm sóc)
     pedisafe_db_path: str = "./data/pedisafe.db"  # SQLite (data/*.db đã được gitignore)
+    # Xác thực demo (Bearer token, chưa phải đăng nhập thật). ĐỔI cả hai khi deploy.
+    # Bác sĩ: một mã truy cập cho trang /doctor. Phụ huynh: "token:gia_dinh" cách nhau dấu phẩy —
+    # mỗi token chỉ thấy các bé thuộc gia đình đó (chống IDOR đổi child_id).
+    pedisafe_doctor_token: str = "demo-doctor-token"
+    pedisafe_parent_tokens: str = "demo-parent-token:demo"
 
     # Agent loop — escape hatch chống loop vô hạn (bài học team 011:
     # luôn phải có một đường tới END dù LLM cứ đòi gọi tool mãi)
