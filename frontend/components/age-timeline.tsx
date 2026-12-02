@@ -5,7 +5,13 @@ import type { VaccineStatus } from "@/lib/types"
 const L = 9 // lề trái/phải của đường thời gian (%)
 
 export function AgeTimeline({ items, ageDays }: { items: VaccineStatus[]; ageDays: number }) {
-  const ages = [...new Set(items.map((v) => v.age_days))].sort((a, b) => a - b)
+  // Mỗi mốc ghi tuổi tròn tháng/năm; các mũi gần nhau (vd. VNNB lần 1 và lần 2 cách 1 tuần) gộp vào cùng một mốc.
+  const byLabel = new Map<string, number>()
+  for (const v of [...items].sort((a, b) => a.age_days - b.age_days)) {
+    const label = milestoneLabel(v.age_days)
+    if (!byLabel.has(label)) byLabel.set(label, v.age_days)
+  }
+  const ages = [...byLabel.values()]
   if (ages.length === 0) return null
   const last = ages[ages.length - 1]
   const pastLast = ageDays > last
@@ -58,7 +64,7 @@ export function AgeTimeline({ items, ageDays }: { items: VaccineStatus[]; ageDay
         )}
         <ol aria-label="Mốc tiêm theo tuổi" className="relative m-0 flex list-none p-0">
           {ages.map((a, i) => {
-            const at = items.filter((v) => v.age_days === a)
+            const at = items.filter((v) => milestoneLabel(v.age_days) === milestoneLabel(a))
             const status = worstStatus(at.map((v) => v.status))
             const { Icon, cls, legend } = STATUS_UI[status]
             return (

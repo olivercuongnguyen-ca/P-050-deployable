@@ -1,72 +1,357 @@
 {
   "_meta": {
-    "status": "KHUNG - chưa đối chiếu",
-    "note": "Khung 7 mũi cơ bản cho sổ tiêm demo (lập ban đầu theo TT 10/2024/TT-BYT; cần đối chiếu bản ký gốc TT 52/2025/TT-BYT, TT 13/2026/TT-BYT và QĐ 94/QĐ-PB để mở rộng đủ danh mục TCMR). Mỗi dòng có verified=false cho đến khi có người xác nhận. Kho hỏi đáp kiến thức vắc xin P0/P1 nằm riêng ở data/vaccine_kb.yaml.",
-    "source_default": "Thông tư 10/2024/TT-BYT (cần đối chiếu cập nhật TT 52/2025/TT-BYT & QĐ 94/QĐ-PB)"
+    "status": "Theo TT 52/2025/TT-BYT Điều 1 — chưa đối chiếu chuyên môn (verified=false)",
+    "note": "Lịch TCMR (bắt buộc, miễn phí) của 12 bệnh theo TT 52/2025/TT-BYT Điều 1 (thay TT 10/2024/TT-BYT); danh mục bệnh TCMR bắt buộc là 13 bệnh theo TT 13/2026/TT-BYT Điều 3 (thêm HPV, chưa có lịch cụ thể → required_pending_schedule). age_days = tuổi tối thiểu để tiêm (1 tháng = 30 ngày cho các mốc 2–9 tháng, 12 tháng = 365 ngày, 18 tháng = 547 ngày, 7 tuổi = 2555 ngày); lần 2–3 chỉ có KHOẢNG CÁCH TỐI THIỂU trong TT 52 (1 tháng = ít nhất 28 ngày) nên mốc 3–4 tháng ghi ở age_note, cần đối chiếu QĐ 94/QĐ-PB. catch_up_before_age_days = tuổi (ngày) mà từ đó trở đi quá hạn tiêm bù theo TT 52 (chỉ ghi những mốc TT 52 nêu rõ); ngoài mốc đó vẫn 'quá hạn' nhưng UI nên nhắc hỏi bác sĩ, không tự lập lịch bù. optional = vắc xin tự nguyện (dịch vụ, có phí): chỉ tham khảo, KHÔNG có ngày đến hạn, KHÔNG tính quá hạn, KHÔNG vào thông báo. Vắc xin chống dịch (TT 13/2026 Điều 4, TT 52/2025 Điều 2) chỉ dùng ở vùng có dịch theo quyết định của UBND tỉnh/Bộ Y tế → KHÔNG đưa vào lịch thường quy. Uốn ván cho phụ nữ có thai không thuộc lịch của bé. Tên 'vaccine' + 'dose' là khóa lưu trong bảng vaccinations — KHÔNG đổi tên các mũi đã có.",
+    "source_default": "Thông tư 52/2025/TT-BYT (Điều 1) — bản gốc: data/raw/moh/tt52_2025_tcmr.pdf; danh mục bệnh theo TT 13/2026/TT-BYT Điều 3 (data/raw/moh/tt13_2026_dieu3_4.txt)",
+    "source_url": "https://cmsapi.tiemchungmorong.vn/assets/e5510aa2-618f-499a-8da6-7f4bbe05f33e",
+    "todo": [
+      "Bác sĩ/chuyên môn đối chiếu mốc 3–4 tháng với QĐ 94/QĐ-PB",
+      "Bổ sung lịch HPV khi có văn bản hướng dẫn chính thức",
+      "Đối chiếu ngày hiệu lực chính xác của TT 52/2025 (bản PDF lưu trong repo chưa có số/ngày)"
+    ]
   },
   "schedule": [
     {
       "vaccine": "BCG (lao)",
       "dose": 1,
       "age_days": 0,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
       "verified": false,
       "disease_short": "Lao",
-      "protects_against": "Bệnh lao"
+      "protects_against": "Bệnh lao",
+      "note": "Tiêm trong vòng 1 tháng sau sinh; nếu trễ thì tiêm 1 lần ngay khi có thể, trước khi đủ 12 tháng tuổi.",
+      "catch_up_before_age_days": 365
     },
     {
       "vaccine": "Viêm gan B sơ sinh",
       "dose": 1,
       "age_days": 0,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
       "verified": false,
       "disease_short": "Viêm gan B",
-      "protects_against": "Viêm gan B"
-    },
-    {
-      "vaccine": "DPT-VGB-Hib (5 trong 1)",
-      "dose": 1,
-      "age_days": 60,
-      "source": "TT 10/2024/TT-BYT",
-      "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
-    },
-    {
-      "vaccine": "DPT-VGB-Hib (5 trong 1)",
-      "dose": 2,
-      "age_days": 90,
-      "source": "TT 10/2024/TT-BYT",
-      "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
-    },
-    {
-      "vaccine": "DPT-VGB-Hib (5 trong 1)",
-      "dose": 3,
-      "age_days": 120,
-      "source": "TT 10/2024/TT-BYT",
-      "verified": false,
-      "disease_short": "5 bệnh",
-      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib"
+      "protects_against": "Viêm gan B",
+      "note": "Tiêm trong 24 giờ sau sinh; nếu trễ thì tiêm ngay khi có thể trong vòng 28 ngày sau sinh.",
+      "catch_up_before_age_days": 29
     },
     {
       "vaccine": "Bại liệt uống (OPV)",
       "dose": 1,
       "age_days": 60,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
       "verified": false,
       "disease_short": "Bại liệt",
-      "protects_against": "Bại liệt"
+      "protects_against": "Bại liệt",
+      "note": "Đủ 2 tháng tuổi."
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib",
+      "note": "Đủ 2 tháng tuổi."
+    },
+    {
+      "vaccine": "Phế cầu (PCV)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Bệnh do phế cầu",
+      "note": "Đủ 2 tháng tuổi. Triển khai theo lộ trình (NQ 104/NQ-CP), chưa phải mọi địa phương đều có trong TCMR.",
+      "catch_up_before_age_days": 1825,
+      "rollout": "phased"
+    },
+    {
+      "vaccine": "Rota (uống)",
+      "dose": 1,
+      "age_days": 60,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Tiêu chảy do Rota",
+      "protects_against": "Tiêu chảy do vi rút Rota",
+      "note": "Đủ 2 tháng tuổi."
+    },
+    {
+      "vaccine": "Bại liệt uống (OPV)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Bại liệt",
+      "protects_against": "Bại liệt",
+      "age_note": "mốc 3–4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 1 ít nhất 1 tháng."
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib",
+      "age_note": "mốc 3–4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 1 ít nhất 1 tháng (1 tháng = ít nhất 28 ngày)."
+    },
+    {
+      "vaccine": "Rota (uống)",
+      "dose": 2,
+      "age_days": 90,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Tiêu chảy do Rota",
+      "protects_against": "Tiêu chảy do vi rút Rota",
+      "age_note": "mốc 3–4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 1 ít nhất 1 tháng; nếu trễ thì phải uống trước khi trẻ đủ 6 tháng tuổi.",
+      "catch_up_before_age_days": 182
+    },
+    {
+      "vaccine": "Bại liệt uống (OPV)",
+      "dose": 3,
+      "age_days": 120,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Bại liệt",
+      "protects_against": "Bại liệt",
+      "age_note": "mốc 3–4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 2 ít nhất 1 tháng."
+    },
+    {
+      "vaccine": "DPT-VGB-Hib (5 trong 1)",
+      "dose": 3,
+      "age_days": 120,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "5 bệnh",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, viêm gan B, Hib",
+      "age_note": "mốc 3–4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 2 ít nhất 1 tháng."
+    },
+    {
+      "vaccine": "Phế cầu (PCV)",
+      "dose": 2,
+      "age_days": 120,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Phế cầu",
+      "protects_against": "Bệnh do phế cầu",
+      "age_note": "mốc 4 tháng theo khoảng cách tối thiểu TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "Cách lần 1 ít nhất 2 tháng. Triển khai theo lộ trình (NQ 104/NQ-CP).",
+      "catch_up_before_age_days": 1825,
+      "rollout": "phased"
+    },
+    {
+      "vaccine": "Bại liệt tiêm (IPV)",
+      "dose": 1,
+      "age_days": 150,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Bại liệt (tiêm)",
+      "protects_against": "Bại liệt",
+      "note": "Đủ 5 tháng tuổi."
+    },
+    {
+      "vaccine": "Bại liệt tiêm (IPV)",
+      "dose": 2,
+      "age_days": 270,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Bại liệt (tiêm)",
+      "protects_against": "Bại liệt",
+      "note": "Đủ 9 tháng tuổi; nếu trễ thì tiêm khi từ 9 tháng tuổi trở lên và cách lần 1 ít nhất 1 tháng."
     },
     {
       "vaccine": "Sởi",
       "dose": 1,
       "age_days": 270,
-      "source": "TT 10/2024/TT-BYT",
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
       "verified": false,
       "disease_short": "Sởi",
-      "protects_against": "Sởi"
+      "protects_against": "Sởi",
+      "note": "Đủ 9 tháng tuổi."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản",
+      "dose": 1,
+      "age_days": 365,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "note": "Đủ 1 tuổi."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản",
+      "dose": 2,
+      "age_days": 372,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "age_note": "mốc 1 tuần theo khoảng cách tối thiểu (1–2 tuần sau lần 1) TT 52; đối chiếu QĐ 94/QĐ-PB",
+      "note": "1–2 tuần sau lần 1."
+    },
+    {
+      "vaccine": "DPT nhắc lại (bạch hầu - ho gà - uốn ván)",
+      "dose": 1,
+      "age_days": 547,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Nhắc DPT",
+      "protects_against": "Bạch hầu, ho gà, uốn ván",
+      "note": "Nhắc lại lần 1, đủ 18 tháng tuổi; nếu trễ thì tiêm khi từ 18 tháng tuổi, cách lần 3 ít nhất 6 tháng và trước khi đủ 4 tuổi.",
+      "catch_up_before_age_days": 1460
+    },
+    {
+      "vaccine": "Sởi – Rubella (MR)",
+      "dose": 1,
+      "age_days": 547,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Sởi – Rubella",
+      "protects_against": "Sởi, rubella",
+      "note": "Đủ 18 tháng tuổi."
+    },
+    {
+      "vaccine": "Viêm não Nhật Bản",
+      "dose": 3,
+      "age_days": 730,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Viêm não Nhật Bản",
+      "protects_against": "Viêm não Nhật Bản",
+      "note": "1 năm sau lần 1."
+    },
+    {
+      "vaccine": "Td nhắc lại (bạch hầu - uốn ván)",
+      "dose": 2,
+      "age_days": 2555,
+      "program": "tcmr",
+      "required": true,
+      "source": "TT 52/2025/TT-BYT Điều 1",
+      "verified": false,
+      "disease_short": "Nhắc Td",
+      "protects_against": "Bạch hầu, uốn ván",
+      "note": "Nhắc lại lần 2, đủ 7 tuổi; nếu trễ thì tiêm khi từ 7 tuổi trở lên, cách lần nhắc 1 ít nhất 4 năm."
+    }
+  ],
+  "required_pending_schedule": [
+    {
+      "vaccine": "HPV",
+      "disease": "Bệnh do vi rút HPV",
+      "required": true,
+      "source": "TT 13/2026/TT-BYT Điều 3 khoản 13",
+      "note": "Bắt buộc trong TCMR theo TT 13/2026; độ tuổi và lịch tiêm chờ hướng dẫn (QĐ 94/QĐ-PB) — hỏi cơ sở tiêm chủng",
+      "verified": false
+    }
+  ],
+  "optional": [
+    {
+      "name": "Vắc xin 6 trong 1",
+      "protects_against": "Bạch hầu, ho gà, uốn ván, bại liệt (tiêm), viêm gan B, Hib",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_6in1_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Sởi – Quai bị – Rubella (MMR)",
+      "protects_against": "Sởi, quai bị, rubella",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_mmr_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Thủy đậu",
+      "protects_against": "Thủy đậu",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_varicella_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Cúm mùa",
+      "protects_against": "Cúm mùa",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_influenza_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Não mô cầu",
+      "protects_against": "Bệnh do não mô cầu (viêm màng não, nhiễm khuẩn huyết)",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_meningococcal_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Viêm gan A",
+      "protects_against": "Viêm gan A",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_hepa_benefits_reactions_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch",
+      "verified": false
+    },
+    {
+      "name": "Phế cầu (nơi chưa có trong TCMR)",
+      "protects_against": "Bệnh do phế cầu",
+      "program": "dich_vu",
+      "required": false,
+      "kb_chunk_id": "vac_pcv_benefits_risks_01",
+      "note": "Tự nguyện, có phí — hỏi cơ sở tiêm chủng về lịch. Chỉ áp dụng nếu địa phương chưa triển khai phế cầu trong TCMR (NQ 104/NQ-CP).",
+      "verified": false
     }
   ]
 }

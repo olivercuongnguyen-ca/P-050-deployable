@@ -1,0 +1,33 @@
+# Thông tư 13/2026/TT-BYT — Điều 3 và Điều 4 (chủ dự án copy tay từ bản gốc, nguyên văn; tải tự động bị Cloudflare chặn).
+# Chưa có trong đoạn này: các điều về theo dõi sau tiêm / khám sàng lọc (TODO — để đối chiếu chunk vac_general_aftercare_aefi_01, vac_general_pre_screening_01).
+
+DANH MỤC BỆNH PHẢI SỬ DỤNG VẮC XIN, SINH PHẨM TRONG TIÊM CHỦNG BẮT BUỘC
+
+Điều 3. Danh mục bệnh phải sử dụng vắc xin, sinh phẩm trong tiêm chủng bắt buộc thông qua hoạt động của Chương trình tiêm chủng mở rộng
+1. Bệnh viêm gan vi rút B.
+2. Bệnh lao.
+3. Bệnh bạch hầu.
+4. Bệnh ho gà.
+5. Bệnh uốn ván.
+6. Bệnh bại liệt.
+7. Bệnh do Haemophilus influenzae týp b.
+8. Bệnh sởi.
+9. Bệnh rubella.
+10. Bệnh viêm não Nhật Bản.
+11. Bệnh tiêu chảy do vi rút Rota.
+12. Bệnh do phế cầu.
+13. Bệnh do vi rút HPV (Human Papilloma Virus) ở người.
+14. Bệnh khác theo quy định của Bộ trưởng Bộ Y tế.
+
+Điều 4. Danh mục bệnh phải sử dụng vắc xin, sinh phẩm bắt buộc trong tiêm chủng chống dịch
+1. Bệnh bạch hầu.
+2. Bệnh bại liệt.
+3. Bệnh ho gà.
+4. Bệnh rubella.
+5. Bệnh sởi.
+6. Bệnh tả.
+7. Bệnh viêm não Nhật Bản.
+8. Bệnh dại.
+9. Bệnh cúm.
+10. Bệnh COVID-19.
+11. Các bệnh truyền nhiễm khác theo khuyến cáo của Tổ chức Y tế Thế giới và được Bộ trưởng Bộ Y tế quyết định.

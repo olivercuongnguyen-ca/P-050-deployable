@@ -98,7 +98,7 @@ def vaccine_section(ctx: dict) -> dict:
         when = "Hôm nay" if nearest == 0 else f"Còn {nearest} ngày nữa ({_dm(date.fromisoformat(group[0]['due_date']))})"
         lines.append(f"{when} đến lịch tiêm: " + ", ".join(label(v) for v in group) + ".")
     lines.append(f"{name} đã tiêm {done}/{len(items)} mũi trong lịch của PediSafe.")
-    lines.append("Lịch này chỉ gồm một số mũi chính, hãy hỏi cơ sở tiêm chủng về các mũi khác.")
+    lines.append("Đây là lịch tiêm chủng mở rộng (bắt buộc, miễn phí). Các mũi tự nguyện (dịch vụ) và lịch HPV hãy hỏi cơ sở tiêm chủng.")
     return {"heading": "Tiêm chủng", "headline": headline, "tone": tone, "link": link, "lines": lines}
 
 

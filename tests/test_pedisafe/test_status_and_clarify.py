@@ -68,7 +68,7 @@ def test_vaccine_sections():
     soon = status.vaccine_section(_ctx([], [], [_vac("due_soon", days=3, due="2026-11-24")]))
     assert soon["tone"] == "watch" and "Còn 3 ngày nữa (24/11)" in " ".join(soon["lines"])
     fine = status.vaccine_section(_ctx([], [], [_vac("done"), _vac("upcoming", days=90)]))
-    assert fine["tone"] == "ok" and "chỉ gồm một số mũi chính" in " ".join(fine["lines"])
+    assert fine["tone"] == "ok" and "lịch tiêm chủng mở rộng" in " ".join(fine["lines"])
 
 
 def _graph():

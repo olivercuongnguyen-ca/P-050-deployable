@@ -33,7 +33,7 @@ export function nextActions(items: VaccineStatus[], childName: string): Action[]
             title: "Chưa có mũi nào cần tiêm ngay",
             text: `Mũi tiếp theo: ${label(next)} vào ngày ${formatDate(next.due_date)} (còn ${next.days_until} ngày).`,
           }
-        : { tone: "success", title: "Không còn mũi nào cần tiêm", text: `${childName} đã tiêm hết các mũi có trong lịch hiện tại của PediSafe. Lịch này chỉ gồm một số mũi chính, hãy hỏi cơ sở tiêm chủng về các mũi khác.` },
+        : { tone: "success", title: "Không còn mũi nào cần tiêm", text: `${childName} đã tiêm hết các mũi có trong lịch tiêm chủng mở rộng (bắt buộc, miễn phí) của PediSafe. Các mũi tự nguyện và lịch HPV hãy hỏi cơ sở tiêm chủng.` },
     )
   }
   return out

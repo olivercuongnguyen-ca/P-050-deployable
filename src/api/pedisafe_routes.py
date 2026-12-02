@@ -177,6 +177,14 @@ def child_vaccines(child_id: int, today: date | None = None, conn: sqlite3.Conne
     return _vaccine_status(conn, _child(conn, child_id, family), today or date.today())
 
 
+@router.get("/vaccines/optional")
+def optional_vaccines(family: str = Depends(require_parent)):
+    """Danh mục tham khảo NGOÀI lịch có ngày: vắc xin tự nguyện (dịch vụ, có phí) và bệnh bắt buộc chưa có lịch cụ thể
+    (HPV). Không có ngày đến hạn, không bao giờ quá hạn, không vào /notifications."""
+    return {"optional": vaccines.load_optional(),
+            "required_pending_schedule": vaccines.load_required_pending()}
+
+
 class VaccinationIn(BaseModel):
     vaccine: str
     dose: int = Field(..., ge=1)

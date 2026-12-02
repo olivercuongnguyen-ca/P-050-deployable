@@ -250,3 +250,25 @@ async def test_chat_height_question_is_honest_about_no_who_assessment(api):
     assert r["type"] == "child_status" and r["sections"][0]["heading"] == "Chiều cao"
     text = " ".join(r["sections"][0]["lines"])
     assert "76,5 cm" in text and "chưa đánh giá chiều cao theo chuẩn WHO" in text
+
+
+async def test_vaccine_rows_have_program_fields_and_demo_children_follow_new_schedule(api):
+    for cid, expect_overdue in [(1, False), (2, False), (3, True)]:
+        v = (await api.get(f"/children/{cid}/vaccines", params=T)).json()
+        assert len(v) == 21 and all(x["required"] and x["program"] == "tcmr" for x in v)
+        assert any(x["status"] == "overdue" for x in v) == expect_overdue
+    newborn = (await api.get("/children/1/vaccines", params=T)).json()
+    assert {x["vaccine"] for x in newborn if x["status"] == "done"} == {"BCG (lao)", "Viêm gan B sơ sinh"}
+    assert next(x for x in newborn if x["vaccine"] == "Phế cầu (PCV)" and x["dose"] == 1)["rollout"] == "phased"
+
+
+async def test_optional_and_pending_vaccines_endpoint_and_not_in_notifications(api):
+    r = await api.get("/vaccines/optional")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["required_pending_schedule"][0]["vaccine"] == "HPV" and len(body["optional"]) >= 6
+    assert all("due_date" not in o and "age_days" not in o for o in body["optional"])
+    n = (await api.get("/notifications", params=T)).json()
+    blob = " ".join(i["vaccine"] for i in n["items"])
+    assert "HPV" not in blob and not any(o["name"] in blob for o in body["optional"])
+    assert (await api.get("/vaccines/optional", headers={"Authorization": "Bearer sai"})).status_code in (401, 403)

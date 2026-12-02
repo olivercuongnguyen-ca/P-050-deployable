@@ -6,6 +6,7 @@ import { useApp } from "@/components/app-provider"
 import { AgeTimeline } from "@/components/age-timeline"
 import { ChildLine } from "@/components/child-line"
 import { GridLegend, VaccineGrid } from "@/components/vaccine-grid"
+import { VaccineReferenceSection } from "@/components/vaccine-reference"
 import { VaccineSheet } from "@/components/vaccine-sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useVaccines } from "@/lib/hooks"
@@ -39,6 +40,7 @@ export default function VaccinesPage() {
           <AgeTimeline items={data} ageDays={child.age_days} />
           <VaccineGrid items={data} onSelect={setSelected} />
           <GridLegend />
+          <VaccineReferenceSection />
         </>
       )}
       <VaccineSheet

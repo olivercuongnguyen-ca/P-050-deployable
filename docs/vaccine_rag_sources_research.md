@@ -24,7 +24,7 @@
 
 > [!IMPORTANT]
 > **Cập nhật quan trọng về hiệu lực văn bản Việt Nam (2025–2026):**  
-> Trong [`docs/data_sources_catalog.csv`](data_sources_catalog.csv), dự án đang dùng khung **Thông tư 10/2024/TT-BYT** và đánh dấu *"Cần xác minh"* cho **Thông tư 13/2026/TT-BYT** và **Quyết định 94/QĐ-PB**. Qua rà soát:
+> Trong [`docs/data_sources_catalog.csv`](data_sources_catalog.csv), dự án trước đây dùng khung **Thông tư 10/2024/TT-BYT** (nay `data/vaccine_schedule_vn.json` đã chuyển sang TT 52/2025) và đánh dấu *"Cần xác minh"* cho **Thông tư 13/2026/TT-BYT** và **Quyết định 94/QĐ-PB**. Qua rà soát:
 > - **Thông tư 10/2024/TT-BYT** đã được thay thế bởi **Thông tư 52/2025/TT-BYT** (ban hành 31/12/2025, hiệu lực **15/02/2026**, bổ sung **bệnh do phế cầu** theo lộ trình vào danh mục TCMR).
 > - **Thông tư 13/2026/TT-BYT** (ban hành 16/05/2026, hiệu lực **01/07/2026**) chính thức **thay thế và bãi bỏ Thông tư 34/2018/TT-BYT**, chuẩn hóa toàn diện hoạt động tiêm chủng theo Luật Phòng bệnh mới.
 > - Kèm theo đó, **Cục Phòng bệnh** ban hành **QĐ 94/QĐ-PB** (lịch tiêm & cách dùng vắc xin) và **QĐ 95/QĐ-PB** (tổ chức tiêm, an toàn, giám sát tai biến nặng sau tiêm) ngày 30/06/2026, hiệu lực **01/07/2026**.  
@@ -85,7 +85,7 @@
 
 ## 4. Phạm vi Vắc xin Nên phủ trong Kho RAG
 
-Hiện tại [`data/vaccine_schedule_vn.json`](../data/vaccine_schedule_vn.json) mới có 7 mũi khung (5 nhóm bệnh). Với kho **RAG hỏi đáp**, phụ huynh sẽ hỏi cả **TCMR đầy đủ** lẫn **vắc xin dịch vụ phổ biến**:
+Hiện tại [`data/vaccine_schedule_vn.json`](../data/vaccine_schedule_vn.json) từng chỉ có 7 mũi khung (5 nhóm bệnh); nay đã có 21 mũi TCMR theo TT 52/2025. Với kho **RAG hỏi đáp**, phụ huynh sẽ hỏi cả **TCMR đầy đủ** lẫn **vắc xin dịch vụ phổ biến**:
 
 ### Nhóm A — Ưu tiên P0 (Bắt buộc trong Chương trình TCMR Việt Nam)
 1. **Lao (BCG)** — đặc biệt quan trọng: diễn tiến bình thường nốt sẩn → mưng mủ → sẹo (2–12 tuần), phân biệt áp-xe/hạch nách bất thường.

@@ -235,7 +235,7 @@ chunks:
     steps:
       - "Phòng bệnh: Vắc xin Rota dùng qua đường uống giúp bảo vệ trẻ nhỏ khỏi tiêu chảy cấp nặng do vi rút Rota — nguyên nhân hàng đầu gây mất nước nặng và nhập viện ở trẻ dưới 1 tuổi."
       - "Nguy cơ nếu không uống: Tiêu chảy do Rota thường gây nôn nhiều và đi ngoài phân toàn nước ồ ạt, dễ dẫn tới mất nước nặng, rối loạn điện giải, thậm chí đe dọa tính mạng nếu không bù dịch kịp thời."
-      - "Giới hạn độ tuổi & chống chỉ định (QĐ 94/QĐ-PB & QĐ 1575/QĐ-BYT): Vắc xin Rota phải bắt đầu uống sớm (thường từ 2 tháng tuổi) và hoàn thành trước mốc giới hạn độ tuổi theo từng loại vắc xin và hướng dẫn Bộ Y tế — quá mốc tuổi quy định sẽ không uống bù. Chống chỉ định ở trẻ có tiền sử lồng ruột, dị tật bẩm sinh đường tiêu hóa chưa sửa chữa hoặc suy giảm miễn dịch kết hợp nặng (SCID)."
+      - "Giới hạn độ tuổi & chống chỉ định (QĐ 94/QĐ-PB & QĐ 1575/QĐ-BYT): Vắc xin Rota phải bắt đầu uống sớm (thường từ 2 tháng tuổi) và hoàn thành trước mốc giới hạn độ tuổi theo từng loại vắc xin và hướng dẫn Bộ Y tế (theo TT 52/2025 Điều 1: uống lần 2 cách lần 1 ít nhất 1 tháng và phải uống trước khi trẻ đủ 6 tháng tuổi) — quá mốc tuổi quy định sẽ không uống bù. Chống chỉ định ở trẻ có tiền sử lồng ruột, dị tật bẩm sinh đường tiêu hóa chưa sửa chữa hoặc suy giảm miễn dịch kết hợp nặng (SCID)."
     when_to_see_doctor:
       - "Trẻ từng bị lồng ruột hoặc có dị tật đường tiêu hóa bẩm sinh: tuyệt đối báo rõ cho bác sĩ khám sàng lọc trước khi uống."
       - "Trẻ đang tiêu chảy cấp vừa/nặng hoặc nôn nhiều: bác sĩ sàng lọc sẽ xem xét tạm hoãn lịch uống."
@@ -383,7 +383,7 @@ chunks:
     steps:
       - "Phòng bệnh: Vắc xin Phế cầu cộng hợp (PCV) phòng các bệnh xâm lấn nặng do vi khuẩn phế cầu gồm viêm phổi, viêm màng não mủ, nhiễm khuẩn huyết và giảm nguy cơ viêm tai giữa cấp."
       - "Nguy cơ nếu không tiêm: Phế cầu là một trong những nguyên nhân hàng đầu gây viêm phổi nặng và viêm màng não ở trẻ dưới 5 tuổi, ngày càng có tỷ lệ kháng kháng sinh cao và dễ để lại di chứng thần kinh hoặc tử vong."
-      - "Chương trình tiêm tại Việt Nam: Bệnh do phế cầu đã được bổ sung vào danh mục bệnh truyền nhiễm bắt buộc trong TCMR theo lộ trình từ TT 52/2025/TT-BYT và QĐ 94/QĐ-PB (đồng thời có sẵn các biệt dược dịch vụ như Synflorix, Prevenar 13...); số mũi phụ thuộc độ tuổi bắt đầu tiêm theo chỉ định cơ sở tiêm chủng."
+      - "Chương trình tiêm tại Việt Nam: Bệnh do phế cầu thuộc danh mục bệnh truyền nhiễm bắt buộc trong TCMR (TT 52/2025/TT-BYT Điều 1), phạm vi triển khai theo lộ trình của NQ 104/NQ-CP nên chưa phải địa phương nào cũng đã có vắc xin trong TCMR; lịch theo QĐ 94/QĐ-PB (đồng thời có sẵn các biệt dược dịch vụ như Synflorix, Prevenar 13...); số mũi phụ thuộc độ tuổi bắt đầu tiêm theo chỉ định cơ sở tiêm chủng."
     when_to_see_doctor:
       - "Trẻ đang sốt cấp tính hoặc có tiền sử phản ứng dị ứng nặng sau mũi trước: cần bác sĩ sàng lọc kiểm tra trực tiếp trước khi tiêm."
       - "Khi cần chuyển đổi giữa các loại vắc xin phế cầu khác nhau: mang sổ tiêm để bác sĩ tư vấn phác đồ phù hợp."
@@ -619,7 +619,7 @@ chunks:
     keywords: ["khong tiem", "co sao khong", "an toan khong", "hieu qua", "co che", "so sinh", "nhung mui nao", "tcmr", "danh muc"]
     steps:
       - "Lợi ích của tiêm chủng: Vắc xin giúp hệ miễn dịch của trẻ tập nhận diện mầm bệnh an toàn để tạo kháng thể chủ động, từ đó giảm rất mạnh nguy cơ mắc bệnh nặng, biến chứng tàn tật và tử vong (không cam kết miễn nhiễm tuyệt đối 100%, nhưng nếu mắc thường nhẹ hơn rất nhiều)."
-      - "Danh mục TCMR tại Việt Nam (TT 52/2025/TT-BYT, TT 13/2026/TT-BYT & QĐ 94/QĐ-PB): Gồm 12 bệnh truyền nhiễm bắt buộc — mốc sơ sinh có Lao (BCG) và Viêm gan B trong 24 giờ; mốc 2–3–4 tháng có 5 trong 1 (Bạch hầu, Ho gà, Uốn ván, Viêm gan B, Hib), Bại liệt (OPV/IPV), Rota và lộ trình bổ sung Phế cầu; từ 9–18 tháng có Sởi, Sởi – Rubella, Viêm não Nhật Bản (12 tháng) và các mũi nhắc."
+      - "Danh mục TCMR tại Việt Nam: 13 bệnh truyền nhiễm bắt buộc theo TT 13/2026/TT-BYT Điều 3 (12 bệnh của TT 52/2025/TT-BYT Điều 1 và thêm bệnh do vi rút HPV — HPV hiện chưa có độ tuổi/lịch tiêm cụ thể, cần hỏi cơ sở tiêm chủng). Lịch của 12 bệnh theo TT 52/2025 & QĐ 94/QĐ-PB — mốc sơ sinh có Lao (BCG) và Viêm gan B trong 24 giờ; từ 2 tháng tuổi có 5 trong 1 (Bạch hầu, Ho gà, Uốn ván, Viêm gan B, Hib), Bại liệt uống (OPV) và Rota, các mũi sau cách nhau tối thiểu 1 tháng (thường tiêm vào mốc 3–4 tháng); Bại liệt tiêm (IPV) lúc 5 và 9 tháng; Phế cầu theo lộ trình (NQ 104/NQ-CP, chưa phải địa phương nào cũng có); Sởi lúc 9 tháng, Viêm não Nhật Bản từ 1 tuổi (3 mũi), Sởi – Rubella và mũi nhắc DPT lúc 18 tháng, mũi nhắc Td lúc 7 tuổi. Vắc xin chống dịch (TT 13/2026 Điều 4) chỉ dùng ở vùng có dịch theo quyết định của địa phương/Bộ Y tế."
       - "Tính an toàn: Phần lớn phản ứng sau tiêm là nhẹ và tự khỏi trong 1–2 ngày; nguy cơ tai biến nặng là rất hiếm và thấp hơn rất nhiều so với nguy cơ biến chứng khi mắc bệnh tự nhiên."
     when_to_see_doctor:
       - "Để chốt chính xác các mũi cần tiêm theo độ tuổi và tiền sử riêng của bé (kể cả vắc xin dịch vụ), phụ huynh nên mang sổ tiêm chủng trao đổi trực tiếp tại cơ sở tiêm chủng."

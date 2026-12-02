@@ -30,7 +30,7 @@ flowchart TB
 
     subgraph Tools["4. Deterministic Clinical Tools (Python Pure Logic)"]
         T1["growth_percentile_calculator<br/>WHO LMS Z-score & Cảnh báo ΔZ"]
-        T2["vaccination_scheduler<br/>TT 10/2024/TT-BYT & Catch-up"]
+        T2["vaccination_scheduler<br/>TT 52/2025/TT-BYT & Catch-up"]
         T3["contraindication_checker<br/>DDInter & Chống chỉ định theo tuổi"]
         T4["dosage_guardrail<br/>Classifier + Regex chặn liều thuốc"]
     end

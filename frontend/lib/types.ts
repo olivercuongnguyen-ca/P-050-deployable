@@ -19,6 +19,32 @@ export type VaccineStatus = {
   protects_against: string
   age_days: number
   given_on: string | null
+  program: "tcmr" | "dich_vu"
+  required: boolean
+  /** "phased" = triển khai theo lộ trình (vd. phế cầu): chưa phải mọi địa phương đều có trong TCMR. */
+  rollout: "phased" | null
+  /** Quá hạn VÀ đã quá tuổi tiêm bù theo TT 52 → chỉ nhắc hỏi bác sĩ, không tự lập lịch bù. */
+  past_catch_up: boolean
+  age_note: string | null
+  note: string | null
+}
+
+export type OptionalVaccine = {
+  name: string
+  protects_against: string
+  note: string
+}
+
+export type PendingVaccine = {
+  vaccine: string
+  disease: string
+  source: string
+  note: string
+}
+
+export type VaccineReference = {
+  optional: OptionalVaccine[]
+  required_pending_schedule: PendingVaccine[]
 }
 
 export type NotificationItem = VaccineStatus & { child_id: number; child_name: string }
