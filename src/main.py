@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.doctor_routes import router as doctor_router
 from src.api.pedisafe_routes import router as pedisafe_router
+from src.api.rate_limit import RateLimitMiddleware, SlidingWindowLimiter
 from src.api.routes import router
 from src.config import Settings, get_settings
 from src.pedisafe import cases as pedisafe_cases
@@ -41,6 +42,16 @@ app = FastAPI(
 )
 
 settings = get_settings()
+# Thứ tự quan trọng: middleware thêm SAU chạy NGOÀI cùng. Rate-limit thêm TRƯỚC CORS để CORS bọc ngoài
+# → response 429 vẫn có header CORS (trình duyệt đọc được `detail` thay vì báo lỗi mạng).
+if settings.pedisafe_rate_limit_enabled:
+    app.state.rate_limiter = SlidingWindowLimiter()  # lộ ra để script đo (run_reliability_check) reset cửa sổ
+    app.add_middleware(
+        RateLimitMiddleware,
+        chat_per_min=settings.pedisafe_rate_limit_chat_per_min,
+        default_per_min=settings.pedisafe_rate_limit_default_per_min,
+        limiter=app.state.rate_limiter,
+    )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins.split(","),

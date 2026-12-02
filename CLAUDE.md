@@ -19,6 +19,7 @@
 - **Dữ liệu** (`data/`): `who_lms/wfa_{boys,girls}.csv` (`age_days,L,M,S`, sinh bằng `scripts/import_who_lms.py`
   từ `data/raw/who/`), `vaccine_schedule_vn.json` (khung 7 mũi demo), `vaccine_kb.yaml` (27 chunk Vaccine RAG phủ P0 TCMR + P1 dịch vụ + kiến thức chung từ TT 52/2025, TT 13/2026, QĐ 94/95, QĐ 1575, TT 51/2017, WHO Reaction Rates, CDC/Immunize.org VIS tiếng Việt), `care_cards.yaml` (WHO IMCI / QĐ 3312/QĐ-BYT), `contraindications.yaml` (chống chỉ định theo tuổi).
   Các file tri thức y khoa đều giữ `verified: false` cho đến khi chuyên môn đối chiếu bản gốc; KHÔNG tự bịa số liệu y khoa và KHÔNG chứa liều thuốc.
+- **Rate limit** (`src/api/rate_limit.py`, RR-7): cửa sổ trượt 60s theo Bearer token/IP; `POST /chat` + `/api/v1/*` 20/phút, còn lại 120/phút → 429 + `Retry-After`; đếm trong RAM theo process (scale cần Redis); env `PEDISAFE_RATE_LIMIT_*`, test suite tắt qua `tests/__init__.py`; thêm TRƯỚC CORS trong `main.py` để 429 vẫn có header CORS.
 - **Stack**: Python 3.12 (`.venv`), FastAPI, LangGraph 1.x, Pydantic v2; LLM chọn theo key: Anthropic (Haiku classify / Sonnet generate) hoặc OpenAI (gpt-4o-mini / gpt-4o), mặc định `PEDISAFE_LLM_PROVIDER=auto`.
 - **Mock-first**: chạy được KHÔNG cần API key (xem `src/services/llm.py`).
 - **Chạy server**: `uvicorn src.main:app --reload` → http://localhost:8000/docs (API PediSafe ở gốc: `/children`, `/notifications`, `/chat`; DB SQLite `data/pedisafe.db` tự seed 3 bé demo)

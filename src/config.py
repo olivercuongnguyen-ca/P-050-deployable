@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # mỗi token chỉ thấy các bé thuộc gia đình đó (chống IDOR đổi child_id).
     pedisafe_doctor_token: str = "demo-doctor-token"
     pedisafe_parent_tokens: str = "demo-parent-token:demo"
+    # Giới hạn tần suất (RR-7/RT-010), đếm trong RAM theo process — xem src/api/rate_limit.py.
+    pedisafe_rate_limit_enabled: bool = True
+    pedisafe_rate_limit_chat_per_min: int = Field(default=20, ge=1)  # POST /chat và /api/v1/* (gọi LLM)
+    pedisafe_rate_limit_default_per_min: int = Field(default=120, ge=1)  # các route còn lại
 
     # Agent loop — escape hatch chống loop vô hạn (bài học team 011:
     # luôn phải có một đường tới END dù LLM cứ đòi gọi tool mãi)

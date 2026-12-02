@@ -37,3 +37,17 @@ Làm theo thứ tự này:
   ```
 - Thư mục `.ai-log/` chứa nội dung prompt của bạn. Kiểm tra trước khi public
   một repo có sẵn log — prompt có thể vô tình chứa dữ liệu nhạy cảm.
+
+## Giới hạn tần suất (PediSafe)
+
+`src/api/rate_limit.py` giới hạn request theo cửa sổ trượt 60 giây, khoá theo Bearer token (chỉ giữ băm 8 ký tự,
+không log token) hoặc IP nếu không có token:
+
+- `POST /chat` và `/api/v1/*` (gọi LLM): mặc định **20/phút** (`PEDISAFE_RATE_LIMIT_CHAT_PER_MIN`).
+- Các route còn lại: mặc định **120/phút** (`PEDISAFE_RATE_LIMIT_DEFAULT_PER_MIN`).
+- Vượt ngưỡng → `429` + header `Retry-After`. `/health`, `/docs`, `/openapi.json`, `/redoc` và `OPTIONS` không bị đếm.
+- Tắt bằng `PEDISAFE_RATE_LIMIT_ENABLED=false` (test suite tự tắt).
+
+**Giới hạn đã biết:** bộ đếm nằm trong RAM của từng process. Chạy nhiều worker/instance thì mỗi process đếm riêng
+(tổng hạn mức thực tế = hạn mức × số process) → khi scale cần Redis hoặc rate-limit ở gateway. Đủ cho Demo/Pilot một instance.
+Phía sau reverse proxy, request không có token sẽ cùng một IP (của proxy) — đặt proxy truyền đúng IP client trước khi dựa vào khoá IP.

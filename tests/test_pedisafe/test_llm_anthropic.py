@@ -96,7 +96,7 @@ class _FakeChat:
     def __init__(self, structured=None, content=None, error=None):
         self.structured, self.content, self.error, self.calls = structured, content, error, []
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, **kwargs):
         outer = self
 
         class _S:
