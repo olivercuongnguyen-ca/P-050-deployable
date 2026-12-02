@@ -59,7 +59,9 @@ async function request<T>(path: string, init?: RequestInit, auth: Auth = "parent
       detail = (await res.json()).detail
     } catch {}
     if (res.status === 401 && auth === "doctor") doctorUnauthorized.forEach((cb) => cb())
-    throw new ApiError(detailText(detail), res.status)
+    // 429: backend (src/api/rate_limit.py) trả `detail` tiếng Việt; nếu là 429 từ proxy không có JSON thì dùng câu mặc định.
+    const message = detail == null && res.status === 429 ? "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút." : detailText(detail)
+    throw new ApiError(message, res.status)
   }
   return res.json() as Promise<T>
 }

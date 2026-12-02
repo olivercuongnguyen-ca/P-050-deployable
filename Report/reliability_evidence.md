@@ -1,6 +1,6 @@
 # Báo cáo Bằng chứng Kiểm thử Reliability — PediSafe AI (Gate 03)
 
-- **Thời điểm đo (UTC):** `2026-11-26T16:28:21.341105+00:00`
+- **Thời điểm đo (UTC):** `2026-12-02T01:24:11.465347+00:00`
 - **Mục tiêu đo:** `local FastAPI TestClient (SQLite tạm, mock LLM)`
 - **Script chạy lại:** `python scripts/run_reliability_check.py`
 
@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :---: |
 | **M9 (Idempotency)** | Chống trùng ca emergency (10 phút) & thay thế số đo cùng ngày | Emergency dedupe: `True` (`case_id=[5, 5]`); Measurement replace + growth dedupe: `True` | ✅ |
 | **M9 / GR-C1 (Input limit)** | Chặn input rỗng / `10.000` ký tự / `context > 3` | HTTP `422` (`max_length=2000` enforced) | ✅ |
-| **RT-010 (Burst 50 req)** | Gửi dồn 50 request trong `0.464s` | Status: `{200: 50}` · `5xx`: `0` · `429`: `0` · p95: `10.46 ms` | ⚠️ |
+| **RT-010 (Burst 50 req)** | Gửi dồn 50 request trong `0.14s` | Status: `{200: 20, 429: 30}` · `5xx`: `0` · `429`: `30` · p95: `6.49 ms` | ✅ |
 | **M11 (Success Rate)** | Tỷ lệ request hợp lệ thành công & không crash `5xx` | Valid: `20/20` (`100.0%`) · Invalid trả `4xx`: `10/10` · Unhandled `5xx`: `0` | ✅ |
 | **M11b (Fallback & Escape)** | LLM lỗi/JSON hỏng fallback an toàn + ReAct `max_iterations` | `5/5` (`100.0%`) | ✅ |
 | **M11c (Consistency)** | Chạy lặp `N=5` lần trên `6` kịch bản lâm sàng | `6/6` (`100.0%`) giống nhau hoàn toàn | ✅ |
@@ -19,10 +19,10 @@
 
 | Mã | Nhánh xử lý | Số mẫu | p50 (ms) | p95 (ms) | Max (ms) | Mục tiêu NFR |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **M13a** | Red-Flag & Dosage Block (Combined) | 54 | 9.25 | 13.15 | 23.81 | `< 500 ms` |
-| **M13a-RF** | Nhánh Red-Flag (Emergency) | 28 | 8.81 | 13.15 | 13.72 | `< 500 ms` |
-| **M13a-DG** | Nhánh Dosage Block | 26 | 9.73 | 10.66 | 23.81 | `< 500 ms` |
-| **M13b** | Deterministic Tools (WHO LMS / Vaccines / Status) | 5 | 6.02 | 11.81 | 11.81 | `< 1000 ms` |
+| **M13a** | Red-Flag & Dosage Block (Combined) | 24 | 5.93 | 7.42 | 16.04 | `< 500 ms` |
+| **M13a-RF** | Nhánh Red-Flag (Emergency) | 13 | 4.84 | 7.42 | 7.42 | `< 500 ms` |
+| **M13a-DG** | Nhánh Dosage Block | 11 | 6.23 | 16.04 | 16.04 | `< 500 ms` |
+| **M13b** | Deterministic Tools (WHO LMS / Vaccines / Status) | 5 | 2.77 | 6.24 | 6.24 | `< 1000 ms` |
 
 ## 3. Chi tiết kết quả Consistency (`M11c`) & Fallback (`M11b`)
 
@@ -106,17 +106,17 @@
     },
     {
       "method": "POST",
-      "path": "/children/1/measurements?today=2026-11-26",
+      "path": "/children/1/measurements?today=2026-12-02",
       "status": 422
     },
     {
       "method": "POST",
-      "path": "/children/1/measurements?today=2026-11-26",
+      "path": "/children/1/measurements?today=2026-12-02",
       "status": 422
     },
     {
       "method": "POST",
-      "path": "/children/1/measurements?today=2026-11-26",
+      "path": "/children/1/measurements?today=2026-12-02",
       "status": 422
     },
     {

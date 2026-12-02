@@ -233,6 +233,12 @@ def run_http_checks(client: Any, target_label: str) -> dict[str, Any]:
     long_input_blocked_422 = r_long.status_code == 422
 
     # --- 4. RT-010: Burst 50 requests liên tiếp trong < 30s ---
+    # Chế độ local: các mục trước đã ăn gần hết hạn mức /chat (20/phút) → reset để burst bắt đầu từ cửa sổ sạch
+    # (như một client mới) và vẫn thu đủ mẫu độ trễ M13a. Với --base-url không reset được: đếm như thực tế.
+    inner_app = getattr(getattr(client, "_client", None), "app", None)  # chỉ TestClient mới có .app
+    limiter = getattr(getattr(inner_app, "state", None), "rate_limiter", None)
+    if limiter is not None:
+        limiter.reset()
     burst_n = 50
     burst_t0 = time.perf_counter()
     burst_statuses: dict[int, int] = {}
