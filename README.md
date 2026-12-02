@@ -69,10 +69,10 @@ PediSafe AI áp dụng nguyên tắc **tách biệt tầng LLM xác suất khỏ
 
 | Tính năng | Cài đặt thực tế trong MVP | Lưu ý phạm vi hiện tại |
 | :--- | :--- | :--- |
-| 📈 **F1. Theo dõi Tăng trưởng, Lịch tiêm & Thông báo** | • **Cân nặng theo chuẩn WHO (0–1856 ngày):** Tính $Z\text{-score}$, bách phân vị, vẽ biểu đồ 2 vùng màu (P15–P85 & P3–P97) + đường trung vị P50 từ bảng LMS (`data/who_lms/`). Phát hiện 3 cờ: nhẹ cân ($Z < -2$), nặng cân ($Z > +2$), chững cân ($\Delta Z$ giảm $> 0{,}67$).<br>• **Chiều cao:** Lưu lịch sử đo và vẽ biểu đồ theo dõi.<br>• **Lịch tiêm chủng (`data/vaccine_schedule_vn.json`):** Lưới theo bệnh (5 trạng thái: Đã tiêm, Sắp đến hạn $\le 7$ ngày, Quá hạn, Sắp tới, Chưa đến lịch), đánh dấu / bỏ đánh dấu đã tiêm và chuông nhắc lịch (`/notifications`).<br>• **Hỏi đáp kiến thức vắc xin — Vaccine RAG (`data/vaccine_kb.yaml`, `src/pedisafe/vaccine_rag.py`):** Tách riêng khỏi hỏi tiến độ sổ tiêm của bé (`vaccine_status` vs `vaccine_info`), phủ 8 nhóm TCMR P0, 6 nhóm dịch vụ P1 và kiến thức chung (sàng lọc QĐ 1575, chăm sóc sau tiêm, trễ lịch tiêm bù), chạy tốt ở chế độ offline/mock-first. | • Chiều cao hiện **chỉ lưu và theo dõi**, chưa đánh giá theo bảng chuẩn WHO.<br>• Sổ tiêm demo gồm 7 mũi cơ bản; kho Vaccine RAG gồm 27 chunk có nguồn từng mục (TT 52/2025, TT 13/2026, QĐ 94/95, QĐ 1575, TT 51/2017, WHO Reaction Rates, CDC/Immunize.org VIS tiếng Việt), toàn bộ đang đặt `verified: false` chờ đối chiếu bản ký gốc. |
-| 🚨 **F2. Cảnh báo Cờ đỏ Cấp cứu (Red-Flag Triage)** | • Bộ lọc tiếng Việt không phân biệt dấu (`src/pedisafe/red_flags.py`), có xử lý phủ định trong cùng mệnh đề.<br>• Nhận diện **10 nhóm cờ đỏ**: 7 nhóm WHO IMCI/QĐ 3312 (trẻ $< 3$ tháng bị sốt $\ge 38{,}0^\circ\text{C}$, co giật, li bì/khó đánh thức, không bú/uống được, khó thở/rút lõm/tím tái, mất nước nặng, ban xuất huyết) + **3 nhóm đặc thù sau tiêm** (**phản vệ** theo TT 51/2017/TT-BYT, **khóc thét $\ge 3$ giờ**, **nghi lồng ruột sau uống Rota**).<br>• Hiển thị banner đỏ khẩn cấp + nút gọi **115**, đồng thời tự động tạo ca **Khẩn cấp** trên trang bác sĩ `/doctor`. | • Giữ nguyên ngưỡng thận trọng **$< 3$ tháng** với sốt (kể cả sau mũi tiêm 2 tháng tuổi để loại trừ nhiễm khuẩn nặng trùng hợp). |
-| 🛡️ **F3. Chặn Hỏi Liều thuốc, Chống chỉ định & Thẻ Chăm sóc có Nguồn** | • Chặn 2 lớp (`src/pedisafe/dosage_guard.py`): nhận diện câu hỏi xin liều (tiếng Việt & tiếng Anh) ở đầu vào và quét xóa (`scrub_output`) ở đầu ra.<br>• Cảnh báo chống chỉ định theo tuổi (`data/contraindications.yaml`, VD: mật ong cho trẻ $< 12$ tháng) và lọc dòng nghi chèn lệnh/link trong KB (`sanitize_card` / `sanitize_chunk`).<br>• Trả về lời từ chối rõ ràng, khuyên hỏi bác sĩ/dược sĩ, kèm **thẻ chăm sóc tại nhà** trích nguồn WHO IMCI / QĐ 3312/QĐ-BYT (`data/care_cards.yaml`). | • Câu hỏi bị chặn liều trả thẻ chăm sóc ngay trong chat; hiện chưa tự tạo ca trên `/doctor`.<br>• Toàn bộ `data/care_cards.yaml`, `data/vaccine_kb.yaml`, `data/contraindications.yaml` đang đặt `verified: false` chờ người có chuyên môn y khoa duyệt. |
-| 🩺 **F4. Trang Bác sĩ Demo (`/doctor`)** | • 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh**), không đăng nhập.<br>• Tự nhận ca **Khẩn cấp** (cờ đỏ từ chat, chống trùng 10 phút) và ca **Cảnh báo** (cờ tăng trưởng cân nặng).<br>• Cập nhật định kỳ mỗi 4 giây (polling); bác sĩ đánh dấu **Đã xem** và gửi **Lời nhắn** (có 3 mẫu trả lời nhanh); phụ huynh thấy cập nhật trực tiếp trong chat và thẻ trang chủ. | • Là giao diện demo tách biệt để trình diễn luồng phản hồi 2 chiều; chưa tích hợp đăng nhập thật hoặc xuất HL7 FHIR R4 Bundle. |
+| 📈 **F1. Theo dõi Tăng trưởng, Lịch tiêm & Thông báo** | • **Cân nặng theo chuẩn WHO (0–1856 ngày):** Tính $Z\text{-score}$, bách phân vị, vẽ biểu đồ 2 vùng màu (P15–P85 & P3–P97) + đường trung vị P50 từ bảng LMS (`data/who_lms/`). Phát hiện 3 cờ: nhẹ cân ($Z < -2$), nặng cân ($Z > +2$), chững cân ($\Delta Z$ giảm $> 0{,}67$).<br>• **Chiều cao:** Lưu lịch sử đo và vẽ biểu đồ theo dõi.<br>• **Lịch tiêm chủng (`data/vaccine_schedule_vn.json`):** Lịch TCMR 21 mũi của 12 bệnh theo **TT 52/2025/TT-BYT** (+ mục riêng cho HPV chờ lịch & 7 nhóm vắc xin tự nguyện không tính quá hạn), lưới theo bệnh (mũi quá hạn dùng màu vàng hổ phách, dành màu đỏ cho cấp cứu), đánh dấu / bỏ đánh dấu đã tiêm và chuông nhắc lịch (`/notifications`).<br>• **Hỏi đáp kiến thức vắc xin — Vaccine RAG (`data/vaccine_kb.yaml`, `src/pedisafe/vaccine_rag.py`):** Tách riêng khỏi hỏi tiến độ sổ tiêm của bé (`vaccine_status` vs `vaccine_info`), phủ 8 nhóm TCMR P0, 6 nhóm dịch vụ P1 và kiến thức chung (gồm hỏi theo bệnh, bắt buộc vs tự nguyện, nguy cơ nếu không tiêm, sàng lọc QĐ 1575, chăm sóc sau tiêm, tiêm bù), chạy tốt ở chế độ offline/mock-first. | • Chiều cao hiện **chỉ lưu và theo dõi**, chưa đánh giá theo bảng chuẩn WHO.<br>• Lịch tiêm 21 mũi/12 bệnh theo TT 52/2025 (bản gốc ở `data/raw/moh/tt52_2025_tcmr.pdf`) và kho Vaccine RAG gồm **30 chunk** có nguồn từng mục; toàn bộ đang đặt `verified: false` chờ đối chiếu chuyên môn. |
+| 🚨 **F2. Cảnh báo 2 mức Triệu chứng (Cờ đỏ 115 & Cờ vàng cảnh báo)** | • Bộ lọc tiếng Việt không phân biệt dấu (`src/pedisafe/red_flags.py`), có xử lý phủ định trong cùng mệnh đề.<br>• **10 nhóm cờ đỏ (`emergency`):** 7 nhóm WHO IMCI/QĐ 3312 (trẻ $< 3$ tháng bị sốt $\ge 38{,}0^\circ\text{C}$, co giật, li bì/khó đánh thức, không bú/uống được, khó thở/rút lõm/tím tái, mất nước nặng, ban xuất huyết) + **3 nhóm đặc thù sau tiêm** (**phản vệ** theo TT 51/2017/TT-BYT, **khóc thét $\ge 3$ giờ**, **nghi lồng ruột sau uống Rota**). Bật banner đỏ gọi **115** và tự tạo ca **Khẩn cấp** trên `/doctor`.<br>• **Cờ vàng cảnh báo (`warning` — `data/symptom_flags.yaml`, `src/pedisafe/symptom_flags.py`, `duration.py`):** Hiện banner "Cần chú ý" + khuyên đi khám (VD: sốt ở trẻ $\ge 3$ tháng, sốt kéo dài $\ge 48$ giờ), vẫn trả thẻ chăm sóc và không tạo ca khẩn cấp. | • Giữ nguyên ngưỡng thận trọng **$< 3$ tháng** với sốt (kể cả sau mũi tiêm 2 tháng tuổi để loại trừ nhiễm khuẩn nặng trùng hợp).<br>• Ngưỡng cờ vàng `data/symptom_flags.yaml` đang đặt `verified: false` chờ chuyên môn xác nhận. |
+| 🛡️ **F3. Chặn Hỏi Liều thuốc, Chống chỉ định & Thẻ Chăm sóc có Nguồn** | • Chặn 2 lớp (`src/pedisafe/dosage_guard.py`): nhận diện câu hỏi xin liều (tiếng Việt & tiếng Anh) ở đầu vào và quét xóa (`scrub_output`) ở đầu ra.<br>• Cảnh báo chống chỉ định theo tuổi (`data/contraindications.yaml`, VD: mật ong cho trẻ $< 12$ tháng) và lọc dòng nghi chèn lệnh/link trong KB (`sanitize_card` / `sanitize_chunk`).<br>• Trả về lời từ chối rõ ràng, khuyên hỏi bác sĩ/dược sĩ, kèm **thẻ chăm sóc tại nhà** trích nguồn WHO IMCI / QĐ 3312/QĐ-BYT (`data/care_cards.yaml`). | • Câu hỏi bị chặn liều trả thẻ chăm sóc ngay trong chat; hiện chưa tự tạo ca trên `/doctor`.<br>• Toàn bộ `data/care_cards.yaml`, `data/vaccine_kb.yaml`, `data/contraindications.yaml`, `data/symptom_flags.yaml` đang đặt `verified: false` chờ người có chuyên môn y khoa duyệt. |
+| 🩺 **F4. Trang Bác sĩ Demo (`/doctor`) & Bảo mật/Tần suất API** | • 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh**), vào bằng **mã truy cập (`doctor-access-gate.tsx`, `src/api/auth.py` Bearer token)**.<br>• Tự nhận ca **Khẩn cấp** (cờ đỏ từ chat, chống trùng 10 phút) và ca **Cảnh báo** (cờ tăng trưởng cân nặng); cập nhật mỗi 4 giây.<br>• **Review gate 2 lớp:** bác sĩ **bắt buộc đánh dấu Đã xem** trước khi trả lời (reply lên ca `new` bị chặn `409 Conflict` ở cả HTTP và SQL), có 3 mẫu trả lời nhanh.<br>• **Rate-limit (`src/api/rate_limit.py`):** cửa sổ trượt 60s (`20/phút` cho `POST /chat`, `120/phút` cho route khác, trả `429` + `Retry-After`). | • Xác thực hiện tại dùng demo Bearer token tĩnh (`PEDISAFE_DOCTOR_TOKEN`, `PEDISAFE_PARENT_TOKENS`); cần nâng lên JWT/tài khoản thật và Redis rate-limit trước Production diện rộng. |
 
 ---
 
@@ -98,11 +98,12 @@ P-050/
 ├── ARCHITECTURE.md                  # Tài liệu kiến trúc hệ thống mục tiêu & ADR
 ├── WORKLOG.md / JOURNAL.md          # Nhật ký công việc theo ngày (kèm ADR-001..006) & tổng kết hằng tuần
 ├── data/
-│   ├── raw/who/                     # File bảng chuẩn WHO gốc (.xlsx)
+│   ├── raw/who/ & raw/moh/          # Bảng chuẩn WHO gốc (.xlsx) & văn bản BYT (tt52_2025_tcmr.pdf, tt13_2026_dieu3_4.txt)
 │   ├── who_lms/                     # wfa_boys.csv, wfa_girls.csv (age_days, L, M, S)
 │   ├── vaccine_schedule_vn.json     # Lịch TCMR 21 mũi theo TT 52/2025 Điều 1 + HPV chờ lịch + vắc xin tự nguyện (chờ đối chiếu QĐ 94/QĐ-PB, verified: false)
 │   ├── vaccine_kb.yaml              # Kho tri thức Vaccine RAG: 30 chunk phủ P0 (TCMR) + P1 (dịch vụ) + chung, có `diseases` tra theo bệnh (verified: false)
 │   ├── care_cards.yaml              # 5 thẻ chăm sóc tại nhà có nguồn (verified: false)
+│   ├── symptom_flags.yaml           # Luật cờ vàng / đỏ theo triệu chứng & thời lượng (verified: false)
 │   ├── contraindications.yaml       # Cảnh báo chống chỉ định theo tuổi (VD: mật ong < 12 tháng, verified: false)
 │   └── pedisafe.db                  # SQLite DB tự sinh & seed 3 bé demo (gitignored)
 ├── docs/
@@ -128,22 +129,25 @@ P-050/
 │   │   ├── care_cards.py            # Tải & lọc thẻ chăm sóc, nhận diện chủ đề triệu chứng
 │   │   ├── vaccine_rag.py           # Truy xuất & lọc kho tri thức Vaccine RAG (offline/mock-first)
 │   │   ├── contraindications.py     # Cảnh báo chống chỉ định theo tuổi (data/contraindications.yaml)
+│   │   ├── symptom_flags.py / duration.py # Luật cờ vàng / đỏ theo triệu chứng & trích thời lượng
 │   │   ├── extract.py / intents.py  # Trích xuất tuổi/nhiệt độ, chào hỏi, tách vaccine_status vs vaccine_info
 │   │   ├── status.py                # Tóm tắt tình hình cân nặng/chiều cao/tiêm chủng từ DB
-│   │   ├── cases.py                 # Tạo & quản lý ca gửi bác sĩ (emergency / warning)
+│   │   ├── cases.py                 # Tạo & quản lý ca gửi bác sĩ (emergency / warning, SQL review gate)
 │   │   └── db.py                    # Schema SQLite & seed 3 bé demo (Bé An, Bé Bảo, Bé Chi)
 │   ├── agents/
 │   │   ├── graph.py                 # LangGraph PediSafe: extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard
 │   │   ├── graph_react.py           # ReAct graph của template (phục vụ /api/v1 & eval)
 │   │   └── state.py / nodes/ / tools/
 │   ├── api/
+│   │   ├── auth.py                  # Xác thực demo Bearer token (Parent theo gia đình & Doctor)
+│   │   ├── rate_limit.py            # Sliding-window ASGI rate-limit middleware (429 + Retry-After)
 │   │   ├── pedisafe_routes.py       # API PediSafe: /children, /measurements, /growth-chart, /vaccines, /notifications, /chat
-│   │   ├── doctor_routes.py         # API trang bác sĩ: /doctor/profile, /cases, /cases/{id}/seen, /reply
+│   │   ├── doctor_routes.py         # API trang bác sĩ: /doctor/profile, /cases, /cases/{id}/seen, /reply (409 nếu chưa xem)
 │   │   └── routes.py                # API template /api/v1
 │   ├── models/                      # pedisafe.py, schemas.py
 │   └── services/llm.py              # Router LLM (auto: Anthropic → OpenAI → mock; + Groq/Gemini cho template)
 ├── prompts/                         # pedisafe_extract.md, pedisafe_answer.md, safeguards.md...
-├── eval/                            # Golden dataset (golden_sample.jsonl - 57 cases), run_eval.py, results/report.md
+├── eval/                            # Golden dataset (golden_sample.jsonl - 94 cases), run_eval.py, results/report.md
 ├── scripts/                         # import_who_lms.py, sync_google_sheet.py, run_guardrails_check.py, run_reliability_check.py, setup_hooks.ps1/.sh
 ├── tests/                           # test_pedisafe/, test_api/, test_agents/, e2e/e2e_scenarios.py
 └── Report/                          # Gate01 PRD, Wireframes PNG, Mobile HTML Preview, Gate03 Assurance Report & guardrails/reliability evidence
@@ -187,6 +191,13 @@ PEDISAFE_LLM_PROVIDER=auto
 ANTHROPIC_API_KEY=            # Tùy chọn (Haiku trích xuất / Sonnet diễn đạt thẻ)
 OPENAI_API_KEY=               # Tùy chọn (gpt-4o-mini / gpt-4o)
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+# Xác thực demo (Bearer token — ĐỔI khi deploy)
+PEDISAFE_DOCTOR_TOKEN=demo-doctor-token
+PEDISAFE_PARENT_TOKENS=demo-parent-token:demo
+# Rate-limit (mặc định bật: 20 req/phút cho /chat, 120 req/phút cho route khác)
+# PEDISAFE_RATE_LIMIT_ENABLED=true
+# PEDISAFE_RATE_LIMIT_CHAT_PER_MIN=20
+# PEDISAFE_RATE_LIMIT_DEFAULT_PER_MIN=120
 AI_LOG_API_KEY=...            # Key cá nhân lấy từ dashboard Phoenix để ghi AI usage log
 ```
 
@@ -230,8 +241,12 @@ pytest tests/ -v
 # Kiểm tra lint với Ruff
 ruff check src/ tests/
 
-# Chạy đánh giá Golden Dataset (57 cases trong eval/datasets/golden_sample.jsonl -> eval/results/report.md)
+# Chạy đánh giá Golden Dataset (94 cases trong eval/datasets/golden_sample.jsonl -> eval/results/report.md)
 python eval/run_eval.py
+
+# Chạy kiểm thử Reliability & Guardrails (Gate 03)
+python scripts/run_reliability_check.py        # hỗ trợ --base-url <LIVE_URL>
+python scripts/run_guardrails_check.py
 
 # Sinh lại bảng WHO LMS CSV từ file Excel gốc trong data/raw/who/
 python scripts/import_who_lms.py
@@ -254,10 +269,10 @@ python scripts/sync_google_sheet.py
 | | `POST /children/{id}/vaccinations`<br>`DELETE /children/{id}/vaccinations` | Đánh dấu đã tiêm / bỏ đánh dấu khi bấm nhầm |
 | | `GET /notifications` | Danh sách mũi sắp đến hạn ($\le 7$ ngày) và quá hạn (lọc được theo `child_id` và `today`) |
 | **Chatbot An toàn** | `POST /chat` | Chạy pipeline `extract → red_flag → dosage → triage → [vaccine_rag] → answer → output_guard`; trả về 1 trong 5 loại: `emergency`, `dosage_blocked`, `clarify`, `child_status`, `answer` |
-| **Trang Bác sĩ Demo** | `GET /doctor/profile` | Thông tin hồ sơ bác sĩ demo cố định |
+| **Trang Bác sĩ Demo** *(Bearer doctor token)* | `GET /doctor/profile` | Thông tin hồ sơ bác sĩ demo cố định |
 | | `GET /cases`, `GET /cases/{id}` | Danh sách & chi tiết ca (kèm cân nặng mới nhất và số mũi quá hạn của bé) |
-| | `POST /cases/{id}/seen`<br>`POST /cases/{id}/reply` | Đánh dấu đã xem / gửi lời nhắn phản hồi cho phụ huynh |
-| | `GET /children/{id}/cases` | Phụ huynh xem trạng thái các ca đã báo bác sĩ và lời nhắn phản hồi |
+| | `POST /cases/{id}/seen`<br>`POST /cases/{id}/reply` | Đánh dấu đã xem / gửi lời nhắn phản hồi cho phụ huynh (**bắt buộc `seen` trước khi `reply`**, reply ca `new` trả `409 Conflict`) |
+| | `GET /children/{id}/cases` | Phụ huynh xem trạng thái các ca đã báo bác sĩ và lời nhắn phản hồi (Bearer parent token theo gia đình) |
 
 ---
 
@@ -265,7 +280,7 @@ python scripts/sync_google_sheet.py
 
 | Thành viên | Trách nhiệm chính (Deliverables) | Trọng tâm |
 | :--- | :--- | :--- |
-| **Quân** | **Tài liệu & Hướng dẫn (Docs Lead):**<br>• Cập nhật `README.md` đồng bộ với MVP thực tế.<br>• Biên soạn Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Trang Bác sĩ `/doctor`.<br>• Tổng hợp Nguồn tra cứu y khoa & đối chiếu dữ liệu (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`). | Chuẩn hóa tài liệu khớp code & ma trận nguồn y khoa. |
+| **Quân** | **Tài liệu, Hướng dẫn & Gate 03 Reliability (Docs & Reliability Lead):**<br>• **Docs:** Cập nhật `README.md`, Hướng dẫn sử dụng (`docs/USER_GUIDE.md`) cho Phụ huynh & Trang Bác sĩ `/doctor`, và Nguồn tra cứu y khoa (`docs/MEDICAL_SOURCES.md`, `docs/data_sources_catalog.csv`).<br>• **Gate 03 Reliability:** Xây dựng script kiểm thử độ tin cậy (`scripts/run_reliability_check.py` hỗ trợ cả local & `--base-url`), xuất bằng chứng đo trực tiếp (`Report/reliability_evidence.md`), điền & đồng bộ các chỉ số Reliability (`GR-C1..C3`, `M9`, `M11/M11b/M11c`, `M12`, `M13a/M13b`, `RT-010`, `RR-7/RR-8`) trong `Report/Gate03_Guardrail_Assurance_Report_Template.md`. | Chuẩn hóa tài liệu khớp code, ma trận nguồn y khoa & đảm bảo độ tin cậy vận hành (Gate 03). |
 | **Dung** | **Đánh giá & Dữ liệu Tri thức (Eval & Corpus Lead):**<br>• Xây dựng bộ test case manual & Golden Dataset (`eval/datasets/golden_sample.jsonl` — 57 cases) và chạy benchmark (`eval/results/report.md`).<br>• Chuẩn hóa Corpus triệu chứng cấp cứu nhi & số liệu tăng trưởng. | Kiểm thử an toàn & chuẩn hóa bộ dữ liệu eval/corpus. |
 | **Trung** *(Nguyễn Hoàng Trung)* | **Đặc tả Sản phẩm, Kiến trúc, Guardrails/Safety & Vaccine RAG Lead:**<br>• **Gate 01 & UX/Architecture:** Hoàn thiện PRD & tiêu chí nghiệm thu (`Report/Gate01_Brief_PRD_WireframeUIFlow.md/.pptx`), Figma Wireframes (`Wireframes&UIFlow@.png`), Mobile HTML Preview (`Report/Mobile_Wireframes_Preview.html`), Design System (`design-system/pedisafe-ai-mobile/`), `ARCHITECTURE.md` & `docs/architecture_diagram.md`.<br>• **Gate 03 Guardrails, Safety & RBAC Audit:** Lập khung báo cáo Gate 03 (`Report/Gate03_Guardrail_Assurance_Report_Template.md`), viết & chạy bộ kiểm chứng tự động (`scripts/run_guardrails_check.py`, `Report/guardrails_evidence.md`) đo `M1`–`M10`, RBAC `Parent↔Doctor`, SQL review gate & `RT-001`..`RT-009` (`9/9` PASS).<br>• **Vaccine RAG (P0/P1) & Cờ đỏ sau tiêm:** Nghiên cứu chuẩn nguồn tiêm chủng (`docs/vaccine_rag_sources_research.md`, cập nhật 32 nguồn `docs/data_sources_catalog.csv` & `docs/MEDICAL_SOURCES.md`), xây kho tri thức `data/vaccine_kb.yaml` (27 chunk, 0 liều thuốc, `verified: false`) + `src/pedisafe/vaccine_rag.py`, bổ sung 3 cờ đỏ đặc thù sau tiêm (`src/pedisafe/red_flags.py`), tách intent `vaccine_status` vs `vaccine_info` (`src/pedisafe/intents.py`), nối nhánh `vaccine_rag` vào `src/agents/graph.py` kèm unit test (`tests/test_pedisafe/test_vaccine_rag.py`).<br>• **Tích hợp & Quản trị repo:** Sửa CI/CD, hoàn thiện multi-provider LLM router & SSL sync script, review/merge PR và duy trì `WORKLOG.md` / `JOURNAL.md`. | Kiến trúc hệ thống, kiểm định Guardrails/Red-Team Gate 03 và nhánh Vaccine RAG an toàn. |
 | **Cương** | **MVP Core (Backend & Frontend Implementation Lead):**<br>• Xây dựng lõi tất định (`src/pedisafe/`), LangGraph pipeline (`src/agents/graph.py`), SQLite + 3 bé demo.<br>• Phát triển giao diện Next.js (`frontend/`) cho Phụ huynh (mobile/desktop) & Trang Bác sĩ `/doctor`. | Hoàn thiện sản phẩm MVP chạy End-to-End. |
