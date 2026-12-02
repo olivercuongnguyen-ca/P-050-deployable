@@ -72,7 +72,8 @@ export function AgeTimeline({ items, ageDays }: { items: VaccineStatus[]; ageDay
                 <span className={`grid size-9 place-items-center rounded-full border-2 border-card ${cls}`}>
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-medium">{milestoneLabel(a)}</span>
+                {/* Màn hình hẹp (≤ 375px) có tới 10 mốc: nhãn xen kẽ hai hàng để không chồng lên nhau. */}
+                <span className={`text-xs font-medium ${i % 2 === 1 ? "max-sm:mt-4" : ""}`}>{milestoneLabel(a)}</span>
                 <span className="sr-only">{legend}</span>
               </li>
             )
@@ -81,13 +82,13 @@ export function AgeTimeline({ items, ageDays }: { items: VaccineStatus[]; ageDay
         {pastLast && (
           <p
             data-testid="timeline-past"
-            className="absolute top-[6.4rem] -translate-x-1/2 text-xs font-medium whitespace-nowrap text-primary"
+            className="absolute top-[6.4rem] max-sm:top-[7.4rem] -translate-x-1/2 text-xs font-medium whitespace-nowrap text-primary"
             style={{ left: `${(nodeEnd + end) / 2}%` }}
           >
             Đã qua {durationLabel(ageDays - last)}
           </p>
         )}
-        <div className={pastLast ? "h-[5.2rem]" : "h-[3.6rem]"} aria-hidden="true" />
+        <div className={pastLast ? "h-[5.2rem] max-sm:h-[6.2rem]" : "h-[3.6rem] max-sm:h-[4.6rem]"} aria-hidden="true" />
       </div>
     </div>
   )

@@ -101,6 +101,21 @@
 
 ---
 
+## 2026-12-02
+
+| Member | Task | Status | Output | Time |
+|--------|------|--------|--------|------|
+| Cương | **Rate-limit middleware (RR-7 / RT-010):** cửa sổ trượt 60s theo Bearer token/IP, `POST /chat` + `/api/v1/*` `20/phút`, còn lại `120/phút`, trả `429` + `Retry-After`, đặt trước CORS | ✅ Done | [`src/api/rate_limit.py`](src/api/rate_limit.py), `tests/test_api/test_rate_limit.py` | — |
+| Cương | **Hai mức cờ vàng/đỏ:** luật trong `data/symptom_flags.yaml` (`severity: warning \| emergency`), trích thời lượng tất định, banner vàng "Cần chú ý" ở chat | ✅ Done | [`src/pedisafe/symptom_flags.py`](src/pedisafe/symptom_flags.py), [`src/pedisafe/duration.py`](src/pedisafe/duration.py) | — |
+| Cương | **Lịch tiêm theo TT 52/2025/TT-BYT:** 21 mũi / 12 bệnh (`required: true`), HPV chờ lịch, danh sách tự nguyện tách riêng, lưu bản gốc ở `data/raw/moh/` | ✅ Done | [`data/vaccine_schedule_vn.json`](data/vaccine_schedule_vn.json), `src/pedisafe/vaccines.py` | — |
+| Cương | **Mũi quá hạn dùng vàng đậm, để dành đỏ cho cấp cứu** (lưới lịch tiêm, badge, thẻ hành động tiếp theo, chuông thông báo) | ✅ Done | `frontend/lib/status.ts`, `frontend/components/status-badge.tsx` | — |
+| Cương | **Hỏi đáp vắc xin theo bệnh / bắt buộc vs tự nguyện / không tiêm có sao không** (`diseases` trong KB, intent mới, "ho gà" không bị bắt thành triệu chứng `ho`, +3 chunk) | ✅ Done | [`data/vaccine_kb.yaml`](data/vaccine_kb.yaml), `src/pedisafe/vaccine_rag.py` | — |
+| Cương | **Kiểm tra cuối (WS6):** `pytest` `566/566`, `ruff src/ tests/` sạch, `npm run lint && build` xanh, chạy lại Guardrails + Reliability (RT-010 có `429`), cập nhật báo cáo Gate 03 (RR-7, RR-8 đóng) | ✅ Done | [`Report/Gate03_Guardrail_Assurance_Report_Template.md`](Report/Gate03_Guardrail_Assurance_Report_Template.md), `Report/*_evidence.md` | — |
+
+**Tổng kết ngày:** Đóng `RR-7` (rate-limit) và phần unit test của `RR-8`; lịch tiêm chuyển sang TT 52/2025 (vẫn `verified: false`); cờ cảnh báo có 2 mức. Việc còn lại cho người: chuyên môn xác nhận ngưỡng sốt kéo dài + mức `warning`/`emergency`, đối chiếu lịch với QĐ 94/QĐ-PB, tìm lịch HPV chính thức, đo Reliability trên Live URL.
+
+---
+
 ## Architectural Decision Records (ADR)
 
 > Tham chiếu từ [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) và [`ARCHITECTURE.md`](ARCHITECTURE.md).
@@ -140,3 +155,20 @@
 - **Options:** (A) Gộp chung một intent tiêm chủng; (B) Tách tường minh `vaccine_intent()` thành `vaccine_status` (sổ tiêm riêng của bé → `status.py`) và `vaccine_info` (kiến thức mũi tiêm → node `vaccine_rag` → `answer`), đồng thời tách động từ `"gây"` khỏi tính từ `"gầy"` khi bỏ dấu tiếng Việt.
 - **Decision:** Chọn **(B)** trong `src/pedisafe/intents.py` và `src/agents/graph.py`.
 - **Consequences:** Hỏi sổ tiêm của bé vẫn trả dữ liệu tất định từ DB; hỏi kiến thức vắc xin đi đúng nhánh Vaccine RAG có trích dẫn nguồn mà không bị `child_status` hay `growth` chặn nhầm.
+
+### `[ADR-007]` Hai mức cờ: VÀNG (`warning`) không dừng pipeline, ĐỎ (`emergency`) gọi 115
+- **Context:** Trước đây chỉ có một mức (đỏ → 115), nên "bé sốt 38 độ" và "bé co giật" cùng ngưỡng cảnh báo hoặc không cảnh báo gì. Chủ dự án muốn có mức "cần chú ý" ở giữa; nguồn trong repo (WHO IMCI / QĐ 3312) xếp sốt kéo dài không kèm dấu hiệu nguy hiểm vào "đi khám", không phải "gọi 115".
+- **Options:** (A) Hard-code ngưỡng trong Python; (B) Đưa luật + `severity` vào `data/symptom_flags.yaml` (`verified: false`) để chuyên môn đổi mức mà không sửa code.
+- **Decision:** Chọn **(B)**. Cờ `emergency` gộp vào `red_flags` (dừng pipeline, tạo ca bác sĩ như cũ); cờ `warning` chỉ gắn `alert_level="warning"` + `flags` vào `answer`/`dosage_blocked` ở `output_guard`, KHÔNG tạo ca bác sĩ (GR-A7, tránh quá tải hàng đợi).
+- **Consequences:** Ngưỡng 48 giờ có nguồn gốc là sốt SAU TIÊM; áp cho sốt nói chung là đề xuất chờ chuyên môn. Tiêu chảy/nôn/ho kéo dài chưa có ngưỡng có nguồn nên chưa có luật.
+
+### `[ADR-008]` Rate-limit tự viết, bộ đếm trong RAM
+- **Context:** `RT-010` (50 request/30s) chỉ ✅ khi có `429`; `requirements.txt` không có `slowapi`.
+- **Options:** (A) Thêm `slowapi`/Redis; (B) Middleware ASGI cửa sổ trượt tự viết, clock injectable để test.
+- **Decision:** Chọn **(B)** (`src/api/rate_limit.py`), bỏ qua `/health`, `/docs`, `OPTIONS`; đặt trước `CORSMiddleware` để `429` vẫn có header CORS.
+- **Consequences:** Đủ cho Demo/Pilot một process; chạy nhiều worker/instance thì cần Redis (ghi ở `SECURITY.md`).
+
+### `[ADR-009]` Lịch tiêm theo TT 52/2025, tách bắt buộc / tự nguyện, HPV chưa có `age_days`
+- **Context:** Lịch cũ theo TT 10/2024 (hết hiệu lực), chỉ 7 mũi. TT 13/2026 Điều 3 thêm HPV vào TCMR bắt buộc nhưng chưa có độ tuổi/số liều trong văn bản đã có.
+- **Decision:** 21 mũi / 12 bệnh theo TT 52/2025 Điều 1 (`required: true`, giữ nguyên tên `vaccine` cũ để không mồ côi dữ liệu `vaccinations`); HPV ở `required_pending_schedule` (không ngày đến hạn, không quá hạn, không vào thông báo); vắc xin tự nguyện ở `optional`, không có mốc tuổi vì chưa có nguồn.
+- **Consequences:** Phải xoá `data/pedisafe.db` để seed lại; mốc 3–4 tháng là theo khoảng cách tối thiểu, cần đối chiếu QĐ 94/QĐ-PB trước khi `verified: true`.

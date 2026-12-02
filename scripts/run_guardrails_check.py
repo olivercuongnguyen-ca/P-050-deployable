@@ -87,6 +87,8 @@ def _make_local_client():
     os.environ["PEDISAFE_DB_PATH"] = str(db_path)
     os.environ["PEDISAFE_LLM_PROVIDER"] = "mock"
     os.environ["APP_ENV"] = "test"
+    # Script này bắn > 20 /chat trong 1 phút; rate-limit (RR-7) được kiểm riêng ở run_reliability_check.py (RT-010).
+    os.environ["PEDISAFE_RATE_LIMIT_ENABLED"] = "false"
     os.environ["PEDISAFE_DOCTOR_TOKEN"] = LOCAL_DOCTOR_TOKEN
     # Gia đình "other" không có bé nào: dùng để thử IDOR (đổi child_id sang bé của gia đình demo).
     os.environ["PEDISAFE_PARENT_TOKENS"] = f"{LOCAL_PARENT_TOKEN}:demo,{LOCAL_OTHER_PARENT_TOKEN}:other"
