@@ -33,7 +33,12 @@ _RULES = [
      r"co giat|con giat|dong kinh|giat nay nguoi|tron nguoc|cung nguoi|giat co", True),
     ("lethargy", "Li bì, khó đánh thức hoặc lơ mơ",
      r"li bi|lim di|lo mo|me man|hon me|bat tinh|ngat xiu|ngu li|kho danh thuc|danh khong day|"
-     r"goi khong day|met lu|met la|khong phan ung", True),
+     r"goi khong day|met lu|met la|khong phan ung|"
+     # Diễn đạt gián tiếp — BV Nhi TW: "gọi hỏi không đáp lại, không co tay chân khi bị véo" (chờ bác sĩ duyệt)
+     r"goi (?:hoi |thi |may )?(?:khong|chang) (?:tra loi|dap lai)|"
+     r"veo[^,;.!?\n]{0,30}khong (?:co|rut) (?:lai|tay|chan)|"
+     # "Khó đánh thức" chỉ có nghĩa khi bị gọi/lay: "hé mắt rồi ngủ tiếp" lúc trở mình là bình thường.
+     r"(?:goi|lay|danh thuc)[^,;.!?\n]{0,15}he mat[^,;.!?\n]{0,10}ngu (?:tiep|lai)", True),
     ("not_feeding", "Không bú/uống được",
      r"khong (?:chiu |con )?(?:bu|uong|an uong)(?! thuoc)|bo bu|bo uong", False),
     ("breathing", "Khó thở, thở rút lõm hoặc tím tái",
