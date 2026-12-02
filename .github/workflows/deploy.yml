@@ -1,0 +1,47 @@
+name: Deploy
+
+# Chạy trên self-hosted runner (container Docker trên máy). Chỉ deploy khi CI xanh.
+# Secrets cần có (Settings → Secrets and variables → Actions):
+#   RAILWAY_TOKEN   — Project token (Railway → p050 → Settings → Tokens, environment production)
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID — xem docs/DEPLOY.md
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  backend:
+    name: Backend → Railway
+    needs: ci
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: npx --yes @railway/cli@4 up --ci --service p050
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+  frontend:
+    name: Frontend → Vercel
+    needs: ci
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      # NEXT_PUBLIC_* được nhúng lúc build → `vercel pull` lấy biến môi trường production của project.
+      - run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+      - run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"

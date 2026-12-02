@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main]
+  workflow_call: # deploy.yml gọi lại CI trước khi deploy
 
 jobs:
   lint-and-test:
