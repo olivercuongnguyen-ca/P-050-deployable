@@ -14,7 +14,7 @@ export const STATUS_UI: Record<
     short: (d) => (d === 0 ? "Hôm nay" : `Còn ${d} ngày`),
     legend: "Sắp đến hạn (trong 7 ngày)",
   },
-  overdue: { Icon: TriangleAlert, cls: "bg-destructive text-white", short: () => "Quá hạn", legend: "Quá hạn" },
+  overdue: { Icon: TriangleAlert, cls: "bg-warning-strong text-warning-strong-foreground", short: () => "Quá hạn", legend: "Quá hạn" },
   upcoming: { Icon: Calendar, cls: "border border-dashed bg-muted text-muted-foreground", short: (d) => `Còn ${d} ngày`, legend: "Chưa đến lịch" },
 }
 

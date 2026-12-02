@@ -6,7 +6,7 @@ chỉnh tay ở các điểm ghi "Lệch so với gợi ý". Stack: Next.js App 
 ## Nguyên tắc
 - **Bình tĩnh, đáng tin, không gây hoảng**: nền xanh ngọc rất nhạt, thẻ trắng viền mảnh, ít bóng, chuyển động tối thiểu.
 - **Mobile-first** (375px trước), nội dung chính một cột; từ `lg` hai cột (Tiêm chủng | Tăng trưởng). Không cuộn ngang.
-- **Màu không bao giờ là tín hiệu duy nhất**: mọi trạng thái có icon + chữ (Đã tiêm ✓, Sắp đến hạn ⏰, Quá hạn ⚠).
+- **Màu không bao giờ là tín hiệu duy nhất**: mọi trạng thái có icon + chữ (Đã tiêm ✓, Sắp đến hạn ⏰, Quá hạn ⚠ (vàng đậm)).
 - **Một hành động chính mỗi màn hình**; cấp cứu là ngoại lệ duy nhất được dùng màu đỏ đặc + nút Gọi 115.
 - Số liệu y khoa luôn có **nguồn**; câu trả lời luôn kèm disclaimer.
 
@@ -26,9 +26,10 @@ chỉnh tay ở các điểm ghi "Lệch so với gợi ý". Stack: Next.js App 
 | `primary` / `primary-foreground` | `#0E7490` / `#FFFFFF` | nút chính, liên kết, điểm của bé trên biểu đồ |
 | `muted-foreground` | `#4B6572` | chữ phụ (≥ 5:1 trên nền và thẻ) |
 | `border` / `input` | `#CFE3EA` | viền thẻ, ô nhập |
-| `destructive` | `#B91C1C` | cờ đỏ / quá hạn (chữ trắng 6,5:1) |
+| `destructive` | `#B91C1C` | **chỉ dành cho cấp cứu**: cờ đỏ / gọi 115, lỗi, ca khẩn cấp (chữ trắng 6,5:1) |
 | `success` | `#047857` | đã tiêm |
 | `warning` (+ `warning-soft`) | `#92400E` trên `#FEF3C7` | sắp đến hạn, cảnh báo tăng trưởng (7:1) |
+| `warning-strong` (+ `-foreground`) | `#422006` trên `#F59E0B` (tối: `#1C1917` trên `#FBBF24`) | **quá hạn** tiêm: vàng đậm, tách khỏi "sắp đến hạn" (vàng nhạt) mà không dùng đỏ (≈ 6,8:1 sáng, ≈ 10:1 tối) |
 
 Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; kiểm tra tương phản riêng khi bật.
 
@@ -48,8 +49,8 @@ Chế độ tối: bộ token `.dark` có sẵn nhưng chưa có nút chuyển; 
 - **Máy tính (≥ 768px)**: hàng điều hướng **trên**, dưới logo (Trang chủ · Tiêm chủng · Tăng trưởng · Hồ sơ) + **bong bóng chat nổi** góc phải dưới; không có thanh dưới.
 - **Header (mọi trang)**: chip **Chế độ demo** (trái) | **PediSafe ở giữa, bấm vào là về trang chủ** | chuông nhắc lịch **của bé đang xem** + **ảnh đại diện bé** (phải). Chạm ảnh đại diện mở danh sách hồ sơ để chọn bé (có dấu ✓ ở bé đang xem). Không đặt nút Cấp cứu ở đầu trang; số 115 nằm ở ô lối tắt trang chủ và trong khung chat khi có dấu hiệu nguy hiểm.
 - **Nền & khung giữa**: nền trang có ba vệt xanh ngọc rất nhạt; trên máy tính nội dung nằm trong một khung bo tròn mờ trắng để phần giữa không trống. Trang chủ mở đầu bằng **thẻ chào** màu `primary` ("Xin chào ba mẹ của Bé An", giới tính · tuổi).
-- **Trang chủ**: (1) **Thẻ "Cần chú ý · N mục"** gom việc tiêm chủng (quá hạn, sắp đến hạn) và cảnh báo cân nặng; màu theo mức (đỏ / vàng / xanh "Mọi thứ đang ổn"), có "Xem chi tiết" (đã bỏ tiêu đề "Việc cần làm" cũ) — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Hai ô chỉ số**: Cân nặng (số lớn + nhãn Bình thường / Cần theo dõi / Nên khám) và Chiều cao (đã lưu; chưa đánh giá theo chuẩn WHO), kèm mức thay đổi so với lần đo trước và kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
-- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Có 5 kiểu ô: **Đã tiêm** (kèm ngày tiêm) · **Sắp đến hạn** (vàng) · **Quá hạn** (đỏ) · **Sắp tới** (xanh dương, mũi kế tiếp của bệnh đó, ghi "N ngày nữa") · **Chưa đến lịch** (nét đứt, xám); mũi không tồn tại hiện "—". Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
+- **Trang chủ**: (1) **Thẻ "Cần chú ý · N mục"** gom việc tiêm chủng (quá hạn, sắp đến hạn) và cảnh báo cân nặng; màu theo mức (đỏ chỉ khi cân nặng cần khám / vàng / xanh "Mọi thứ đang ổn"), có "Xem chi tiết" (đã bỏ tiêu đề "Việc cần làm" cũ) — câu nói rõ việc tiếp theo, màu theo mức khẩn; (2) **Hai ô chỉ số**: Cân nặng (số lớn + nhãn Bình thường / Cần theo dõi / Nên khám) và Chiều cao (đã lưu; chưa đánh giá theo chuẩn WHO), kèm mức thay đổi so với lần đo trước và kết luận bằng lời thường. Không có ô lối tắt (thanh điều hướng đã ở trên cùng) và không có câu "N trong 100 bé"; chân trang có liên kết gọi 115.
+- **Tiêm chủng**: **dòng thời gian theo tuổi** (có nhãn, "Bé ở đây"; khi bé đã qua mốc cuối, đường kéo dài thêm đoạn nét đứt — càng lớn hơn mốc cuối càng dài — kèm "Đã qua 2 năm 3 tháng") + **lưới theo bệnh**: hàng = bệnh được phòng (không phải tên vắc xin), cột = Mũi 1/2/3, mỗi ô = icon + chữ trạng thái. Có 5 kiểu ô: **Đã tiêm** (kèm ngày tiêm) · **Sắp đến hạn** (vàng) · **Quá hạn** (vàng đậm) · **Sắp tới** (xanh dương, mũi kế tiếp của bệnh đó, ghi "N ngày nữa") · **Chưa đến lịch** (nét đứt, xám); mũi không tồn tại hiện "—". Chạm một ô mở **bảng chi tiết** (Phòng bệnh, ngày dự kiến, nút "Bé đã tiêm mũi này rồi", và "Bỏ đánh dấu" khi bấm nhầm).
 - **Tăng trưởng**: hai ô chỉ số + tóm tắt bằng lời; chuyển qua lại **Cân nặng / Chiều cao** (chiều cao: biểu đồ đường + bảng, chưa có vùng chuẩn WHO nên không kết luận); form nhập cân nặng và/hoặc chiều cao; tóm tắt bằng lời → biểu đồ **hai vùng màu** thay cho 5 đường (70 và 94 trong 100 bé) + đường giữa → form thêm số đo → bảng chi tiết (có Z, bách phân vị cho người cần).
 - **Chat** (bong bóng nổi; chạm để mở; trên điện thoại là cửa sổ kéo lên từ dưới, trên máy tính là hộp 420×640 góc phải; cuộc trò chuyện được giữ khi đóng/mở): Chat mở đầu bằng **lời chào của trợ lý** trong bong bóng bên trái ("Xin chào ba mẹ của Bé An! Mình là trợ lý PediSafe…"), không có đoạn hướng dẫn. Kết quả có 5 loại: `emergency` = banner đỏ đặc `role="alert"` + nút Gọi 115; `dosage_blocked` = thẻ "Không đưa liều" + các bước + nguồn; `answer` = tin nhắn + nguồn + disclaimer; `clarify` = bong bóng hỏi lại + nút chọn nhanh (khi thiếu thông tin hoặc chỉ là lời chào); `child_status` = thẻ "Tình hình của Bé X" cho câu hỏi "cân nặng/tiêm chủng của bé có ổn không", mỗi mục có màu theo mức, lời giải thích và nút đi tới trang chi tiết.
 
@@ -65,7 +66,7 @@ Vai trò thứ hai, **tách hẳn khỏi giao diện phụ huynh** (layout riên
 - Nói về **bệnh**, không nói tên vắc xin ("Bại liệt", "5 bệnh: bạch hầu, ho gà…").
 - Mô tả mức độ bằng lời, giấu Z/bách phân vị/P3–P97 vào bảng chi tiết. Không dùng câu "nặng hơn N trong 100 bé" vì nghe không tự nhiên.
 - Tuổi viết như người nói: dưới 1 tuổi "1 tháng 25 ngày", 1–3 tuổi "14 tháng", từ 3 tuổi "3 tuổi 2 tháng".
-- Mỗi trạng thái luôn có icon + chữ + màu; chú giải hiện ngay dưới lưới. Cấp màu theo mức độ: chỉ **quá hạn** mới đỏ.
+- Mỗi trạng thái luôn có icon + chữ + màu; chú giải hiện ngay dưới lưới. Cấp màu theo mức độ: **đỏ chỉ dành cho cấp cứu** (cờ đỏ / 115); **quá hạn** là vàng đậm để phụ huynh không hoảng.
 - Mốc thời gian luôn nói rõ so với lúc nào: "so với lần đo ngày 21/08 (3 tháng trước)", không chỉ "lần trước".
 - Lời mở đầu của chat nói người dùng **nên hỏi gì** ("Bạn có thể hỏi cách chăm sóc bé khi…"), không liệt kê điều bot không làm.
 - Mọi thao tác ghi dữ liệu đều có đường lùi (Bỏ đánh dấu; nhập lại số đo cùng ngày thì thay thế).

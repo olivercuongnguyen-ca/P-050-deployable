@@ -12,7 +12,7 @@ export function nextActions(items: VaccineStatus[], childName: string): Action[]
   const overdue = items.filter((v) => v.status === "overdue").sort((a, b) => a.days_until - b.days_until)
   if (overdue.length) {
     out.push({
-      tone: "danger",
+      tone: "warning",
       title: `${childName} đã quá hạn ${overdue.length} mũi tiêm`,
       text: `${list(overdue)}. Hãy hỏi cơ sở tiêm chủng hoặc bác sĩ để được hướng dẫn.`,
     })

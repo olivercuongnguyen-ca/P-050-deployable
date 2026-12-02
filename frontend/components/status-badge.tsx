@@ -14,7 +14,7 @@ export function StatusBadge({ status, daysUntil }: { status: VaccineStatusName; 
     )
   if (status === "overdue")
     return (
-      <span className={`${base} bg-destructive text-white`}>
+      <span className={`${base} bg-warning-strong text-warning-strong-foreground`}>
         <TriangleAlert className="size-4" aria-hidden="true" />
         Quá hạn {Math.abs(daysUntil)} ngày
       </span>
