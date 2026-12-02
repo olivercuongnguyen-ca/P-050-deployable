@@ -34,7 +34,8 @@ _SPECIFIC_VACCINE = re.compile(
     r"vaxigrip|influvac|nao mo cau|meningococcal|mengoc|menactra|menquadfi|bexsero|havax|avaxim|hepa|hepb|hbsag)\b"
 )
 _VACCINE_CONTEXT = re.compile(
-    r"\b(?:tiem|vac xin|vaccine|mui tiem|tiem chung|tcmr|so tiem|qua han mui|mui nao|mui dau|mui tiep)\b|"
+    r"\b(?:tiem|vac xin|vaccine|mui tiem|tiem chung|tcmr|so tiem|qua han mui|mui nao|mui dau|mui tiep|"
+    r"mui bat buoc|bat buoc tiem)\b|"
     + _SPECIFIC_VACCINE.pattern
 )
 
@@ -57,6 +58,21 @@ _VACCINE_INFO_CUES = re.compile(
     r"tiem lai tu dau|tiem bu|quen lich|quen mui|"
     r"(?:tre lich|tre mui)[^,;.!?\n]{0,25}(?:co sao|thi sao|lam sao|co phai|co mat|tiem lai|tiem bu)|"
     r"me duong tinh|hbsag|sinh non|duoi 2 ?kg|30 phut|24 ?- ?48|hach nach"
+)
+
+# Cue "yếu" hỏi kiến thức vắc xin theo chương trình / bệnh ("vắc xin nào", "bắt buộc", "miễn phí"...). Chỉ xét SAU cue
+# tiến độ sổ tiêm để câu như "mũi nào sắp đến hạn" vẫn là vaccine_status.
+_VACCINE_INFO_CUES_WEAK = re.compile(
+    r"\bbat buoc\b|\btu nguyen\b|mien phi|\bdich vu\b|\bco phi\b|mat phi|"
+    r"vac xin nao|loai vac xin|tiem gi\b|tiem nao\b|tiem nhung (?:mui|vac xin|loai)|"
+    r"co vac xin|co mui tiem|vac xin (?:phong|cho benh)\b"
+)
+
+# Hỏi "bệnh X thì tiêm vắc xin nào" — dùng để (1) truy xuất theo bệnh trong vaccine_rag, (2) không bắt nhầm tên bệnh
+# ("ho gà") thành chủ đề triệu chứng ("ho") trong care_cards.detect_topics.
+DISEASE_LOOKUP_CUE = re.compile(
+    r"vac xin nao|loai vac xin|mui nao|loai nao|tiem gi\b|tiem nao\b|tiem nhung (?:mui|vac xin|loai)|"
+    r"co vac xin|co mui tiem|vac xin (?:phong|cho benh)\b|phong (?:duoc |ngua |tranh )?benh|tot nhat|nen chon"
 )
 
 # Ý định hỏi TIẾN ĐỘ / LỊCH TIÊM RIÊNG CỦA BÉ trong hồ sơ DB (status.py).
@@ -91,9 +107,15 @@ def vaccine_intent(text: str) -> VaccineIntent | None:
         return "vaccine_info"
     if _VACCINE_STATUS_CUES.search(t):
         return "vaccine_status"
-    if _SPECIFIC_VACCINE.search(t):
+    if _VACCINE_INFO_CUES_WEAK.search(t) or _SPECIFIC_VACCINE.search(t):
         return "vaccine_info"
     return None
+
+
+def is_disease_vaccine_lookup(text: str) -> bool:
+    """True khi câu hỏi dạng "bệnh X thì tiêm vắc xin nào?" (có ngữ cảnh vắc xin + cue tra cứu theo bệnh)."""
+    t = normalize(text)
+    return bool(_VACCINE_CONTEXT.search(t) and DISEASE_LOOKUP_CUE.search(t))
 
 
 def is_vaccine_info_intent(text: str) -> bool:

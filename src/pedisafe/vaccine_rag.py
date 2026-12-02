@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 from .care_cards import _SUSPICIOUS_LINE
+from .intents import DISEASE_LOOKUP_CUE
 from .red_flags import normalize
 
 VACCINE_KB_PATH = Path(__file__).resolve().parents[2] / "data" / "vaccine_kb.yaml"
@@ -63,11 +64,26 @@ _TOPIC_PATTERNS: dict[str, re.Pattern[str]] = {
         r"\bsot\b|sung|do|dau|quay|khoc|mung mu|co mu|seo|noi ban|phat ban|"
         r"tieu chay|phan long|non|long ruot|phan ve|bao lau|may ngay|sot muon|muon|cuc cung|hach nach"
     ),
+    # Chủ đề của 3 chunk chung mới (bắt buộc/tự nguyện, không tiêm có sao không, bệnh -> vắc xin).
+    "mandatory_vs_optional": re.compile(
+        r"bat buoc|tu nguyen|mien phi|\bdich vu\b|\bco phi\b|mat phi|tiem chong dich|chong dich"
+    ),
+    "refusal_risks": re.compile(
+        r"khong tiem|bo tiem|hoan tiem|khong cho (?:be |con )?tiem|tu choi tiem|co can tiem|co nen tiem|"
+        r"nen tiem khong|tai sao|vi sao"
+    ),
     "benefits_and_risks": re.compile(
         r"phong benh|phong duoc|phong ngua|ngan ngua|tac dung\b|hieu qua|co che|la gi|"
         r"khong tiem|bo tiem|co can tiem|nen tiem|tai sao|vi sao|nguy co|bien chung|"
         r"an toan khong|nhung mui nao|gom nhung|danh muc|tcmr"
     ),
+}
+
+# Chunk chung CHỈ xuất hiện khi chủ đề của chính nó được khớp (không nhận điểm nền +4 như 4 chunk chung ban đầu).
+_TOPIC_GATED_GENERAL = {
+    "general_mandatory_vs_optional": "mandatory_vs_optional",
+    "general_refusal_risks": "refusal_risks",
+    "general_which_vaccine_for_disease": "disease_lookup",
 }
 
 _STOPWORDS = frozenset(
@@ -184,6 +200,27 @@ def detect_vaccines(query: str, kb: tuple[dict[str, Any], ...] | None = None) ->
     return matched
 
 
+def detect_disease_vaccines(query: str, kb: tuple[dict[str, Any], ...] | None = None) -> list[str]:
+    """vaccine_id (ngoài các vắc xin đã nêu đích danh) phòng bệnh được hỏi, theo trường `diseases` của chunk.
+
+    Chỉ hoạt động khi câu có dạng tra cứu "bệnh X thì tiêm vắc xin nào?" (DISEASE_LOOKUP_CUE): tên bệnh trong câu
+    kể triệu chứng ("bé bị tiêu chảy") không được kéo vắc xin vào.
+    """
+    t = normalize(query)
+    if not DISEASE_LOOKUP_CUE.search(t):
+        return []
+    chunks = load_kb() if kb is None else kb
+    by_alias = set(detect_vaccines(query, kb=chunks))
+    found: list[str] = []
+    for ch in chunks:
+        vid = ch["vaccine_id"]
+        if vid.startswith("general_") or vid in by_alias or vid in found or ch.get("topic") == "comparison":
+            continue
+        if any(_alias_regex(d).search(t) for d in ch.get("diseases") or []):
+            found.append(vid)
+    return found
+
+
 def detect_rag_topics(query: str) -> list[str]:
     """Nhận diện nhóm chủ đề hỏi đáp vắc xin theo ma trận intent trong báo cáo nghiên cứu."""
     t = normalize(query)
@@ -200,6 +237,7 @@ def _score_chunk(
     query_tokens: set[str],
     matched_vaccines: list[str],
     matched_topics: list[str],
+    disease_vaccines: list[str] = (),  # type: ignore[assignment]
 ) -> float:
     vid = chunk["vaccine_id"]
     topic = chunk["topic"]
@@ -219,6 +257,14 @@ def _score_chunk(
         elif topic == "comparison" and "comparison" in matched_topics and vid in matched_vaccines:
             score += 10.0
 
+    # 1b. Vắc xin tìm ra nhờ TÊN BỆNH trong câu hỏi tra cứu (điểm thấp hơn khớp đích danh)
+    if vid in disease_vaccines:
+        score += 9.0
+
+    # 1c. Câu "bệnh X thì tiêm vắc xin nào": chunk bảng bệnh -> vắc xin lên đầu (có vắc xin tìm ra nhờ bệnh)
+    if topic == "disease_lookup" and disease_vaccines:
+        score += 30.0
+
     # 2. Khớp chủ đề (topic)
     if topic in matched_topics:
         if is_general and not matched_vaccines:
@@ -229,7 +275,8 @@ def _score_chunk(
             score += 7.0
 
     # 3. Nếu hỏi câu chung (không nêu tên vắc xin cụ thể) -> ưu tiên chunk general_*
-    if not matched_vaccines and is_general:
+    gate = _TOPIC_GATED_GENERAL.get(vid)
+    if not matched_vaccines and is_general and (gate is None or gate in matched_topics):
         score += 4.0
         if not matched_topics and vid == "general_tcmr_overview":
             score += 3.0
@@ -268,10 +315,16 @@ def retrieve(
     query_tokens = _tokens(query)
     matched_vaccines = detect_vaccines(query, kb=chunks)
     matched_topics = detect_rag_topics(query)
+    disease_vaccines = detect_disease_vaccines(query, kb=chunks)
+    # "Vắc xin nào phòng bệnh X?" / "vắc xin nào tốt nhất?": chunk bảng bệnh -> vắc xin (khi chưa nêu đích danh loại nào).
+    if disease_vaccines or (
+        DISEASE_LOOKUP_CUE.search(query_norm) and not matched_vaccines and "mandatory_vs_optional" not in matched_topics
+    ):
+        matched_topics = [*matched_topics, "disease_lookup"]
 
     scored: list[tuple[float, int, dict[str, Any]]] = []
     for idx, ch in enumerate(chunks):
-        sc = _score_chunk(ch, query_norm, query_tokens, matched_vaccines, matched_topics)
+        sc = _score_chunk(ch, query_norm, query_tokens, matched_vaccines, matched_topics, disease_vaccines)
         if sc > 0:
             scored.append((sc, idx, ch))
 
@@ -281,12 +334,14 @@ def retrieve(
 
     # Nếu câu hỏi nêu đích danh >= 1 vắc xin và có chunk khớp trực tiếp vắc xin đó,
     # hạn chế kéo thêm chunk của vắc xin KHÁC (chỉ cho phép vắc xin đã nêu hoặc general_* liên quan).
-    allowed_ids = set(matched_vaccines) | {
+    allowed_ids = set(matched_vaccines) | set(disease_vaccines) | {
         "general_pre_screening",
         "general_aftercare_aefi",
         "general_catch_up",
         "general_tcmr_overview",
     }
+    # Chunk chung theo chủ đề: được phép đi cùng vắc xin cụ thể khi câu hỏi đúng chủ đề đó.
+    allowed_ids |= {gid for gid, gtopic in _TOPIC_GATED_GENERAL.items() if gtopic in matched_topics}
 
     selected: list[dict[str, Any]] = []
     seen_chunk_ids: set[str] = set()
@@ -311,6 +366,38 @@ def retrieve(
             break
 
     return selected
+
+
+def personal_schedule_note(chunks: list[dict[str, Any]], child_ctx: dict[str, Any] | None) -> str | None:
+    """1 dòng TẤT ĐỊNH về sổ tiêm của bé cho các mũi mà chunk vừa truy xuất nói đến (không qua LLM).
+
+    Ghép chunk -> mũi trong lịch qua trường `schedule_names` (tên `vaccine` trong data/vaccine_schedule_vn.json).
+    Không có hồ sơ bé hoặc chunk không gắn mũi nào trong lịch => None.
+    """
+    if not child_ctx or not child_ctx.get("vaccines"):
+        return None
+    names: list[str] = []
+    for ch in chunks:
+        names += [n for n in ch.get("schedule_names") or [] if n not in names]
+    parts: list[str] = []
+    for name in names:
+        doses = sorted((v for v in child_ctx["vaccines"] if v.get("vaccine") == name), key=lambda v: v.get("dose", 0))
+        if not doses:
+            continue
+        states: list[str] = []
+        for v in doses:
+            status = v.get("status")
+            if status == "done":
+                states.append(f"mũi {v['dose']} đã tiêm")
+            elif status == "overdue":
+                states.append(f"mũi {v['dose']} quá hạn {abs(v.get('days_until') or 0)} ngày (hạn {v.get('due_date')})")
+            else:  # due_soon / upcoming
+                states.append(f"mũi {v['dose']} đến hạn {v.get('due_date')}")
+        parts.append(f"{name}: " + "; ".join(states))
+    if not parts:
+        return None
+    who = child_ctx.get("name") or "bé"
+    return f"Theo sổ tiêm của {who} — " + " | ".join(parts) + "."
 
 
 def chunk_to_card(chunk: dict[str, Any]) -> dict[str, Any]:
