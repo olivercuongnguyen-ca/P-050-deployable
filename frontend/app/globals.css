@@ -14,6 +14,8 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-strong-foreground: var(--warning-strong-foreground);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -74,6 +76,8 @@
   --success-soft: #d1fae5;
   --warning: #92400e;
   --warning-soft: #fef3c7;
+  --warning-strong: #f59e0b;
+  --warning-strong-foreground: #422006;
   --info: #1d4ed8;
   --info-soft: #eff6ff;
   --border: #cfe3ea;
@@ -115,6 +119,8 @@
   --success-soft: #064e3b;
   --warning: #fcd34d;
   --warning-soft: #422006;
+  --warning-strong: #fbbf24;
+  --warning-strong-foreground: #1c1917;
   --info: #93c5fd;
   --info-soft: #172554;
   --border: #25505f;

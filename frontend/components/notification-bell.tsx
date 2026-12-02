@@ -25,7 +25,7 @@ export function NotificationBell() {
           {count > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-xs font-bold text-white tabular-nums"
+              className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-warning-strong px-1 text-xs font-bold text-warning-strong-foreground tabular-nums"
             >
               {count}
             </span>
