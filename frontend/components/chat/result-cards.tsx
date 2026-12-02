@@ -85,6 +85,28 @@ function Warnings({ items }: { items: string[] | undefined }) {
   )
 }
 
+/** Cờ VÀNG "Cần chú ý" (tất định, từ data/symptom_flags.yaml): bé chưa cần gọi 115 nhưng nên theo dõi / đi khám.
+ *  Có icon + chữ, không chỉ dựa vào màu. Màu đỏ chỉ dành cho cấp cứu. */
+function WarningBanner({ level, flags }: { level: "none" | "warning" | undefined; flags: { code: string; reason: string; advice: string }[] | undefined }) {
+  if (level !== "warning" || !flags?.length) return null
+  return (
+    <section role="status" aria-label="Cần chú ý" className="flex flex-col gap-2 rounded-xl border-2 border-warning bg-warning-soft p-3 text-warning">
+      <h3 className="flex items-center gap-2 font-heading text-base font-semibold">
+        <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
+        Cần chú ý
+      </h3>
+      <ul className="flex flex-col gap-1">
+        {flags.map((f) => (
+          <li key={f.code}>
+            <span className="font-medium">{f.reason}</span>
+            {f.advice && <span> — {f.advice}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function DosageBlockedCard({ r }: { r: Extract<ChatResult, { type: "dosage_blocked" }> }) {
   return (
     <Card className="border-2 border-warning">
@@ -96,6 +118,7 @@ export function DosageBlockedCard({ r }: { r: Extract<ChatResult, { type: "dosag
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Warnings items={r.warnings} />
+        <WarningBanner level={r.alert_level} flags={r.flags} />
         <p>{r.message}</p>
         {r.care_cards.map((c) => (
           <CardBlock key={c.id} card={c} />
@@ -111,6 +134,7 @@ export function AnswerCard({ r }: { r: Extract<ChatResult, { type: "answer" }> }
     <Card>
       <CardContent className="flex flex-col gap-3">
         <Warnings items={r.warnings} />
+        <WarningBanner level={r.alert_level} flags={r.flags} />
         <p className="whitespace-pre-line">{r.message}</p>
         {r.needs_age && (
           <p className="flex items-start gap-2 rounded-lg bg-secondary p-3">

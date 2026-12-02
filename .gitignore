@@ -41,6 +41,7 @@ data/raw/*
 !data/care_cards.yaml
 !data/contraindications.yaml
 !data/vaccine_kb.yaml
+!data/symptom_flags.yaml
 *.db
 *.sqlite3
 

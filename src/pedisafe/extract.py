@@ -2,6 +2,7 @@
 import re
 
 from .care_cards import detect_topics
+from .duration import extract_duration_hours
 from .red_flags import extract_temperature_c, normalize
 
 _DAYS_PER_MONTH = 30.4375
@@ -29,5 +30,6 @@ def extract(text: str) -> dict:
     return {
         "age_months": extract_age_months(text),
         "temperature_c": extract_temperature_c(text),
+        "duration_hours": extract_duration_hours(text),
         "topics": detect_topics(text),
     }
