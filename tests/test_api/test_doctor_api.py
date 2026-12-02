@@ -200,3 +200,15 @@ async def test_parent_endpoints_require_token(api):
         assert (await api.get(path, params=T, headers={"Authorization": "Bearer forged"})).status_code == 401
     r = await api.post("/chat", json={"message": "bé sốt"}, headers={"Authorization": ""})
     assert r.status_code == 401
+
+
+async def test_child_added_by_one_family_is_invisible_to_another(api, monkeypatch):
+    from src.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "pedisafe_parent_tokens", f"{PARENT_TOKEN}:demo,other-token:other")
+    other = {"Authorization": "Bearer other-token"}
+    body = {"name": "Bé Mới", "sex": "girls", "birth_date": "2026-09-01"}
+    new_id = (await api.post("/children", params=T, json=body, headers=other)).json()["id"]
+    assert [c["id"] for c in (await api.get("/children", params=T, headers=other)).json()] == [new_id]
+    assert new_id not in [c["id"] for c in (await api.get("/children", params=T)).json()]  # gia đình demo không thấy
+    assert (await api.get(f"/children/{new_id}/vaccines", params=T)).status_code == 404

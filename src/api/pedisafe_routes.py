@@ -113,17 +113,19 @@ class ChildIn(BaseModel):
 
 
 @router.post("/children", status_code=201)
-def add_child(body: ChildIn, today: date | None = None, conn: sqlite3.Connection = Depends(get_db)):
+def add_child(body: ChildIn, today: date | None = None, conn: sqlite3.Connection = Depends(get_db),
+              family: str = Depends(require_parent)):
     today = today or date.today()
     age_days = (today - body.birth_date).days
     if age_days < 0:
         raise HTTPException(status_code=422, detail="Ngày sinh không được ở tương lai")
     if age_days > growth.MAX_AGE_DAYS:
         raise HTTPException(status_code=422, detail="PediSafe hiện hỗ trợ bé từ 0 đến 5 tuổi")
-    cur = conn.execute("INSERT INTO children (name, sex, birth_date) VALUES (?, ?, ?)",
-                       (body.name, body.sex, body.birth_date.isoformat()))
+    # Bé mới thuộc gia đình của token gọi API (chống IDOR: gia đình khác không thấy được).
+    cur = conn.execute("INSERT INTO children (name, sex, birth_date, family) VALUES (?, ?, ?, ?)",
+                       (body.name, body.sex, body.birth_date.isoformat(), family))
     conn.commit()
-    return _child_out(_child(conn, cur.lastrowid), today)
+    return _child_out(_child(conn, cur.lastrowid, family), today)
 
 
 class MeasurementIn(BaseModel):
