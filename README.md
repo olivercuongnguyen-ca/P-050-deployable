@@ -100,7 +100,7 @@ P-050/
 ├── data/
 │   ├── raw/who/                     # File bảng chuẩn WHO gốc (.xlsx)
 │   ├── who_lms/                     # wfa_boys.csv, wfa_girls.csv (age_days, L, M, S)
-│   ├── vaccine_schedule_vn.json     # Khung 7 mũi tiêm demo (cần đối chiếu TT 52/2025 & QĐ 94/QĐ-PB, verified: false)
+│   ├── vaccine_schedule_vn.json     # Lịch TCMR 21 mũi theo TT 52/2025 Điều 1 + HPV chờ lịch + vắc xin tự nguyện (chờ đối chiếu QĐ 94/QĐ-PB, verified: false)
 │   ├── vaccine_kb.yaml              # Kho tri thức Vaccine RAG: 27 chunk phủ P0 (TCMR) + P1 (dịch vụ) + chung (verified: false)
 │   ├── care_cards.yaml              # 5 thẻ chăm sóc tại nhà có nguồn (verified: false)
 │   ├── contraindications.yaml       # Cảnh báo chống chỉ định theo tuổi (VD: mật ong < 12 tháng, verified: false)

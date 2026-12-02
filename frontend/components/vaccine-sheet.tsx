@@ -63,6 +63,30 @@ function Body({ item, onClose, onChanged }: { item: VaccineStatus; onClose: () =
         <dd>
           <StatusBadge status={item.status} daysUntil={item.days_until} />
         </dd>
+        {!done && item.past_catch_up && (
+          <>
+            <dt className="text-muted-foreground">Lưu ý</dt>
+            <dd className="font-medium">Đã quá tuổi tiêm bù — hãy hỏi bác sĩ hoặc cơ sở tiêm chủng.</dd>
+          </>
+        )}
+        {item.rollout === "phased" && (
+          <>
+            <dt className="text-muted-foreground">Triển khai</dt>
+            <dd>Theo lộ trình, chưa phải địa phương nào cũng có trong chương trình miễn phí.</dd>
+          </>
+        )}
+        {item.age_note && (
+          <>
+            <dt className="text-muted-foreground">Mốc tuổi</dt>
+            <dd className="text-sm">{item.age_note}</dd>
+          </>
+        )}
+        {item.note && (
+          <>
+            <dt className="text-muted-foreground">Ghi chú</dt>
+            <dd className="text-sm">{item.note}</dd>
+          </>
+        )}
         {done && item.given_on && (
           <>
             <dt className="text-muted-foreground">Đã tiêm ngày</dt>

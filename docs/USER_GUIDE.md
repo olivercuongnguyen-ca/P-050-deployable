@@ -70,7 +70,7 @@ Trang chủ tóm tắt những việc quan trọng nhất cho phụ huynh chỉ 
 ---
 
 ### 2.3. Theo dõi Tiêm chủng (`/vaccines`)
-Trang tiêm chủng hiển thị dữ liệu theo khung **Thông tư 10/2024/TT-BYT** (`data/vaccine_schedule_vn.json`):
+Trang tiêm chủng hiển thị dữ liệu theo lịch tiêm chủng mở rộng (bắt buộc, miễn phí) của **Thông tư 52/2025/TT-BYT** (`data/vaccine_schedule_vn.json`; bệnh HPV chưa có lịch cụ thể và các vắc xin tự nguyện nằm ở mục riêng bên dưới lưới, không bao giờ tính quá hạn):
 
 1. **Dòng thời gian theo tuổi:** Cho thấy vị trí hiện tại của bé (*"Bé ở đây"*). Nếu bé lớn hơn mốc cuối cùng trong lịch cơ bản, đường sẽ kéo dài nét đứt kèm ghi chú thời gian đã qua mốc cuối.
 2. **Lưới tiêm chủng theo bệnh:**
