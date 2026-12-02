@@ -258,6 +258,10 @@ def build_chat_graph(
                     text = "\n\n".join(_format_card(c) for c in extra_cards)
                 else:
                     text = NO_CARD_MESSAGE
+            # Cá nhân hoá nhẹ, tất định (không qua LLM): bé đã/chưa tiêm mũi mà câu hỏi đang nói tới.
+            note = vaccine_rag.personal_schedule_note(v_chunks, state.get("child_ctx"))
+            if note:
+                text = f"{text}\n\n{note}"
             return {
                 "stage": "answer",
                 "result": {

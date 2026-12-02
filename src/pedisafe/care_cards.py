@@ -36,7 +36,16 @@ def load_cards(path: Path = CARDS_PATH) -> tuple[dict, ...]:
 
 def detect_topics(text: str) -> list[str]:
     t = normalize(text)
-    return [topic for topic, pattern in TOPIC_PATTERNS.items() if re.search(pattern, t)]
+    topics = [topic for topic, pattern in TOPIC_PATTERNS.items() if re.search(pattern, t)]
+    # "Bệnh ho gà thì tiêm vắc xin nào?": "ho gà" là TÊN BỆNH được hỏi vắc xin, không phải triệu chứng "ho".
+    # Chỉ bỏ chủ đề `ho` khi từ "ho" chỉ đến từ "ho ga" và câu đang hỏi tra cứu vắc xin theo bệnh; "bé bị ho",
+    # "bé ho gà sau tiêm" (không có cue tra cứu) vẫn ra thẻ `ho`.
+    if "ho" in topics and not re.search(TOPIC_PATTERNS["ho"], t.replace("ho ga", " ")):
+        from .intents import is_disease_vaccine_lookup  # import muộn: intents -> red_flags, tránh phụ thuộc vòng
+
+        if is_disease_vaccine_lookup(text):
+            topics.remove("ho")
+    return topics
 
 
 def find_cards(text: str, cards: tuple[dict, ...] | None = None) -> list[dict]:

@@ -24,6 +24,8 @@ chunks:
   - chunk_id: "vac_bcg_benefits_screening_01"
     vaccine_id: "bcg"
     vaccine_aliases: ["bcg", "lao", "vac xin lao", "mui lao", "tiem lao", "bcg ivac"]
+    diseases: ["lao", "lao mang nao", "lao ke"]
+    schedule_names: ["BCG (lao)"]
     priority: "P0"
     program: "tcmr"
     topic: "benefits_and_risks"
@@ -48,6 +50,8 @@ chunks:
   - chunk_id: "vac_bcg_reactions_aefi_02"
     vaccine_id: "bcg"
     vaccine_aliases: ["bcg", "lao", "vac xin lao", "mui lao", "tiem lao", "bcg ivac"]
+    diseases: ["lao", "lao mang nao", "lao ke"]
+    schedule_names: ["BCG (lao)"]
     priority: "P0"
     program: "tcmr"
     topic: "normal_vs_abnormal_aefi"
@@ -74,6 +78,8 @@ chunks:
   - chunk_id: "vac_hepb_benefits_screening_01"
     vaccine_id: "hepb"
     vaccine_aliases: ["viem gan b", "hepb", "vgb", "hbsag", "viem gan b so sinh", "mui viem gan b"]
+    diseases: ["viem gan b"]
+    schedule_names: ["Viêm gan B sơ sinh"]
     priority: "P0"
     program: "tcmr"
     topic: "benefits_and_risks"
@@ -98,6 +104,8 @@ chunks:
   - chunk_id: "vac_hepb_reactions_aefi_02"
     vaccine_id: "hepb"
     vaccine_aliases: ["viem gan b", "hepb", "vgb", "hbsag", "viem gan b so sinh", "mui viem gan b"]
+    diseases: ["viem gan b"]
+    schedule_names: ["Viêm gan B sơ sinh"]
     priority: "P0"
     program: "tcmr"
     topic: "normal_vs_abnormal_aefi"
@@ -124,6 +132,8 @@ chunks:
   - chunk_id: "vac_dtp5_benefits_risks_01"
     vaccine_id: "dtp_hepb_hib"
     vaccine_aliases: ["5 trong 1", "5-trong-1", "5in1", "dpt-vgb-hib", "dpt", "dtwp", "sii", "combe five", "quinvaxem", "bach hau", "ho ga", "uon van", "hib", "vac xin td", "mui td"]
+    diseases: ["bach hau", "ho ga", "uon van", "viem gan b", "hib", "viem phoi", "viem mang nao"]
+    schedule_names: ["DPT-VGB-Hib (5 trong 1)", "DPT nhắc lại (bạch hầu - ho gà - uốn ván)"]
     priority: "P0"
     program: "tcmr"
     topic: "benefits_and_risks"
@@ -148,6 +158,8 @@ chunks:
   - chunk_id: "vac_dtp5_reactions_aefi_02"
     vaccine_id: "dtp_hepb_hib"
     vaccine_aliases: ["5 trong 1", "5-trong-1", "5in1", "dpt-vgb-hib", "dpt", "dtwp", "sii", "combe five", "quinvaxem", "bach hau", "ho ga", "uon van", "hib", "vac xin td", "mui td"]
+    diseases: ["bach hau", "ho ga", "uon van", "viem gan b", "hib", "viem phoi", "viem mang nao"]
+    schedule_names: ["DPT-VGB-Hib (5 trong 1)", "DPT nhắc lại (bạch hầu - ho gà - uốn ván)"]
     priority: "P0"
     program: "tcmr"
     topic: "normal_vs_abnormal_aefi"
@@ -176,6 +188,8 @@ chunks:
   - chunk_id: "vac_polio_benefits_screening_01"
     vaccine_id: "polio"
     vaccine_aliases: ["bai liet", "opv", "ipv", "polio", "bai liet uong", "bai liet tiem"]
+    diseases: ["bai liet", "polio"]
+    schedule_names: ["Bại liệt uống (OPV)", "Bại liệt tiêm (IPV)"]
     priority: "P0"
     program: "tcmr"
     topic: "benefits_and_risks"
@@ -200,6 +214,8 @@ chunks:
   - chunk_id: "vac_polio_reactions_aefi_02"
     vaccine_id: "polio"
     vaccine_aliases: ["bai liet", "opv", "ipv", "polio", "bai liet uong", "bai liet tiem"]
+    diseases: ["bai liet", "polio"]
+    schedule_names: ["Bại liệt uống (OPV)", "Bại liệt tiêm (IPV)"]
     priority: "P0"
     program: "tcmr"
     topic: "normal_vs_abnormal_aefi"
@@ -224,6 +240,8 @@ chunks:
   - chunk_id: "vac_rota_benefits_screening_01"
     vaccine_id: "rotavirus"
     vaccine_aliases: ["rota", "rotavirus", "rotarix", "rotateq", "rotavin", "tieu chay rota", "vac xin rota"]
+    diseases: ["tieu chay do rota", "tieu chay rota", "tieu chay cap", "tieu chay"]
+    schedule_names: ["Rota (uống)"]
     priority: "P0"
     program: "both"
     topic: "benefits_and_risks"
@@ -248,6 +266,8 @@ chunks:
   - chunk_id: "vac_rota_reactions_intussusception_02"
     vaccine_id: "rotavirus"
     vaccine_aliases: ["rota", "rotavirus", "rotarix", "rotateq", "rotavin", "tieu chay rota", "vac xin rota"]
+    diseases: ["tieu chay do rota", "tieu chay rota", "tieu chay cap", "tieu chay"]
+    schedule_names: ["Rota (uống)"]
     priority: "P0"
     program: "both"
     topic: "normal_vs_abnormal_aefi"
@@ -274,6 +294,8 @@ chunks:
   - chunk_id: "vac_measles_mr_benefits_risks_01"
     vaccine_id: "measles_mr"
     vaccine_aliases: ["soi", "soi don", "soi rubella", "soi-rubella", "vac xin mr", "mui mr", "vac xin soi", "mui soi", "rubella"]
+    diseases: ["soi", "rubella"]
+    schedule_names: ["Sởi", "Sởi – Rubella (MR)"]
     priority: "P0"
     program: "tcmr"
     topic: "benefits_and_risks"
@@ -298,6 +320,8 @@ chunks:
   - chunk_id: "vac_measles_mr_reactions_delayed_02"
     vaccine_id: "measles_mr"
     vaccine_aliases: ["soi", "soi don", "soi rubella", "soi-rubella", "vac xin mr", "mui mr", "vac xin soi", "mui soi", "rubella"]
+    diseases: ["soi", "rubella"]
+    schedule_names: ["Sởi", "Sởi – Rubella (MR)"]
     priority: "P0"
     program: "tcmr"
     topic: "normal_vs_abnormal_aefi"
@@ -324,6 +348,8 @@ chunks:
   - chunk_id: "vac_jev_benefits_risks_01"
     vaccine_id: "jev"
     vaccine_aliases: ["viem nao nhat ban", "jev", "jevax", "imojev", "nao nhat ban"]
+    diseases: ["viem nao nhat ban", "nao nhat ban", "viem nao"]
+    schedule_names: ["Viêm não Nhật Bản"]
     priority: "P0"
     program: "both"
     topic: "benefits_and_risks"
@@ -348,6 +374,8 @@ chunks:
   - chunk_id: "vac_jev_reactions_aefi_02"
     vaccine_id: "jev"
     vaccine_aliases: ["viem nao nhat ban", "jev", "jevax", "imojev", "nao nhat ban"]
+    diseases: ["viem nao nhat ban", "nao nhat ban", "viem nao"]
+    schedule_names: ["Viêm não Nhật Bản"]
     priority: "P0"
     program: "both"
     topic: "normal_vs_abnormal_aefi"
@@ -372,6 +400,8 @@ chunks:
   - chunk_id: "vac_pcv_benefits_risks_01"
     vaccine_id: "pcv"
     vaccine_aliases: ["phe cau", "pcv", "pcv10", "pcv13", "pcv15", "pcv20", "synflorix", "prevenar", "prevenar 13", "vaxneuvance"]
+    diseases: ["phe cau", "viem phoi", "viem mang nao", "viem tai giua", "nhiem khuan huyet"]
+    schedule_names: ["Phế cầu (PCV)"]
     priority: "P0"
     program: "both"
     topic: "benefits_and_risks"
@@ -396,6 +426,8 @@ chunks:
   - chunk_id: "vac_pcv_reactions_aefi_02"
     vaccine_id: "pcv"
     vaccine_aliases: ["phe cau", "pcv", "pcv10", "pcv13", "pcv15", "pcv20", "synflorix", "prevenar", "prevenar 13", "vaxneuvance"]
+    diseases: ["phe cau", "viem phoi", "viem mang nao", "viem tai giua", "nhiem khuan huyet"]
+    schedule_names: ["Phế cầu (PCV)"]
     priority: "P0"
     program: "both"
     topic: "normal_vs_abnormal_aefi"
@@ -426,6 +458,7 @@ chunks:
   - chunk_id: "vac_6in1_benefits_reactions_01"
     vaccine_id: "hexavalent_6in1"
     vaccine_aliases: ["6 trong 1", "6-trong-1", "6in1", "infanrix hexa", "hexaxim", "dtap-ipv-hib-hepb", "ho ga vo bao"]
+    diseases: ["bach hau", "ho ga", "uon van", "bai liet", "viem gan b", "hib"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -476,6 +509,7 @@ chunks:
   - chunk_id: "vac_mmr_benefits_reactions_01"
     vaccine_id: "mmr"
     vaccine_aliases: ["mmr", "mmr ii", "mmr-ii", "priorix", "soi quai bi rubella", "quai bi", "vac xin mmr"]
+    diseases: ["soi", "quai bi", "rubella"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -502,6 +536,7 @@ chunks:
   - chunk_id: "vac_varicella_benefits_reactions_01"
     vaccine_id: "varicella"
     vaccine_aliases: ["thuy dau", "varicella", "varivax", "varilrix", "trai ra", "vac xin thuy dau"]
+    diseases: ["thuy dau"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -528,6 +563,7 @@ chunks:
   - chunk_id: "vac_influenza_benefits_reactions_01"
     vaccine_id: "influenza"
     vaccine_aliases: ["cum", "cum mua", "influenza", "vaxigrip", "vaxigrip tetra", "influvac", "influvac tetra", "gc flu", "vac xin cum"]
+    diseases: ["cum", "cum mua", "viem phoi"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -554,6 +590,7 @@ chunks:
   - chunk_id: "vac_meningococcal_benefits_reactions_01"
     vaccine_id: "meningococcal"
     vaccine_aliases: ["nao mo cau", "meningococcal", "mengoc", "va-mengoc-bc", "menactra", "menquadfi", "bexsero", "viem mang nao mo cau"]
+    diseases: ["nao mo cau", "viem mang nao", "nhiem khuan huyet"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -580,6 +617,7 @@ chunks:
   - chunk_id: "vac_hepa_benefits_reactions_01"
     vaccine_id: "hepa"
     vaccine_aliases: ["viem gan a", "hepa", "havax", "avaxim", "twinrix", "vac xin viem gan a"]
+    diseases: ["viem gan a"]
     priority: "P1"
     program: "dich_vu"
     topic: "normal_vs_abnormal_aefi"
@@ -704,5 +742,88 @@ chunks:
     source_tier: "tier_1b_intl"
     source_doc: "QĐ 94/QĐ-PB (2026); WHO Summary Table 3 (Interrupted or Delayed Schedules); CDC Pink Book — General Best Practice Guidelines"
     source_url: "https://www.cdc.gov/pinkbook"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 19. Bắt buộc (TCMR) vs tự nguyện (dịch vụ) vs chống dịch ---
+  - chunk_id: "vac_general_mandatory_vs_optional_01"
+    vaccine_id: "general_mandatory_vs_optional"
+    vaccine_aliases: ["bat buoc", "tu nguyen", "mien phi", "dich vu", "co phi", "tiem chong dich"]
+    priority: "general"
+    program: "both"
+    topic: "mandatory_vs_optional"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Vắc xin bắt buộc (TCMR, miễn phí) và vắc xin dịch vụ (tự nguyện, có phí) — khác nhau thế nào?"
+    keywords: ["bat buoc", "tu nguyen", "mien phi", "dich vu", "co phi", "tcmr", "chong dich", "13 benh", "hpv"]
+    steps:
+      - "Bắt buộc trong TCMR (miễn phí): Theo TT 13/2026/TT-BYT Điều 3, danh mục bệnh phải dùng vắc xin trong tiêm chủng bắt buộc thông qua Chương trình Tiêm chủng mở rộng gồm 13 bệnh: viêm gan vi rút B, lao, bạch hầu, ho gà, uốn ván, bại liệt, bệnh do Haemophilus influenzae týp b (Hib), sởi, rubella, viêm não Nhật Bản, tiêu chảy do vi rút Rota, bệnh do phế cầu và bệnh do vi rút HPV (cùng với các bệnh khác do Bộ trưởng Bộ Y tế quy định)."
+      - "Lịch tiêm của 12 bệnh đầu theo TT 52/2025/TT-BYT Điều 1. Riêng Phế cầu triển khai theo lộ trình (NQ 104/NQ-CP) nên chưa phải địa phương nào cũng đã có trong TCMR; HPV thuộc danh mục bắt buộc theo TT 13/2026 nhưng hiện chưa có độ tuổi và lịch tiêm cụ thể — cần hỏi cơ sở tiêm chủng."
+      - "Vắc xin dịch vụ (tự nguyện, có phí): là các vắc xin ngoài chương trình TCMR như 6 trong 1, MMR (sởi – quai bị – rubella), thủy đậu, cúm mùa, não mô cầu, viêm gan A. Gia đình cân nhắc tiêm sau khi được bác sĩ tư vấn theo độ tuổi và tiền sử của bé. Ở nơi phế cầu chưa có trong TCMR, phế cầu có thể tiêm dịch vụ."
+      - "Tiêm chủng chống dịch (TT 13/2026 Điều 4): gồm các bệnh như bạch hầu, bại liệt, ho gà, rubella, sởi, tả, viêm não Nhật Bản, dại, cúm, COVID-19 và bệnh khác theo khuyến cáo của WHO; áp dụng khi có dịch theo quyết định của cơ quan y tế, không phải lịch thường quy của bé."
+    when_to_see_doctor:
+      - "Để biết chính xác bé cần những mũi nào (bắt buộc và dịch vụ) theo tuổi và sổ tiêm, hãy mang sổ tiêm chủng trao đổi với cơ sở tiêm chủng hoặc trạm y tế."
+      - "Chưa rõ địa phương đã triển khai phế cầu hoặc lịch HPV trong TCMR chưa: hỏi trạm y tế hoặc cơ sở tiêm chủng gần nhất."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 13/2026/TT-BYT Điều 3–4; TT 52/2025/TT-BYT Điều 1 & 3; NQ 104/NQ-CP; QĐ 94/QĐ-PB (2026)"
+    source_url: "https://tiemchungmorong.vn/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 20. Không tiêm / hoãn tiêm có sao không? ---
+  - chunk_id: "vac_general_refusal_risks_01"
+    vaccine_id: "general_refusal_risks"
+    vaccine_aliases: ["khong tiem", "bo tiem", "hoan tiem", "khong cho tiem", "tu choi tiem"]
+    priority: "general"
+    program: "both"
+    topic: "refusal_risks"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Không tiêm hoặc hoãn tiêm vắc xin có sao không?"
+    keywords: ["khong tiem", "bo tiem", "hoan tiem", "khong cho tiem", "co can tiem", "co nen tiem", "tai sao", "vi sao", "nguy co", "bien chung"]
+    steps:
+      - "Nguy cơ chung: Trẻ chưa tiêm hoặc chưa tiêm đủ mũi vẫn có thể mắc các bệnh mà vắc xin phòng và dễ bị biến chứng nặng hơn. Nhiều bệnh trong danh mục TCMR (như ho gà gây ngừng thở ở trẻ nhũ nhi, sởi gây viêm phổi và viêm não, viêm não Nhật Bản, lao màng não) có thể để lại di chứng nặng hoặc tử vong ở trẻ nhỏ."
+      - "Vắc xin không bảo vệ tuyệt đối 100%, nhưng trẻ đã tiêm nếu có mắc bệnh thường nhẹ hơn rất nhiều so với trẻ chưa tiêm; phần lớn phản ứng sau tiêm là nhẹ và tự khỏi trong 1–2 ngày."
+      - "Hoãn tiêm không đồng nghĩa bỏ mũi tiêm: nếu bé đang ốm hoặc có chống chỉ định, bác sĩ khám sàng lọc có thể tạm hoãn và hẹn tiêm sau; trễ lịch không cần tiêm lại từ đầu. Riêng vắc xin Rota dạng uống có giới hạn độ tuổi, hoãn quá mốc quy định có thể không còn được uống bù."
+      - "Nếu còn lo lắng về an toàn hoặc từng có phản ứng sau mũi trước, hãy nói rõ với bác sĩ khám sàng lọc để được tư vấn trực tiếp trước khi quyết định."
+    when_to_see_doctor:
+      - "Bé có tiền sử phản ứng nặng sau tiêm, bệnh nền hoặc sinh non nhẹ cân: trao đổi trực tiếp với bác sĩ tại cơ sở tiêm chủng trước khi quyết định hoãn hoặc bỏ mũi tiêm."
+      - "Mang theo sổ tiêm chủng để bác sĩ tính lịch tiêm tiếp hoặc tiêm bù phù hợp cho từng mũi."
+    source_tier: "tier_1b_intl"
+    source_doc: "WHO & UNICEF Hỏi–Đáp vắc xin Tiếng Việt; CDC/Immunize.org VIS Tiếng Việt (mục Why get vaccinated?); CDC Pink Book; QĐ 1575/QĐ-BYT (2023); QĐ 94/QĐ-PB (2026)"
+    source_url: "https://www.immunize.org/vis/"
+    effective_date: "2026-07-01"
+    verified: false
+
+  # --- 21. Bệnh nào thì tiêm vắc xin nào? ---
+  - chunk_id: "vac_general_which_vaccine_for_disease_01"
+    vaccine_id: "general_which_vaccine_for_disease"
+    vaccine_aliases: ["vac xin nao", "tiem gi", "benh nao", "tot nhat"]
+    priority: "general"
+    program: "both"
+    topic: "disease_lookup"
+    onset_window: "any"
+    min_age_months: 0
+    max_age_months: 180
+    title: "Bệnh nào thì tiêm vắc xin nào? — Bảng bệnh và vắc xin (TCMR và dịch vụ)"
+    keywords: ["vac xin nao", "tiem gi", "phong benh", "viem phoi", "viem mang nao", "ho ga", "bach hau", "uon van", "tot nhat", "nen chon"]
+    steps:
+      - "Lao: vắc xin BCG (TCMR). Viêm gan B: mũi Viêm gan B sơ sinh và vắc xin 5 trong 1 (TCMR), hoặc 6 trong 1 (dịch vụ)."
+      - "Bạch hầu, ho gà, uốn ván: vắc xin 5 trong 1 (TCMR, kèm mũi nhắc DPT lúc 18 tháng và Td lúc 7 tuổi) hoặc 6 trong 1 (dịch vụ). Bệnh do Hib (viêm phổi, viêm màng não do vi khuẩn Hib): có trong 5 trong 1 (TCMR) và 6 trong 1 (dịch vụ)."
+      - "Bại liệt: vắc xin bại liệt uống OPV và tiêm IPV (TCMR); vắc xin 6 trong 1 (dịch vụ) có thêm thành phần bại liệt tiêm."
+      - "Tiêu chảy do vi rút Rota: vắc xin Rota uống (TCMR). Vắc xin này chỉ phòng tiêu chảy do Rota, không phòng mọi loại tiêu chảy khác."
+      - "Sởi, rubella: mũi Sởi lúc 9 tháng và Sởi – Rubella lúc 18 tháng (TCMR); vắc xin MMR (dịch vụ) phòng thêm quai bị. Thủy đậu: vắc xin thủy đậu (dịch vụ). Viêm gan A: vắc xin viêm gan A (dịch vụ). Cúm: vắc xin cúm mùa (dịch vụ), tiêm nhắc hằng năm."
+      - "Viêm não Nhật Bản: vắc xin viêm não Nhật Bản (TCMR, từ 1 tuổi, 3 mũi)."
+      - "Viêm phổi và viêm màng não: không có một vắc xin duy nhất phòng mọi nguyên nhân. Vắc xin phòng từng nguyên nhân gồm: Phế cầu (TCMR theo lộ trình hoặc dịch vụ), Hib (có trong 5 trong 1 và 6 trong 1), cúm mùa (dịch vụ) và não mô cầu (dịch vụ, phòng viêm màng não do não mô cầu). Sởi và ho gà cũng có thể gây viêm phổi nên cần tiêm đủ các mũi theo lịch."
+      - "HPV: thuộc danh mục bắt buộc trong TCMR theo TT 13/2026 Điều 3 nhưng độ tuổi và lịch tiêm chưa có hướng dẫn cụ thể — hỏi cơ sở tiêm chủng."
+      - "Về loại \"tốt nhất\": PediSafe không xếp hạng nhãn hiệu. Các lựa chọn ở trên khác nhau về chương trình (miễn phí hoặc có phí), độ tuổi và số mũi; bác sĩ tại cơ sở tiêm chủng sẽ tư vấn loại phù hợp theo tuổi và tiền sử của bé."
+    when_to_see_doctor:
+      - "Để chọn loại vắc xin và lịch tiêm phù hợp theo tuổi, tiền sử bệnh và sổ tiêm của bé, hãy mang sổ tiêm chủng đến trao đổi với bác sĩ tại cơ sở tiêm chủng."
+      - "Bé đang sốt hoặc đang ốm: hỏi bác sĩ khám sàng lọc về thời điểm tiêm phù hợp, không tự ý hoãn hay tiêm bù."
+    source_tier: "tier_1a_vn"
+    source_doc: "TT 13/2026/TT-BYT Điều 3; TT 52/2025/TT-BYT Điều 1; QĐ 94/QĐ-PB (2026); CDC/Immunize.org VIS Tiếng Việt; WHO Position Papers"
+    source_url: "https://tiemchungmorong.vn/"
     effective_date: "2026-07-01"
     verified: false
