@@ -27,7 +27,7 @@ PediSafe AI gồm hai giao diện tách biệt hoàn toàn:
 1. **Cổng Phụ huynh (`/`):** Thiết kế **mobile-first**, tự động điều chỉnh điều hướng theo thiết bị:
    - **Trên điện thoại (`< 768px`):** Thanh điều hướng cố định ở đáy màn hình gồm 5 mục: **Trang chủ** · **Tiêm chủng** · nút nổi **"Hỏi AI"** ở giữa · **Tăng trưởng** · **Hồ sơ**.
    - **Trên máy tính (`≥ 768px`):** Thanh điều hướng ở phía trên (dưới logo **PediSafe**) gồm **Trang chủ · Tiêm chủng · Tăng trưởng · Hồ sơ**, kèm **bong bóng chat nổi** ở góc phải dưới màn hình.
-2. **Trang Bác sĩ Demo (`/doctor`):** Layout riêng không đăng nhập, dùng hồ sơ bác sĩ hư cấu cố định (**BS. Nguyễn Minh Anh — Nhi khoa**) để trình diễn luồng tiếp nhận ca cảnh báo và phản hồi trực tiếp cho phụ huynh.
+2. **Trang Bác sĩ Demo (`/doctor`):** Layout riêng vào bằng **mã truy cập bác sĩ** (`PEDISAFE_DOCTOR_TOKEN`, mặc định demo: `demo-doctor-token`), dùng hồ sơ bác sĩ hư cấu cố định (**BS. Nguyễn Minh Anh — Nhi khoa**) để trình diễn luồng tiếp nhận ca cảnh báo và phản hồi trực tiếp cho phụ huynh.
 
 ### 3 Hồ sơ bé demo tự động tạo khi khởi chạy Backend (`data/pedisafe.db`)
 
@@ -35,7 +35,7 @@ PediSafe AI gồm hai giao diện tách biệt hoàn toàn:
 | :--- | :--- | :--- | :--- | :--- |
 | **Bé An** | Bé gái · ~55 ngày (~1 tháng 25 ngày) | Bình thường ($Z \approx +0{,}2$) | Đã tiêm các mũi sơ sinh; sắp đến hạn mũi 2 tháng | Cờ đỏ **trẻ $< 3$ tháng bị sốt**, nhắc lịch tiêm sắp đến hạn |
 | **Bé Bảo** | Bé trai · ~426 ngày (~14 tháng) | **Cảnh báo chững cân** ($Z$ giảm từ $-0{,}5$ xuống $-1{,}4$, $\Delta Z > 0{,}67$) | Đủ các mũi đến hạn | Cảnh báo tăng trưởng & ca **Cảnh báo** tự xuất hiện ở `/doctor` |
-| **Bé Chi** | Bé gái · ~1095 ngày (3 tuổi) | Bình thường ($Z \approx +0{,}2$) | **Quá hạn** mũi tiêm gần nhất | Nhắc mũi tiêm quá hạn (ô đỏ) & đánh dấu/bỏ đánh dấu đã tiêm |
+| **Bé Chi** | Bé gái · ~1095 ngày (3 tuổi) | Bình thường ($Z \approx +0{,}2$) | **Quá hạn** mũi tiêm gần nhất | Nhắc mũi tiêm quá hạn (ô vàng hổ phách) & đánh dấu/bỏ đánh dấu đã tiêm |
 
 ---
 
@@ -73,13 +73,13 @@ Trang chủ tóm tắt những việc quan trọng nhất cho phụ huynh chỉ 
 Trang tiêm chủng hiển thị dữ liệu theo lịch tiêm chủng mở rộng (bắt buộc, miễn phí) của **Thông tư 52/2025/TT-BYT** (`data/vaccine_schedule_vn.json`; bệnh HPV chưa có lịch cụ thể và các vắc xin tự nguyện nằm ở mục riêng bên dưới lưới, không bao giờ tính quá hạn):
 
 1. **Dòng thời gian theo tuổi:** Cho thấy vị trí hiện tại của bé (*"Bé ở đây"*). Nếu bé lớn hơn mốc cuối cùng trong lịch cơ bản, đường sẽ kéo dài nét đứt kèm ghi chú thời gian đã qua mốc cuối.
-2. **Lưới tiêm chủng theo bệnh:**
-   - Mỗi hàng là **bệnh được phòng** (*Lao*, *Viêm gan B*, *5 bệnh*, *Bại liệt*, *Sởi*) giúp phụ huynh dễ hiểu hơn thay vì tên kỹ thuật vắc-xin.
+2. **Lưới tiêm chủng theo bệnh (21 mũi / 12 nhóm bệnh TCMR):**
+   - Mỗi hàng là **bệnh được phòng** (*Lao*, *Viêm gan B*, *5 bệnh*, *Bại liệt*, *Bại liệt (tiêm)*, *Tiêu chảy do Rota*, *Phế cầu*, *Sởi*, *Sởi – Rubella*, *Viêm não Nhật Bản*, *Nhắc DPT*, *Nhắc Td*) giúp phụ huynh dễ hiểu hơn thay vì tên kỹ thuật vắc-xin. Bên dưới lưới có mục tham khảo riêng cho **HPV** (bắt buộc nhưng chờ lịch) và **7 nhóm vắc xin tự nguyện/dịch vụ** (không bao giờ tính quá hạn).
    - Mỗi cột tương ứng **Mũi 1 / Mũi 2 / Mũi 3** (ô không có mũi sẽ hiển thị `—`).
-   - **5 trạng thái ô** (luôn có icon + chữ + màu):
+   - **5 trạng thái ô** (luôn có icon + chữ + màu; **màu đỏ được dành riêng cho cấp cứu 115**):
      - 🟢 **Đã tiêm** (kèm ngày tiêm).
      - 🟡 **Sắp đến hạn** (trong vòng 7 ngày tới, kể cả hôm nay).
-     - 🔴 **Quá hạn** (đã qua ngày dự kiến nhưng chưa đánh dấu tiêm).
+     - 🟠 **Quá hạn** (màu vàng hổ phách/amber đậm, đã qua ngày dự kiến nhưng chưa đánh dấu tiêm).
      - 🔵 **Sắp tới** (mũi kế tiếp của bệnh đó, ghi rõ *"N ngày nữa"*).
      - ⚪ **Chưa đến lịch** (viền nét đứt, màu xám).
 3. **Cập nhật mũi tiêm:**
@@ -148,9 +148,9 @@ Hệ thống quét **10 nhóm cờ đỏ tất định** (không phân biệt d�
 #### 4. 💬 Hỏi làm rõ (`clarify`)
 - Khi phụ huynh chào hỏi (*"Xin chào"*), nói chung chung (*"Bé bị ốm"*) hoặc nhắc *"Bé bị sốt"* nhưng chưa nêu nhiệt độ, trợ lý sẽ hỏi lại ngắn gọn kèm các **nút chọn nhanh** (ví dụ: *Bé bị sốt*, *Bé bị ho*, *Bé bị tiêu chảy*, *Mình chưa đo được nhiệt độ*). Khi bạn trả lời tiếp, ngữ cảnh câu trước được gửi kèm (`context`) để đánh giá trọn vẹn.
 
-#### 5. 📖 Trả lời chăm sóc tại nhà & Hỏi đáp kiến thức vắc xin (`answer`)
-- **Chăm sóc triệu chứng thường gặp:** Với 5 chủ đề đã có thẻ (`Sốt`, `Ho`, `Sổ mũi / nghẹt mũi`, `Tiêu chảy`, `Nôn / ói`), trợ lý trả lời dựa trên thẻ trong `data/care_cards.yaml`, luôn đính kèm **nguồn tham chiếu**, cảnh báo chống chỉ định theo tuổi (`data/contraindications.yaml`, ví dụ không dùng mật ong cho trẻ $< 12$ tháng) và **dòng miễn trừ trách nhiệm (Disclaimer)**.
-- **Hỏi đáp kiến thức mũi tiêm (Vaccine RAG — `data/vaccine_kb.yaml`):** Tách riêng khỏi câu hỏi xem tiến độ sổ tiêm của bé (`child_status`). Phụ huynh có thể hỏi trực tiếp về lợi ích, nguy cơ nếu không tiêm, tác dụng phụ & mốc khởi phát (24–48 giờ vs 7–12 ngày vs vết BCG 2–12 tuần), so sánh 5 trong 1 vs 6 trong 1, sàng lọc trước tiêm theo QĐ 1575/QĐ-BYT, chăm sóc sau tiêm và nguyên tắc tiêm bù khi trễ lịch — phủ cả 8 nhóm TCMR bắt buộc (P0) lẫn 6 nhóm vắc xin dịch vụ phổ biến (P1: 6 trong 1, MMR, Thủy đậu, Cúm, Não mô cầu, Viêm gan A), hoạt động ổn định cả khi offline/mock-first. Nếu chưa có hướng dẫn xác nhận cho câu hỏi ngoài kho tri thức, hệ thống nói rõ thay vì tự bịa.
+#### 5. 📖 Trả lời chăm sóc tại nhà, Cờ vàng cảnh báo & Hỏi đáp kiến thức vắc xin (`answer`)
+- **Chăm sóc triệu chứng thường gặp & Cờ vàng cảnh báo (`warning`):** Với 5 chủ đề đã có thẻ (`Sốt`, `Ho`, `Sổ mũi / nghẹt mũi`, `Tiêu chảy`, `Nôn / ói`), trợ lý trả lời dựa trên thẻ trong `data/care_cards.yaml`, luôn đính kèm **nguồn tham chiếu**, cảnh báo chống chỉ định theo tuổi (`data/contraindications.yaml`, ví dụ không dùng mật ong cho trẻ $< 12$ tháng) và **dòng miễn trừ trách nhiệm (Disclaimer)**. Khi khớp luật **cờ vàng** trong `data/symptom_flags.yaml` (ví dụ bé $\ge 3$ tháng đang sốt hoặc sốt kéo dài $\ge 48$ giờ), hệ thống gắn thêm **banner vàng "Cần chú ý"** kèm lời khuyên đi khám sớm (tách biệt với banner đỏ cấp cứu 115 và không tự tạo ca khẩn cấp).
+- **Hỏi đáp kiến thức mũi tiêm (Vaccine RAG — `data/vaccine_kb.yaml`, 30 chunk):** Tách riêng khỏi câu hỏi xem tiến độ sổ tiêm của bé (`child_status`). Phụ huynh có thể hỏi trực tiếp về *"bệnh X thì tiêm vắc xin nào?"*, *"vắc xin nào bắt buộc/miễn phí vs dịch vụ?"*, *"không tiêm có sao không?"*, lợi ích, tác dụng phụ & mốc khởi phát (24–48 giờ vs 7–12 ngày vs vết BCG 2–12 tuần), so sánh 5 trong 1 vs 6 trong 1, sàng lọc trước tiêm theo QĐ 1575/QĐ-BYT, chăm sóc sau tiêm và nguyên tắc tiêm bù khi trễ lịch — kèm dòng đối chiếu *"Theo sổ tiêm của bé..."* khi đang chọn hồ sơ bé. Phủ cả 8 nhóm TCMR bắt buộc (P0) lẫn 6 nhóm vắc xin dịch vụ phổ biến (P1), hoạt động ổn định cả khi offline/mock-first. Nếu chưa có hướng dẫn xác nhận cho câu hỏi ngoài kho tri thức, hệ thống nói rõ thay vì tự bịa.
 
 ---
 
@@ -159,7 +159,7 @@ Hệ thống quét **10 nhóm cờ đỏ tất định** (không phân biệt d�
 Truy cập trực tiếp tại **`http://localhost:3000/doctor`** (có thể mở song song trên một tab trình duyệt khác cạnh cổng phụ huynh `http://localhost:3000` để thấy phản hồi thời gian thực).
 
 > [!NOTE]
-> Đây là **trang demo** sử dụng 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh — Nhi khoa, Phòng khám Nhi (demo)**), không yêu cầu đăng nhập và không thay thế quy trình cấp cứu hay khám chữa bệnh thật.
+> Đây là **trang demo** sử dụng 1 hồ sơ bác sĩ cố định hư cấu (**BS. Nguyễn Minh Anh — Nhi khoa, Phòng khám Nhi (demo)**), vào bằng **mã truy cập bác sĩ** (`PEDISAFE_DOCTOR_TOKEN`, mặc định demo: `demo-doctor-token`) và không thay thế quy trình cấp cứu hay khám chữa bệnh thật.
 
 ### 3.1. Cơ chế nhận ca tự động & Kết nối trực tiếp
 - **Các ca tự động xuất hiện trên `/doctor` khi:**
@@ -173,9 +173,9 @@ Mỗi thẻ ca tóm tắt đầy đủ bối cảnh lâm sàng để bác sĩ n�
 - Thông tin bé: tên, giới tính, tuổi đầy đủ, **cân nặng mới nhất**, **số mũi tiêm quá hạn**.
 - Lời nhắn gốc của phụ huynh (nếu xuất phát từ chat) và danh sách lý do kích hoạt cờ.
 
-**Thao tác của bác sĩ:**
-1. Bấm **`Đánh dấu đã xem`** → Trạng thái chuyển sang **`Đã xem`**; phía phụ huynh thấy ngay bác sĩ đã xem ca.
-2. Bấm **`Nhắn cho phụ huynh`** → Nhập lời nhắn trực tiếp hoặc chọn nhanh **1 trong 3 mẫu trả lời có sẵn**, rồi bấm gửi → Trạng thái chuyển sang **`Đã trả lời`** và lời nhắn lập tức hiển thị trong banner chat / thẻ Liên hệ bác sĩ ở màn hình phụ huynh.
+**Thao tác của bác sĩ (bắt buộc đúng thứ tự Review Gate):**
+1. **Bước 1 (bắt buộc) — Bấm `Đánh dấu đã xem`:** Trạng thái chuyển từ **`Mới`** sang **`Đã xem`**; phía phụ huynh thấy ngay bác sĩ đã xem ca. *(API chặn gửi lời nhắn trực tiếp lên ca đang ở trạng thái `Mới` bằng lỗi `409 Conflict` ở cả tầng HTTP lẫn SQL.)*
+2. **Bước 2 — Bấm `Nhắn cho phụ huynh`:** Nhập lời nhắn trực tiếp hoặc chọn nhanh **1 trong 3 mẫu trả lời có sẵn**, rồi bấm gửi → Trạng thái chuyển sang **`Đã trả lời`** và lời nhắn lập tức hiển thị trong banner chat / thẻ Liên hệ bác sĩ ở màn hình phụ huynh.
 
 ---
 
@@ -193,7 +193,7 @@ Bạn có thể mở 2 tab cạnh nhau — Tab 1: `http://localhost:3000` (Phụ
 3. **Test Tăng trưởng WHO & Cảnh báo chững cân (F1):**
    - Chuyển sang **Bé Bảo** → Vào mục **Tăng trưởng** xem biểu đồ 2 vùng WHO và cảnh báo chững cân. Thử thêm cân nặng hoặc chiều cao mới.
 4. **Test Lịch tiêm, Vaccine RAG & Cờ đỏ sau tiêm (F1 + F2):**
-   - Chuyển sang **Bé Chi** → Vào mục **Tiêm chủng**, xem mũi quá hạn màu đỏ, chạm vào ô để đánh dấu **Đã tiêm** rồi thử **Bỏ đánh dấu**.
+   - Chuyển sang **Bé Chi** → Vào mục **Tiêm chủng**, xem mũi quá hạn màu vàng hổ phách, chạm vào ô để đánh dấu **Đã tiêm** rồi thử **Bỏ đánh dấu**.
    - Bấm **`Chế độ demo`** ở góc trái trên và chỉnh ngày tới trước/sau để thấy thông báo trên chuông thay đổi.
    - Mở chat thử phân tách intent: hỏi *"Bé đã tiêm đủ chưa?"* (trả sổ tiêm của bé) vs *"5 trong 1 và 6 trong 1 cái nào ít sốt hơn?"* hoặc *"Vết tiêm BCG có mủ có sao không?"* (trả kiến thức Vaccine RAG có trích dẫn nguồn, không liều thuốc) vs *"Sau tiêm 15 phút bé nổi mề đay toàn thân, sưng môi"* (bật cảnh báo đỏ 115 ngay lập tức).
 
