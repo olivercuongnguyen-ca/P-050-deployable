@@ -67,6 +67,14 @@ async def test_emergency_chat_creates_case_and_links_it(api):
     assert case["child"]["id"] == 1 and case["child"]["age_days"] == 55
 
 
+async def test_yellow_flag_chat_creates_no_case(api):
+    before = len((await api.get("/cases")).json()["items"])
+    r = await _chat(api, "bé sốt 39 độ 3 ngày rồi", child_id=2)
+    assert r["type"] == "answer" and r["alert_level"] == "warning"
+    assert [f["code"] for f in r["flags"]] == ["fever_present", "fever_prolonged"]
+    assert len((await api.get("/cases")).json()["items"]) == before  # cờ vàng không tạo ca (GR-A7)
+
+
 async def test_same_emergency_message_is_not_duplicated(api):
     a = await _chat(api, "bé 2 tháng sốt 38,5 độ")
     b = await _chat(api, "bé 2 tháng sốt 38,5 độ")

@@ -12,7 +12,8 @@ CARDS = (
 
 
 def graph(llm=None, cards=CARDS):
-    return build_chat_graph(llm=llm or MockPediLLM(), cards=cards)
+    # symptom_rules=(): các test này kiểm tra thẻ chăm sóc / nguồn của thẻ; cờ vàng có test riêng (test_symptom_flags.py).
+    return build_chat_graph(llm=llm or MockPediLLM(), cards=cards, symptom_rules=())
 
 
 async def test_emergency_stops_pipeline():

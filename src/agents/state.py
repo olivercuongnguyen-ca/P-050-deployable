@@ -77,12 +77,14 @@ class ChatState(TypedDict, total=False):
     rule_age_months: float | None  # tuổi NHỎ NHẤT trong các nguồn — dùng cho luật cờ đỏ
     temperature_c: float | None
     topics: list[str]
+    duration_hours: float | None  # thời lượng triệu chứng nêu rõ trong câu (src/pedisafe/duration.py), None = không rõ
     vaccine_intent: Literal["vaccine_status", "vaccine_info"] | None
 
     # red_flag / dosage / vaccine_rag
     warnings: list[dict]  # chống chỉ định theo tuổi [{id, warning, source}] (src/pedisafe/contraindications.py)
     injection: str | None  # loại prompt injection phát hiện được (src/agents/guardrails.find_injection)
-    red_flags: list[dict]  # [{"code":..., "reason":...}]
+    red_flags: list[dict]  # cờ ĐỎ [{"code":..., "reason":...}] (red_flags.py + luật emergency của symptom_flags.yaml)
+    warning_flags: list[dict]  # cờ VÀNG [{code, reason, advice, source}] (data/symptom_flags.yaml, severity=warning)
     is_dosage: bool
     vaccine_chunks: list[dict]  # các chunk truy xuất từ data/vaccine_kb.yaml (đã sanitize)
 

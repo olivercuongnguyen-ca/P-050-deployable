@@ -24,6 +24,14 @@ class FlagOut(BaseModel):
     reason: str
 
 
+class WarningFlagOut(BaseModel):
+    """Cờ VÀNG (cần chú ý, chưa phải cấp cứu) — data/symptom_flags.yaml."""
+
+    code: str
+    reason: str
+    advice: str = ""
+
+
 class EmergencyResult(BaseModel):
     type: Literal["emergency"] = "emergency"
     message: str
@@ -40,6 +48,8 @@ class DosageBlockedResult(BaseModel):
     care_cards: list[CareCardOut]
     sources: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)  # cảnh báo chống chỉ định (data/contraindications.yaml)
+    alert_level: Literal["none", "warning"] = "none"
+    flags: list[WarningFlagOut] = Field(default_factory=list)
 
 
 class AnswerResult(BaseModel):
@@ -50,6 +60,8 @@ class AnswerResult(BaseModel):
     needs_age: bool = False
     disclaimer: str = DISCLAIMER
     warnings: list[str] = Field(default_factory=list)  # cảnh báo chống chỉ định (data/contraindications.yaml)
+    alert_level: Literal["none", "warning"] = "none"
+    flags: list[WarningFlagOut] = Field(default_factory=list)
 
 
 class ClarifyOption(BaseModel):

@@ -1,0 +1,29 @@
+# Luật cờ VÀNG / ĐỎ theo triệu chứng + thời lượng (src/pedisafe/symptom_flags.py). Không chứa liều thuốc.
+#
+# severity:
+#   warning   = CỜ VÀNG: vẫn trả thẻ chăm sóc nhưng kèm banner "Cần chú ý" + lời khuyên đi khám. KHÔNG tạo ca bác sĩ.
+#   emergency = CỜ ĐỎ: gộp vào cờ đỏ (gọi 115), dừng pipeline, tạo ca cho bác sĩ như red_flags.py.
+# Bác sĩ/chuyên môn đổi mức chỉ bằng cách sửa `severity` ở đây, không cần sửa code.
+#
+# when: topic (id thẻ chăm sóc, bắt buộc), min_age_months, min_duration_hours, min_temperature_c (tuỳ chọn).
+# Luật có min_duration_hours chỉ bật khi câu nêu rõ thời lượng (src/pedisafe/duration.py); không đoán.
+#
+# NGUYÊN TẮC: chỉ đưa ngưỡng đã có chữ trong data/care_cards.yaml hoặc data/vaccine_kb.yaml, ghi `source`.
+# Chưa có ngưỡng có nguồn (tiêu chảy / nôn / ho kéo dài...) => KHÔNG thêm luật, để TODO bên dưới.
+#
+# TODO(chuyên môn): tiêu chảy kéo dài, nôn nhiều lần, ho kéo dài — care_cards.yaml chưa có ngưỡng thời gian có nguồn.
+# TODO(chuyên môn): xác nhận fever_prolonged (48 giờ) áp cho sốt nói chung, và mức warning hay emergency.
+verified: false
+rules:
+  - id: fever_present
+    severity: warning
+    when: {topic: sot, min_age_months: 3}   # dưới 3 tháng là cờ đỏ fever_under_3m (red_flags.py), không vào đây
+    reason: "Bé đang sốt"
+    advice: "Theo dõi sát tại nhà theo hướng dẫn bên dưới; đưa bé đi khám nếu có dấu hiệu trong mục “Khi nào cần đi khám”."
+    source: "WHO IMCI Chart Booklet (dấu hiệu nguy hiểm toàn thân; sốt ở trẻ nhỏ; khi nào quay lại ngay) + QĐ 3312/QĐ-BYT/2015 mục Co giật do sốt, tr. 455-458. Chưa có mục 'sốt' riêng trong 3312. Ngưỡng 3 tháng theo src/pedisafe/red_flags.py (WHO IMCI: dưới 2 tháng)."
+  - id: fever_prolonged
+    severity: warning                       # chuyên môn có thể đổi thành emergency
+    when: {topic: sot, min_age_months: 3, min_duration_hours: 48}
+    reason: "Bé sốt kéo dài"
+    advice: "Nên đưa bé đi khám trong ngày."
+    source: "data/vaccine_kb.yaml vac_general_aftercare_aefi_01 (TT 13/2026/TT-BYT; QĐ 95/QĐ-PB): “sốt cao khó hạ hoặc sốt kéo dài quá 48 giờ … đi khám” — nguồn nói về sốt SAU TIÊM. ĐỀ XUẤT áp cho sốt nói chung, chờ chuyên môn xác nhận."

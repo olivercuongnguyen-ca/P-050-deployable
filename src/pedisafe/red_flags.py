@@ -123,6 +123,11 @@ def _negated(text: str, start: int) -> bool:
     return bool(_NEGATION_BEFORE.search(clause))
 
 
+def is_negated(text: str, start: int) -> bool:
+    """Từ khóa bắt đầu ở `start` (trên văn bản đã `normalize`) có bị phủ định ngay trước không ("không sốt")."""
+    return _negated(text, start)
+
+
 def _temperatures(text: str) -> list[float]:
     temps = []
     for rx in (_TEMP_UNIT, _TEMP_AFTER_FEVER):

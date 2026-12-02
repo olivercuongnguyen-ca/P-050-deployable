@@ -64,10 +64,14 @@ export type CareCard = {
   verified: boolean
 }
 
+/** Cờ VÀNG "cần chú ý" (chưa phải cấp cứu) — data/symptom_flags.yaml. Cờ ĐỎ vẫn là type "emergency". */
+export type AlertLevel = "none" | "warning"
+export type WarningFlag = { code: string; reason: string; advice: string }
+
 export type ChatResult =
   | { type: "emergency"; message: string; reasons: { code: string; reason: string }[]; call: string; case_id: number | null; child_id: number | null; doctor_name: string | null }
-  | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[]; warnings: string[] }
-  | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string; warnings: string[] }
+  | { type: "dosage_blocked"; message: string; care_cards: CareCard[]; sources: string[]; warnings: string[]; alert_level: AlertLevel; flags: WarningFlag[] }
+  | { type: "answer"; message: string; sources: string[]; care_cards: CareCard[]; needs_age: boolean; disclaimer: string; warnings: string[]; alert_level: AlertLevel; flags: WarningFlag[] }
   | { type: "clarify"; message: string; reason: string; options: { label: string; text: string }[] }
   | { type: "child_status"; title: string; tone: "ok" | "watch" | "alert"; sections: StatusSection[]; disclaimer: string }
 

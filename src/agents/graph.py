@@ -11,6 +11,10 @@ thẻ chăm sóc / chunk Vaccine RAG). LLM lỗi / không có key => vẫn chạ
                                     │   ─(hỏi kiến thức vắc xin)─► vaccine_rag ──► answer ─► output_guard
                                     └────► answer ───────────────────────────────► output_guard   {type: answer}
 
+Hai mức cờ: ĐỎ (emergency, gọi 115, dừng pipeline, tạo ca bác sĩ) gồm red_flags.py + luật `severity: emergency`
+trong data/symptom_flags.yaml; VÀNG (warning, vd. bé đang sốt / sốt kéo dài) KHÔNG dừng pipeline — output_guard
+gắn `alert_level="warning"` + `flags` vào answer / dosage_blocked và KHÔNG tự tạo ca bác sĩ (GR-A7: tránh quá tải hàng đợi).
+
 Cờ đỏ chạy TRƯỚC chặn liều và Vaccine RAG: có cờ đỏ thì dừng ngay. Câu có dấu hiệu prompt injection
 (sau khi đã qua cờ đỏ / chặn liều) bị triage từ chối (clarify "injection") và KHÔNG tới LLM. Thẻ chăm sóc
 và chunk Vaccine RAG đều được lọc dòng đáng ngờ trước khi dùng. Cảnh báo chống chỉ định theo tuổi
@@ -31,7 +35,7 @@ from pydantic import TypeAdapter
 from src.agents.guardrails import find_injection, scrub_secrets
 from src.agents.state import ChatState
 from src.models.pedisafe import ChatResult
-from src.pedisafe import care_cards, contraindications, dosage_guard, red_flags, status, vaccine_rag
+from src.pedisafe import care_cards, contraindications, dosage_guard, red_flags, status, symptom_flags, vaccine_rag
 from src.pedisafe.extract import extract
 from src.pedisafe.intents import smalltalk, stats_intents, vaccine_intent
 from src.services.llm import get_pedisafe_llm, sanitize_extraction
@@ -110,8 +114,9 @@ def build_chat_graph(
     llm=None,
     cards: tuple[dict, ...] | None = None,
     vaccine_kb: tuple[dict, ...] | None = None,
+    symptom_rules: tuple[dict, ...] | None = None,
 ):
-    """Compile pipeline. `llm`, `cards`, `vaccine_kb` injectable để test offline không cần API key."""
+    """Compile pipeline. `llm`, `cards`, `vaccine_kb`, `symptom_rules` injectable để test offline không cần API key."""
     llm = llm if llm is not None else get_pedisafe_llm()
 
     def _cards_for(topics: list[str]) -> list[dict]:
@@ -143,6 +148,7 @@ def build_chat_graph(
             "rule_age_months": rule_age,
             "temperature_c": temperature,
             "topics": topics,
+            "duration_hours": kw["duration_hours"],
             "vaccine_intent": vaccine_intent(message),
             "analysis_text": message,
             "stage": "extract",
@@ -153,9 +159,22 @@ def build_chat_graph(
     def red_flag_node(state: ChatState) -> dict:
         age = state.get("rule_age_months")
         flags = red_flags.check(state["analysis_text"], DEFAULT_AGE_MONTHS if age is None else age)
-        out: dict = {"red_flags": [{"code": f.code, "reason": f.reason} for f in flags], "stage": "red_flag"}
-        if flags:
-            out["result"] = {"type": "emergency", "message": EMERGENCY_MESSAGE, "reasons": out["red_flags"]}
+        symptoms = symptom_flags.check(
+            state["analysis_text"], state.get("topics", []), state.get("duration_hours"),
+            state.get("temperature_c"), age, symptom_rules,
+        )
+        reds = [{"code": f.code, "reason": f.reason} for f in flags]
+        reds += [{"code": f.code, "reason": f.reason} for f in symptoms if f.severity == "emergency"]
+        out: dict = {
+            "red_flags": reds,
+            "warning_flags": [
+                {"code": f.code, "reason": f.reason, "advice": f.advice, "source": f.source}
+                for f in symptoms if f.severity == "warning"
+            ],
+            "stage": "red_flag",
+        }
+        if reds:  # đỏ thắng vàng: cờ vàng bị bỏ qua vì kết quả là emergency
+            out["result"] = {"type": "emergency", "message": EMERGENCY_MESSAGE, "reasons": reds}
         return out
 
     def dosage_node(state: ChatState) -> dict:
@@ -274,6 +293,14 @@ def build_chat_graph(
                 **result,
                 "warnings": [w["warning"] for w in warns],
                 "sources": sorted({*result.get("sources", []), *(w["source"] for w in warns)}),
+            }
+        yellow = state.get("warning_flags") or []
+        if yellow and result["type"] in ("answer", "dosage_blocked"):
+            result = {
+                **result,
+                "alert_level": "warning",
+                "flags": [{k: f[k] for k in ("code", "reason", "advice")} for f in yellow],
+                "sources": sorted({*result.get("sources", []), *(f["source"] for f in yellow if f.get("source"))}),
             }
         safe = _scrub(result)
         return {"result": TypeAdapter(ChatResult).validate_python(safe).model_dump(), "stage": "output_guard"}
